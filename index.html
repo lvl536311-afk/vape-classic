@@ -334,23 +334,46 @@
   /* ---------- profile ---------- */
   [hidden]{display:none!important}
   .profile-panel{width:min(480px,100%)}
-  .pf-head{position:relative;padding:26px 22px 18px;display:flex;align-items:center;gap:14px;
+  .pf-head{position:relative;padding:26px 22px 18px;display:flex;align-items:center;gap:20px;overflow:hidden;
     background:linear-gradient(150deg,rgba(168,85,247,.22),rgba(34,211,238,.10) 60%,transparent);
     border-bottom:1px solid rgba(255,255,255,.07)}
-  .pf-avatar{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;
-    font-family:'Unbounded',sans-serif;font-weight:700;font-size:22px;color:#fff;overflow:hidden;
-    background:linear-gradient(135deg,#a855f7,#22d3ee);box-shadow:0 10px 30px -8px rgba(168,85,247,.8)}
+  .pf-head::before{content:'';position:absolute;inset:-40% -20% auto -20%;height:150%;pointer-events:none;
+    background:radial-gradient(220px 140px at 22% 38%,rgba(168,85,247,.35),transparent 70%);
+    animation:pfDrift 7s ease-in-out infinite alternate}
+  @keyframes pfDrift{from{transform:translate3d(-14px,-6px,0) scale(1);opacity:.7}to{transform:translate3d(18px,8px,0) scale(1.12);opacity:1}}
+  .pf-head > *{position:relative;z-index:1}
+  .pf-head .modal-close{position:absolute;z-index:4}
+  .pf-avatar-wrap{position:relative;width:64px;height:64px;flex:none;isolation:isolate}
+  .pf-avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;position:relative;overflow:hidden;z-index:2;
+    font-family:'Unbounded',sans-serif;font-weight:700;font-size:22px;color:#fff;
+    background:linear-gradient(135deg,#a855f7,#22d3ee);box-shadow:0 10px 30px -8px rgba(168,85,247,.8);
+    animation:pfBreathe 3.6s ease-in-out infinite}
   .pf-avatar img{width:100%;height:100%;object-fit:cover}
   .pf-avatar::after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);pointer-events:none}
+  .pf-avatar-wrap::before{content:'';position:absolute;inset:-11px;border-radius:50%;pointer-events:none;z-index:0;
+    background:conic-gradient(from 0deg,rgba(168,85,247,0),rgba(168,85,247,.95) 12%,rgba(34,211,238,.95) 32%,rgba(244,114,182,.9) 52%,rgba(168,85,247,0) 72%,rgba(168,85,247,0));
+    filter:blur(9px);opacity:.85;animation:spin 5.5s linear infinite}
+  .pf-avatar-wrap::after{content:'';position:absolute;inset:-5px;border-radius:50%;pointer-events:none;z-index:1;
+    border:1.5px solid transparent;
+    background:conic-gradient(from 0deg,rgba(168,85,247,0),#a855f7 18%,#22d3ee 42%,#f472b6 66%,rgba(244,114,182,0) 86%) border-box;
+    -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    animation:spin 5.5s linear infinite}
+  @keyframes pfBreathe{0%,100%{box-shadow:0 10px 30px -8px rgba(168,85,247,.8)}50%{box-shadow:0 10px 38px -6px rgba(34,211,238,.9),0 0 22px rgba(168,85,247,.55)}}
   .pf-name{font-family:'Unbounded',sans-serif;font-size:18px;font-weight:700;line-height:1.25}
   .pf-sub{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
   .pf-id{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;font-weight:700;color:var(--muted);
     background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
   .pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 22px 0}
-  .pf-stat{padding:12px 8px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center}
+  .pf-stat{padding:12px 8px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center;
+    animation:pfStatIn .5s var(--ease) both;transition:border-color .3s,background .3s,transform .3s}
+  .pf-stat:hover{border-color:rgba(168,85,247,.4);background:rgba(168,85,247,.08);transform:translateY(-2px)}
+  .pf-stat:nth-child(2){animation-delay:.07s}
+  .pf-stat:nth-child(3){animation-delay:.14s}
+  @keyframes pfStatIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
   .pf-stat b{display:block;font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pf-stat span{display:block;font-size:9.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.07em;margin-top:3px}
-  .pf-section{padding:16px 22px 0}
+  .pf-section{padding:16px 22px 0;animation:rise .45s var(--ease) both;animation-delay:.1s}
   .pf-section h4{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
   .promo-box{border-radius:16px;border:1px solid var(--line);background:var(--card);padding:14px}
   .promo-active{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -415,6 +438,20 @@
     border:1px solid var(--line);color:var(--text);font-size:13.5px;font-weight:600;outline:none;transition:.2s}
   .ck-address input:focus{border-color:rgba(168,85,247,.6);box-shadow:0 0 0 4px rgba(168,85,247,.12)}
   .ck-address input::placeholder{color:var(--muted);font-weight:500}
+  .ck-suggest{margin-top:8px;display:flex;flex-direction:column;gap:5px;max-height:190px;overflow-y:auto}
+  .ck-suggest:empty{display:none}
+  .ck-suggest button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:11px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);transition:.18s var(--ease)}
+  .ck-suggest button b{display:block;font-size:12.5px;font-weight:800}
+  .ck-suggest button span{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+  .ck-suggest button:hover,.ck-suggest button:focus-visible{border-color:rgba(168,85,247,.55);background:rgba(168,85,247,.12);outline:none}
+  .ck-suggest .hint{padding:9px 12px;font-size:11.5px;color:var(--muted);font-weight:600}
+  .ck-map{margin-top:10px;height:150px;border-radius:14px;overflow:hidden;position:relative;
+    border:1px solid var(--line);background:#0d0d16}
+  .ck-map iframe{width:100%;height:100%;border:0;display:block;filter:saturate(.85) contrast(1.05)}
+  .ck-map .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;
+    font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.5}
+  .ck-map .ph svg{width:26px;height:26px;display:block;margin:0 auto 6px;color:var(--p1);opacity:.8}
   .pickup-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
   .pickup{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;text-align:left;
     background:var(--card);border:1px solid var(--line);transition:.2s var(--ease)}
@@ -637,14 +674,14 @@
     <div class="hero-copy">
       <span class="hero-badge"><i></i>Новинки уже в наличии</span>
       <h1>Дыши<br><span class="grad-text">свободно</span></h1>
-      <p>Одноразки, POD-системы и жидкости. Более 500 вкусов, доставка по городу за 30 минут.</p>
+      <p>Одноразки, POD-системы и жидкости. Более 500 вкусов, быстрая доставка по городу.</p>
       <div class="hero-actions">
         <button class="btn primary" data-action="scroll-catalog">Смотреть каталог</button>
         <button class="btn ghost" data-action="copy-promo">Промокод −20%</button>
       </div>
       <div class="hero-stats">
         <div><b>500+</b><span>вкусов</span></div>
-        <div><b>30 мин</b><span>доставка</span></div>
+        <div><b>Быстрая</b><span>доставка</span></div>
         <div><b>4.9★</b><span>рейтинг</span></div>
       </div>
     </div>
@@ -1276,7 +1313,7 @@
     $('#profilePanel').innerHTML =
       '<div class="pf-head">' +
       '<button class="modal-close" data-close="profile" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-      '<div class="pf-avatar">' + avatar + '</div>' +
+      '<div class="pf-avatar-wrap"><div class="pf-avatar">' + avatar + '</div></div>' +
       '<div><div class="pf-name">' + esc(profileName()) + '</div>' +
       '<div class="pf-sub">' + (u && u.username ? '@' + esc(u.username) : 'Клиент Vape Classic') + '</div>' +
       (u ? '<span class="pf-id">ID ' + esc(u.id) + '</span>' : '') +
@@ -1370,9 +1407,7 @@
 
   /* ---------- checkout: place + next-day time slot ---------- */
   var PICKUP_POINTS = [
-    { id: 'pp1', name: 'Vape Classic · центр', addr: 'ул. Ленина, 42 · ТЦ «Галерея», 1 этаж', hours: '10:00 — 22:00' },
-    { id: 'pp2', name: 'Vape Classic · север', addr: 'пр-т Мира, 118 · ТРК «Северный», 2 этаж', hours: '10:00 — 22:00' },
-    { id: 'pp3', name: 'Vape Classic · запад', addr: 'ул. Гагарина, 7 · вход со двора', hours: '11:00 — 21:00' }
+    { id: 'pp1', name: 'Vape Classic · Бабича', addr: 'ул. Бабича, 17к2', hours: '10:00 — 22:00' }
   ];
   // 9:00 — 21:00, шаг 30 минут; часть слотов «занята» для графика загрузки
   var TIME_SLOTS = (function () {
@@ -1416,6 +1451,70 @@
     if (!ok) checkoutDraft.time = slots[0].time;
   }
 
+  function mapHtml(address) {
+    if (!address || address.length < 5) {
+      return '<div class="ph"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Яндекс Карты<br>начните вводить адрес — покажем точку</div></div>';
+    }
+    return '<iframe title="Карта" loading="lazy" src="https://yandex.ru/map-widget/v1/?text=' + encodeURIComponent(address) + '&z=16"></iframe>';
+  }
+  function updateMap(address) {
+    var box = $('#ckMap');
+    if (box) box.innerHTML = mapHtml(address);
+  }
+
+  /* ---------- Yandex address suggest ---------- */
+  var suggestTimer = null;
+  var suggestSeq = 0;
+  function clearSuggest() {
+    var box = $('#ckSuggest');
+    if (box) box.innerHTML = '';
+  }
+  function renderSuggest(items) {
+    var box = $('#ckSuggest');
+    if (!box) return;
+    if (!items.length) { box.innerHTML = '<div class="hint">Ничего не найдено — уточните адрес</div>'; return; }
+    var html = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var title = it.title && it.title.text ? it.title.text : (it.text || '');
+      var sub = it.subtitle && it.subtitle.text ? it.subtitle.text : '';
+      html += '<button type="button" data-suggest="' + esc(title + (sub ? ', ' + sub : '')) + '">' +
+        '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</button>';
+    }
+    box.innerHTML = html;
+  }
+  function requestSuggest(query) {
+    var box = $('#ckSuggest');
+    if (!box) return;
+    if (!query || query.trim().length < 3) { clearSuggest(); return; }
+    var seq = ++suggestSeq;
+    var url = 'https://suggest-maps.yandex.ru/suggest-geo?v=9&search_type=all&lang=ru_RU&part=' + encodeURIComponent(query.trim());
+    fetch(url, { mode: 'cors' })
+      .then(function (r) { return r.text(); })
+      .then(function (text) {
+        if (seq !== suggestSeq) return;
+        var start = text.indexOf('(');
+        var end = text.lastIndexOf(')');
+        var json = start >= 0 && end > start ? text.slice(start + 1, end) : text;
+        var data = JSON.parse(json);
+        var items = (data.results || []).filter(function (r) { return r.type === 'toponym' || r.type === 'business'; }).slice(0, 6);
+        renderSuggest(items);
+      })
+      .catch(function () {
+        if (seq !== suggestSeq) return;
+        var b = $('#ckSuggest');
+        if (b) b.innerHTML = '<div class="hint">Подсказки недоступны — введите адрес вручную</div>';
+      });
+  }
+  function applySuggest(value) {
+    checkoutDraft.address = value;
+    var input = $('#ckAddress');
+    if (input) input.value = value;
+    clearSuggest();
+    updateMap(value);
+    haptic('light');
+  }
+
   function renderCheckout() {
     ensureCheckoutDraft();
     var mode = checkoutDraft.mode;
@@ -1435,7 +1534,9 @@
       placeHtml =
         '<div class="ck-address">' +
         '<input id="ckAddress" type="text" placeholder="Город, улица, дом, квартира" value="' + esc(checkoutDraft.address) + '" autocomplete="off">' +
-        '</div>';
+        '<div class="ck-suggest" id="ckSuggest"></div>' +
+        '</div>' +
+        '<div class="ck-map" id="ckMap">' + mapHtml(checkoutDraft.address) + '</div>';
     } else {
       placeHtml = '<div class="pickup-list">';
       for (var j = 0; j < PICKUP_POINTS.length; j++) {
@@ -1445,6 +1546,7 @@
           '</button>';
       }
       placeHtml += '</div>';
+      placeHtml += '<div class="ck-map" id="ckMap">' + mapHtml(PICKUP_POINTS[0].addr + ', Ярославль') + '</div>';
     }
 
     $('#checkoutPanel').innerHTML =
@@ -1468,7 +1570,7 @@
       '<div class="ck-label" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>График времени</div>' +
       '<div class="schedule" id="schedule">' + slotsHtml + '</div>' +
       '<div class="ck-total"><span>К оплате за заказ</span><b>' + money(cartTotal()) + '</b></div>' +
-      '<div class="ck-note">Выбранный интервал: ' + (mode === 'delivery' ? 'доставка' : 'самовывоз') + ' · ' + nextDateShort() + ' в ' + esc(checkoutDraft.time) + '</div>' +
+      '<div class="ck-note" id="ckNote">Выбранный интервал: ' + (mode === 'delivery' ? 'доставка' : 'самовывоз') + ' · ' + nextDateShort() + ' в ' + esc(checkoutDraft.time) + '</div>' +
       '</div>' +
       '<div class="ck-foot">' +
       '<button type="button" class="btn ghost" data-close="checkout">Назад</button>' +
@@ -1775,7 +1877,12 @@
     var slotBtn = t.closest('[data-slot]');
     if (slotBtn) {
       checkoutDraft.time = slotBtn.getAttribute('data-slot');
-      renderCheckout();
+      var all = document.querySelectorAll('#schedule .slot');
+      for (var si = 0; si < all.length; si++) {
+        all[si].classList.toggle('active', all[si] === slotBtn);
+      }
+      var note = $('#ckNote');
+      if (note) note.textContent = 'Выбранный интервал: ' + (checkoutDraft.mode === 'delivery' ? 'доставка' : 'самовывоз') + ' · ' + nextDateShort() + ' в ' + checkoutDraft.time;
       haptic('light');
       return;
     }
@@ -1812,8 +1919,17 @@
   $('#profileModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
   $('#checkoutModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
   document.addEventListener('input', function (e) {
-    if (e.target && e.target.id === 'ckAddress') checkoutDraft.address = e.target.value;
+    if (!e.target || e.target.id !== 'ckAddress') return;
+    checkoutDraft.address = e.target.value;
+    clearTimeout(suggestTimer);
+    suggestTimer = setTimeout(function () { requestSuggest(e.target.value); }, 300);
   });
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest('[data-suggest]');
+    if (!s) return;
+    e.preventDefault();
+    applySuggest(s.getAttribute('data-suggest'));
+  }, true);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeAll(); return; }
     if (e.key === 'Enter') {
