@@ -158,12 +158,17 @@ function catalogKeyboard() {
     inline_keyboard: [
       [{ text: '🛍  Открыть магазин', web_app: { url: WEBAPP_URL } }],
       [
-        { text: '🔥', callback_data: 'cat:disposable' },
-        { text: '💨', callback_data: 'cat:pod' },
-        { text: '🧪', callback_data: 'cat:liquid' },
-        { text: '⚙️', callback_data: 'cat:other' }
+        { text: '🔥 Одноразки', callback_data: 'cat:disposable' },
+        { text: '💨 POD-системы', callback_data: 'cat:pod' }
       ],
-      [{ text: '◀️  В меню', callback_data: 'menu' }]
+      [
+        { text: '🧪 Жидкости', callback_data: 'cat:liquid' },
+        { text: '⚙️ Расходники', callback_data: 'cat:other' }
+      ],
+      [
+        { text: '🎁 Промокод', callback_data: 'info:promo' },
+        { text: '◀️ В меню', callback_data: 'menu' }
+      ]
     ]
   };
 }
@@ -204,6 +209,16 @@ const INFO = {
     `🌐 <a href="${WEBAPP_URL}">Мини-приложение</a>`,
     '',
     '<i>Продажа несовершеннолетним запрещена. 18+</i>'
+  ].join('\n'),
+  promo: [
+    '🎁 <b>Промокод на первый заказ</b>',
+    LINE,
+    '',
+    'Ваша скидка <b>−20%</b> по коду:',
+    '',
+    '<code>NewVAPE</code>',
+    '',
+    '<i>Введите его при оформлении заказа в мини-приложении.</i>'
   ].join('\n')
 };
 
@@ -432,10 +447,6 @@ async function poll() {
       { command: 'help', description: 'Помощь' },
       { command: 'id', description: 'Мой chat id' }
     ]
-  });
-
-  await call('setChatMenuButton', {
-    menu_button: { type: 'web_app', text: 'Магазин', web_app: { url: WEBAPP_URL } }
   });
 
   await poll();

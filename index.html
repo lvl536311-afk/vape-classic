@@ -398,17 +398,19 @@
   }
   .ring.r1{border-top-color:rgba(168,85,247,.75);border-right-color:rgba(34,211,238,.45)}
   .ring.r2{border-top-color:rgba(244,114,182,.5);border-left-color:rgba(34,211,238,.6)}
+  .hero-art{transition:transform .25s ease-out;will-change:transform}
 
   /* logo & marquee */
   .logo:hover .dot{animation:dotGlow 1.2s ease-in-out infinite}
   @keyframes dotGlow{0%,100%{text-shadow:0 0 18px rgba(168,85,247,.9)}50%{text-shadow:0 0 34px rgba(244,114,182,1),0 0 60px rgba(168,85,247,.85)}}
   .marquee:hover .marquee-track{animation-play-state:paused}
 
-  /* buttons: shine + ripple */
+  /* buttons: shine + ripple + magnet */
   .btn,.add,.chip,.nav-btn{position:relative;overflow:hidden}
   .btn.primary::before{content:'';position:absolute;top:0;bottom:0;left:-70%;width:45%;transform:skewX(-22deg);pointer-events:none;
     background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transition:left .65s var(--ease)}
   .btn.primary:hover::before{left:135%}
+  .btn.primary{transition:transform .18s var(--ease),box-shadow .25s var(--ease)}
   .ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:5;transform:scale(0);
     background:radial-gradient(circle,rgba(255,255,255,.45),rgba(255,255,255,.08) 70%,transparent);animation:rippleOut .65s ease-out forwards}
   @keyframes rippleOut{to{transform:scale(2.8);opacity:0}}
@@ -445,6 +447,20 @@
   .modal-visual::after{content:'';position:absolute;width:230px;height:230px;border-radius:50%;pointer-events:none;
     border:1px solid color-mix(in srgb,var(--c1) 50%,transparent);animation:pulseRing 2.8s ease-out infinite}
   @keyframes pulseRing{0%{transform:scale(.72);opacity:.85}100%{transform:scale(1.32);opacity:0}}
+
+  /* promo aurora border */
+  .promo{background-size:220% 220%;animation:auroraShift 9s ease-in-out infinite}
+  @keyframes auroraShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+  /* photos fade-in */
+  .real-photo{opacity:0;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+  .has-photo .real-photo{opacity:1}
+
+  /* section heading underline sweep */
+  .grid-head h2{position:relative;display:inline-block}
+  .grid-head h2::after{content:'';position:absolute;left:0;bottom:-4px;height:2px;width:0;border-radius:2px;
+    background:linear-gradient(90deg,#a855f7,#22d3ee);transition:width .6s var(--ease);box-shadow:0 0 12px rgba(168,85,247,.8)}
+  .grid-head:hover h2::after,.grid-head h2.in::after{width:100%}
 
   /* reveal on scroll */
   .card.tilt{animation:none;transition:transform .12s ease-out,border-color .35s,box-shadow .35s}
@@ -946,9 +962,11 @@
     badge.textContent = count; navBadge.textContent = count;
     badge.classList.toggle('show', count > 0);
     navBadge.classList.toggle('show', count > 0);
+    if (count !== lastCartCount) { pulseBadge(badge); pulseBadge(navBadge); lastCartCount = count; }
     $('#drawerCount').textContent = count ? '(' + count + ')' : '';
     $('#cartTotal').textContent = money(total);
     $('#checkoutBtn').disabled = count === 0;
+    animateTotal(total);
 
     var left = Math.max(0, FREE_SHIP - total);
     var pct = Math.min(100, Math.round(total / FREE_SHIP * 100));
@@ -1029,9 +1047,41 @@
     document.body.style.overflow = 'hidden';
     if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(closeAll); }
     haptic('light');
+    var specs = document.querySelectorAll('#modalPanel .spec');
+    for (var si = 0; si < specs.length; si++) {
+      (function (el, i) {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(10px)';
+        setTimeout(function () {
+          el.style.transition = 'opacity .4s cubic-bezier(.22,.9,.3,1), transform .4s cubic-bezier(.22,.9,.3,1)';
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+        }, 60 + i * 55);
+      })(specs[si], si);
+    }
   }
 
   /* ---------- visual fx helpers ---------- */
+  var lastCartCount = null;
+  var totalAnim = null;
+  function animateTotal(target) {
+    var el = $('#cartTotal');
+    if (!el) return;
+    var from = el.dataset.value ? Number(el.dataset.value) : 0;
+    el.dataset.value = target;
+    if (from === target) { el.textContent = money(target); return; }
+    if (totalAnim) cancelAnimationFrame(totalAnim);
+    var start = performance.now();
+    var dur = 420;
+    function step(now) {
+      var t = Math.min(1, (now - start) / dur);
+      var eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = money(Math.round(from + (target - from) * eased));
+      if (t < 1) totalAnim = requestAnimationFrame(step);
+      else totalAnim = null;
+    }
+    totalAnim = requestAnimationFrame(step);
+  }
   function pulseBadge(el) {
     if (!el) return;
     el.classList.remove('pop');
@@ -1213,6 +1263,10 @@
       toast('Заказ оформлен! (демо-режим)');
     }
     haptic('heavy');
+    var cb = $('#checkoutBtn');
+    var cr = cb.getBoundingClientRect();
+    burstConfetti(cr.left + cr.width / 2, cr.top + cr.height / 2, ['#a855f7', '#22d3ee', '#f472b6', '#fbbf24', '#4ade80', '#fff'], 26);
+    flyPlus(cr.left + cr.width / 2, cr.top - 4, 'Заказ оформлен');
     state.cart = {};
     save('vapor.cart', state.cart);
     updateCartUI();
@@ -1292,6 +1346,36 @@
       if (!raf) raf = requestAnimationFrame(loop);
     }, { passive: true });
 
+    // hero art parallax
+    var heroArt = document.querySelector('.hero-art');
+    var heroSec = document.querySelector('.hero');
+    if (heroArt && heroSec) {
+      heroSec.addEventListener('pointermove', function (e) {
+        var r = heroSec.getBoundingClientRect();
+        var nx = (e.clientX - r.left) / r.width - 0.5;
+        var ny = (e.clientY - r.top) / r.height - 0.5;
+        heroArt.style.transform = 'translate3d(' + (nx * 18).toFixed(1) + 'px,' + (ny * 14).toFixed(1) + 'px,0)';
+      }, { passive: true });
+      heroSec.addEventListener('pointerleave', function () {
+        heroArt.style.transform = '';
+      });
+    }
+
+    // magnetic buttons
+    var mags = document.querySelectorAll('.btn.primary, .icon-btn');
+    for (var i = 0; i < mags.length; i++) {
+      (function (el) {
+        el.addEventListener('pointermove', function (e) {
+          var r = el.getBoundingClientRect();
+          var mx = (e.clientX - r.left - r.width / 2) * 0.18;
+          var my = (e.clientY - r.top - r.height / 2) * 0.28;
+          el.style.transform = 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px)';
+        }, { passive: true });
+        el.addEventListener('pointerleave', function () { el.style.transform = ''; });
+      })(mags[i]);
+    }
+
+    // tilt only in modal hero and cards
     document.addEventListener('pointermove', function (e) {
       var card = e.target.closest ? e.target.closest('.card') : null;
       if (!card) return;
@@ -1315,7 +1399,7 @@
 
   /* ---------- ambient fx: reveal blocks on scroll ---------- */
   (function initReveal() {
-    var els = document.querySelectorAll('.promo, footer, .searchbar, .chips');
+    var els = document.querySelectorAll('.promo, footer, .searchbar, .chips, .grid-head');
     for (var i = 0; i < els.length; i++) els[i].classList.add('reveal');
     if (!('IntersectionObserver' in window)) {
       for (var j = 0; j < els.length; j++) els[j].classList.add('in');
@@ -1323,7 +1407,12 @@
     }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          var h2 = en.target.querySelector ? en.target.querySelector('h2') : null;
+          if (h2) h2.classList.add('in');
+          io.unobserve(en.target);
+        }
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
     for (var k = 0; k < els.length; k++) io.observe(els[k]);
