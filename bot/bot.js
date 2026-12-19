@@ -55,14 +55,19 @@ const CATALOG = {
 };
 
 async function call(method, payload) {
-  const res = await fetch(`${API}/${method}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload || {})
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!data.ok) console.error(method, 'failed:', JSON.stringify(data));
-  return data;
+  try {
+    const res = await fetch(`${API}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {})
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!data.ok) console.error(method, 'failed:', JSON.stringify(data));
+    return data;
+  } catch (e) {
+    console.error(method, 'network error:', e && e.message ? e.message : e);
+    return { ok: false, error: e && e.message ? e.message : String(e) };
+  }
 }
 
 function money(n) {
@@ -491,13 +496,21 @@ async function poll() {
 }
 
 (async () => {
-  const me = await call('getMe', {});
-  if (me.ok) console.log('Bot started:', me.result.username);
+  for (;;) {
+    const me = await call('getMe', {});
+    if (me.ok) {
+      console.log('Bot started:', me.result.username);
+      break;
+    }
+    console.error('getMe failed, retry in 5s...');
+    await new Promise((r) => setTimeout(r, 5000));
+  }
 
   await call('setMyCommands', {
     commands: [
       { command: 'start', description: 'Главное меню' },
       { command: 'catalog', description: 'Каталог' },
+      { command: 'profile', description: 'Профиль и промокоды' },
       { command: 'help', description: 'Помощь' },
       { command: 'id', description: 'Мой chat id' }
     ]
