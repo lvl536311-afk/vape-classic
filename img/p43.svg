@@ -10,14 +10,14 @@
       <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
       <stop offset="1" stop-color="#000" stop-opacity=".22"/>
     </linearGradient>
-    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
-      <stop offset="0" stop-color="#e11d48" stop-opacity=".42"/>
-      <stop offset="0.55" stop-color="#7f1d1d" stop-opacity=".16"/>
+    <radialGradient id="bg" cx="50%" cy="40%" r="72%">
+      <stop offset="0" stop-color="#e11d48" stop-opacity=".40"/>
+      <stop offset="0.55" stop-color="#7f1d1d" stop-opacity=".14"/>
       <stop offset="1" stop-color="#08080d" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#07070c" stop-opacity="0"/>
-      <stop offset="1" stop-color="#07070c" stop-opacity=".94"/>
+      <stop offset="1" stop-color="#07070c" stop-opacity=".9"/>
     </linearGradient>
     <pattern id="stripes" width="26" height="26" patternTransform="rotate(125)" patternUnits="userSpaceOnUse">
       <rect width="26" height="26" fill="none"/>
@@ -28,11 +28,10 @@
   <rect width="900" height="900" fill="#0a0a11"/>
   <rect width="900" height="900" fill="url(#bg)"/>
   <rect width="900" height="900" fill="url(#stripes)"/>
-  <circle cx="450" cy="410" r="290" fill="none" stroke="#e11d48" stroke-opacity=".22" stroke-width="2"/>
-  <circle cx="450" cy="410" r="350" fill="none" stroke="#7f1d1d" stroke-opacity=".14" stroke-width="2" stroke-dasharray="10 14"/>
+  <circle cx="450" cy="450" r="300" fill="none" stroke="#e11d48" stroke-opacity=".20" stroke-width="2"/>
+  <circle cx="450" cy="450" r="360" fill="none" stroke="#7f1d1d" stroke-opacity=".13" stroke-width="2" stroke-dasharray="10 14"/>
 
-  
-    <g>
+  <g>
       <ellipse cx="450" cy="694" rx="196" ry="30" fill="#000" opacity=".55"/>
       <rect x="256" y="382" width="196" height="300" rx="44" fill="url(#pack)"/>
       <rect x="256" y="382" width="196" height="300" rx="44" fill="url(#gloss)"/>
@@ -50,11 +49,8 @@
       <rect x="514" y="522" width="88" height="7" rx="3.5" fill="#fff" fill-opacity=".3"/>
     </g>
 
-  <rect y="580" width="900" height="320" fill="url(#fade)"/>
+  <rect y="720" width="900" height="180" fill="url(#fade)"/>
 
-  <text x="450" y="112" text-anchor="middle" font-family="Unbounded, Manrope, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="6" fill="#ffffff" fill-opacity=".92">BRUSKO</text>
-  <rect x="360" y="132" width="180" height="3" rx="1.5" fill="#e11d48" fill-opacity=".85"/>
-
-  <text x="450" y="762" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="36" font-weight="800" fill="#f5f4fa">#10 Клюква</text>
-  <text x="450" y="812" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="28" font-weight="700" fill="#a6a6bd">Комплект: под + жижа 50 мг · 8 шт</text>
+  <text x="450" y="852" text-anchor="middle" font-family="Unbounded, Manrope, Arial, sans-serif" font-size="42" font-weight="800" letter-spacing="8" fill="#ffffff" fill-opacity=".9">BRUSKO</text>
+  <rect x="360" y="874" width="180" height="3" rx="1.5" fill="#e11d48" fill-opacity=".8"/>
 </svg>
