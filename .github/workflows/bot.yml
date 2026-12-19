@@ -1,0 +1,31 @@
+name: Run Telegram bot
+
+# GitHub Actions не держит процесс вечно: запускаем бота окнами по ~5ч 50м,
+# а cron перезапускает его каждые 6 часов. Для 24/7 лучше Render/Railway —
+# см. render.yaml в репозитории.
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: bot
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run bot
+        working-directory: bot
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          WEBAPP_URL: ${{ vars.WEBAPP_URL }}
+          SHOP_NAME: Vape Classic
+        run: node bot.js
