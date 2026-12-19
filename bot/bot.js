@@ -247,7 +247,13 @@ function orderSummary(order) {
   if (discount > 0) {
     lines.push(`Скидка${order.promo ? ' (' + esc(order.promo) + ')' : ''}: <b>−${money(discount)}</b>`);
   }
+  const d = order.delivery || null;
+  const dlvTitle = d ? (d.mode === 'pickup' ? '🏬 Самовывоз' : '🚚 Доставка курьером') : '🚚 Доставка';
   lines.push(`Доставка: <b>${ship}</b>`);
+  if (d) {
+    lines.push(`${dlvTitle}: <b>${esc(d.place || '—')}</b>`);
+    lines.push(`🗓 Дата и время: <b>${esc(d.dateLabel || d.date || '—')}</b> в <b>${esc(d.time || '—')}</b>`);
+  }
   lines.push(`Итого: <b>${money(total)}</b>`);
   lines.push('');
   lines.push('<i>Мы свяжемся с вами для подтверждения.</i>');
@@ -281,6 +287,13 @@ function adminOrder(order, from) {
   lines.push(`💵 Товары: <b>${money(subtotal)}</b>`);
   lines.push(`💰 <b>Итого: ${money(total)}</b>`);
   lines.push(`🚚 Доставка: ${total >= 3000 ? 'бесплатно' : '300 ₽'}`);
+  if (order.delivery) {
+    const d = order.delivery;
+    lines.push(d.mode === 'pickup'
+      ? `🏬 Самовывоз: <b>${esc(d.place || '—')}</b>`
+      : `📍 Адрес: <b>${esc(d.place || '—')}</b>`);
+    lines.push(`🗓 Когда: <b>${esc(d.dateLabel || d.date || '—')}</b> в <b>${esc(d.time || '—')}</b>`);
+  }
   lines.push('');
   lines.push(`🕐 ${new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' })} МСК`);
   return lines.join('\n');

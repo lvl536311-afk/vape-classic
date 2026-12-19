@@ -373,6 +373,7 @@
   .order-top b{font-size:12.5px;font-weight:800;letter-spacing:.03em}
   .order-top span{font-size:11px;color:var(--muted);font-weight:600}
   .order-items{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+  .order-dlv{font-size:11px;color:var(--p2);margin-top:5px;line-height:1.45;font-weight:600}
   .order-sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
   .order-sum span{font-size:10.5px;color:var(--muted);font-weight:600}
   .order-sum b{font-size:13.5px;font-weight:800}
@@ -388,6 +389,69 @@
     background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.3);font-size:12px;font-weight:700;color:#4ade80}
   .cart-promo button{font-size:11px;font-weight:800;color:var(--muted);text-decoration:underline}
   .cart-promo button:hover{color:var(--text)}
+
+  /* ---------- checkout: place & schedule ---------- */
+  .checkout-panel{width:min(520px,100%)}
+  .ck-head{position:relative;padding:20px 22px 14px;border-bottom:1px solid rgba(255,255,255,.07);
+    background:linear-gradient(150deg,rgba(168,85,247,.18),rgba(34,211,238,.08) 60%,transparent)}
+  .ck-head h2{font-family:'Unbounded',sans-serif;font-size:19px;font-weight:700;line-height:1.25}
+  .ck-head p{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:4px}
+  .ck-body{padding:16px 22px 0}
+  .ck-label{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .ck-label svg{width:13px;height:13px;color:var(--p1)}
+  .place-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .place-opt{position:relative;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;text-align:left;
+    background:var(--card);border:1px solid var(--line);transition:.22s var(--ease)}
+  .place-opt b{font-size:13px;font-weight:800}
+  .place-opt span{font-size:11px;color:var(--muted);font-weight:600}
+  .place-opt:hover{border-color:var(--line2)}
+  .place-opt.active{border-color:rgba(168,85,247,.65);background:rgba(168,85,247,.13);box-shadow:0 0 0 3px rgba(168,85,247,.10)}
+  .place-opt.active b{color:#e9d5ff}
+  .place-opt.active::after{content:'';position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;
+    background:var(--p1);box-shadow:0 0 10px rgba(168,85,247,.95)}
+  .ck-address{margin-top:10px;position:relative;animation:rise .3s var(--ease) both}
+  .ck-address input{width:100%;height:44px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);color:var(--text);font-size:13.5px;font-weight:600;outline:none;transition:.2s}
+  .ck-address input:focus{border-color:rgba(168,85,247,.6);box-shadow:0 0 0 4px rgba(168,85,247,.12)}
+  .ck-address input::placeholder{color:var(--muted);font-weight:500}
+  .pickup-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+  .pickup{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;text-align:left;
+    background:var(--card);border:1px solid var(--line);transition:.2s var(--ease)}
+  .pickup:hover{border-color:var(--line2)}
+  .pickup.active{border-color:rgba(34,211,238,.6);background:rgba(34,211,238,.10)}
+  .pickup .dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--muted);flex:none;transition:.2s}
+  .pickup.active .dot{border-color:var(--p2);background:var(--p2);box-shadow:0 0 10px rgba(34,211,238,.9)}
+  .pickup b{display:block;font-size:12.5px;font-weight:800}
+  .pickup span{display:block;font-size:11px;color:var(--muted);font-weight:600}
+  .ck-date{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:14px;
+    background:linear-gradient(135deg,rgba(168,85,247,.16),rgba(34,211,238,.08));border:1px solid rgba(168,85,247,.32)}
+  .ck-date .cal{width:42px;height:42px;border-radius:11px;flex:none;display:grid;place-items:center;
+    background:rgba(10,10,16,.55);border:1px solid rgba(255,255,255,.14)}
+  .ck-date .cal svg{width:20px;height:20px;color:#e9d5ff}
+  .ck-date b{display:block;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700}
+  .ck-date span{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px}
+  .ck-date .badge-next{margin-left:auto;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:#04241c;background:linear-gradient(135deg,#22d3ee,#4ade80);padding:5px 9px;border-radius:99px;white-space:nowrap}
+
+  /* schedule graph */
+  .schedule{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .slot{position:relative;padding:11px 8px 13px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+    text-align:center;transition:.2s var(--ease);overflow:hidden}
+  .slot b{display:block;font-size:13px;font-weight:800;letter-spacing:.01em}
+  .slot span{display:block;font-size:9.5px;color:var(--muted);font-weight:700;margin-top:1px}
+  .slot:hover{border-color:var(--line2)}
+  .slot.active{border-color:rgba(168,85,247,.7);background:rgba(168,85,247,.14);box-shadow:0 0 0 3px rgba(168,85,247,.1)}
+  .slot.active b{color:#e9d5ff}
+  .slot.busy{opacity:.38;pointer-events:none;text-decoration:line-through}
+  .slot .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--grad);opacity:0;transform:scaleX(0);transform-origin:left;transition:.3s var(--ease)}
+  .slot.active .bar{opacity:1;transform:scaleX(1)}
+  .slot .load{position:absolute;left:0;bottom:0;height:3px;background:rgba(244,114,182,.55)}
+  .ck-total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+  .ck-total span{font-size:12.5px;color:var(--muted);font-weight:600}
+  .ck-total b{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:800}
+  .ck-foot{display:flex;gap:8px;padding:14px 22px calc(18px + env(safe-area-inset-bottom))}
+  .ck-foot .btn{flex:1}
+  .ck-note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:8px;text-align:center}
 
   /* ---------- toast ---------- */
   .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,20px);
@@ -692,6 +756,10 @@
 
 <div class="modal" id="profileModal" aria-hidden="true">
   <div class="modal-panel profile-panel" id="profilePanel"></div>
+</div>
+
+<div class="modal" id="checkoutModal" aria-hidden="true">
+  <div class="modal-panel checkout-panel" id="checkoutPanel"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1131,6 +1199,8 @@
     $('#productModal').setAttribute('aria-hidden', 'true');
     $('#profileModal').classList.remove('show');
     $('#profileModal').setAttribute('aria-hidden', 'true');
+    $('#checkoutModal').classList.remove('show');
+    $('#checkoutModal').setAttribute('aria-hidden', 'true');
     $('#overlay').classList.remove('show');
     document.body.style.overflow = '';
     if (tg && tg.BackButton) { tg.BackButton.hide(); tg.BackButton.offClick(closeAll); }
@@ -1172,9 +1242,12 @@
       for (var i = 0; i < state.orders.length; i++) {
         var o = state.orders[i];
         var names = (o.items || []).map(function (it) { return esc(it.name) + ' ×' + it.qty; }).join(', ');
+        var dlv = o.delivery ? '<div class="order-dlv">' +
+          (o.delivery.mode === 'pickup' ? 'Самовывоз: ' : 'Доставка: ') + esc(o.delivery.place || '') +
+          '<br>' + esc(o.delivery.date || '') + ' в ' + esc(o.delivery.time || '') + '</div>' : '';
         ordersHtml += '<div class="order-card">' +
           '<div class="order-top"><b>Заказ #' + esc(o.no) + '</b><span>' + esc(o.date) + '</span></div>' +
-          '<div class="order-items">' + names + '</div>' +
+          '<div class="order-items">' + names + '</div>' + dlv +
           '<div class="order-sum"><span>' + (o.items || []).length + ' поз. · ' + (o.discount ? 'скидка −' + o.discount + ' ₽' : 'без скидки') + '</span><b>' + money(o.total) + '</b></div>' +
           '</div>';
       }
@@ -1288,9 +1361,206 @@
       date: d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
       total: order.total,
       discount: order.discount || 0,
+      delivery: order.delivery || null,
       items: order.items
     });
     saveOrders();
+  }
+
+  /* ---------- checkout: place + next-day time slot ---------- */
+  var PICKUP_POINTS = [
+    { id: 'pp1', name: 'Vape Classic · центр', addr: 'ул. Ленина, 42 · ТЦ «Галерея», 1 этаж', hours: '10:00 — 22:00' },
+    { id: 'pp2', name: 'Vape Classic · север', addr: 'пр-т Мира, 118 · ТРК «Северный», 2 этаж', hours: '10:00 — 22:00' },
+    { id: 'pp3', name: 'Vape Classic · запад', addr: 'ул. Гагарина, 7 · вход со двора', hours: '11:00 — 21:00' }
+  ];
+  // 9:00 — 21:00, шаг 30 минут; часть слотов «занята» для графика загрузки
+  var TIME_SLOTS = (function () {
+    var arr = [];
+    var busy = { '10:30': 1, '12:00': 1, '13:30': 1, '15:00': 1, '16:30': 1, '18:00': 1, '19:30': 1 };
+    var load = { '10:00': 28, '11:00': 45, '11:30': 62, '12:30': 78, '13:00': 55, '14:00': 40, '14:30': 35, '15:30': 68, '16:00': 50, '17:00': 72, '17:30': 85, '18:30': 64, '19:00': 48, '20:00': 36, '20:30': 22, '21:00': 14 };
+    for (var h = 9; h <= 21; h++) {
+      for (var m = 0; m < 60; m += 30) {
+        if (h === 21 && m > 0) continue;
+        var t = (h < 10 ? '0' : '') + h + ':' + (m === 0 ? '00' : '30');
+        arr.push({ time: t, busy: !!busy[t], load: load[t] || 0 });
+      }
+    }
+    return arr;
+  })();
+  var checkoutDraft = { mode: 'delivery', address: '', point: 'pp1', time: '12:30' };
+
+  function nextDate() {
+    var d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d;
+  }
+  function nextDateLabel() {
+    var d = nextDate();
+    var days = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+    var months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    return d.getDate() + ' ' + months[d.getMonth()] + ', ' + days[d.getDay()];
+  }
+  function nextDateShort() {
+    var d = nextDate();
+    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+  function availableSlots() {
+    return TIME_SLOTS.filter(function (s) { return !s.busy; });
+  }
+  function ensureCheckoutDraft() {
+    var slots = availableSlots();
+    if (!slots.length) return;
+    var ok = false;
+    for (var i = 0; i < slots.length; i++) if (slots[i].time === checkoutDraft.time) { ok = true; break; }
+    if (!ok) checkoutDraft.time = slots[0].time;
+  }
+
+  function renderCheckout() {
+    ensureCheckoutDraft();
+    var mode = checkoutDraft.mode;
+    var slotsHtml = '';
+    for (var i = 0; i < TIME_SLOTS.length; i++) {
+      var s = TIME_SLOTS[i];
+      var active = s.time === checkoutDraft.time && !s.busy;
+      slotsHtml += '<button type="button" class="slot' + (s.busy ? ' busy' : '') + (active ? ' active' : '') + '" data-slot="' + s.time + '"' + (s.busy ? ' disabled' : '') + '>' +
+        '<b>' + s.time + '</b><span>' + (s.busy ? 'занято' : 'свободно') + '</span>' +
+        '<i class="load" style="width:' + s.load + '%"></i>' +
+        '<i class="bar"></i>' +
+        '</button>';
+    }
+
+    var placeHtml;
+    if (mode === 'delivery') {
+      placeHtml =
+        '<div class="ck-address">' +
+        '<input id="ckAddress" type="text" placeholder="Город, улица, дом, квартира" value="' + esc(checkoutDraft.address) + '" autocomplete="off">' +
+        '</div>';
+    } else {
+      placeHtml = '<div class="pickup-list">';
+      for (var j = 0; j < PICKUP_POINTS.length; j++) {
+        var pp = PICKUP_POINTS[j];
+        placeHtml += '<button type="button" class="pickup' + (checkoutDraft.point === pp.id ? ' active' : '') + '" data-point="' + pp.id + '">' +
+          '<span class="dot"></span><span><b>' + esc(pp.name) + '</b><span>' + esc(pp.addr) + ' · ' + esc(pp.hours) + '</span></span>' +
+          '</button>';
+      }
+      placeHtml += '</div>';
+    }
+
+    $('#checkoutPanel').innerHTML =
+      '<div class="ck-head">' +
+      '<button class="modal-close" data-close="checkout" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<h2>Оформление заказа</h2>' +
+      '<p>Заказ оформляется на следующее число</p>' +
+      '</div>' +
+      '<div class="ck-body">' +
+      '<div class="ck-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Способ получения</div>' +
+      '<div class="place-toggle">' +
+      '<button type="button" class="place-opt' + (mode === 'delivery' ? ' active' : '') + '" data-mode="delivery"><b>Доставка</b><span>курьером до двери</span></button>' +
+      '<button type="button" class="place-opt' + (mode === 'pickup' ? ' active' : '') + '" data-mode="pickup"><b>Самовывоз</b><span>из магазина</span></button>' +
+      '</div>' + placeHtml +
+      '<div class="ck-label" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Дата</div>' +
+      '<div class="ck-date">' +
+      '<span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>' +
+      '<div><b>' + nextDateLabel() + '</b><span>' + nextDateShort() + ' · ближайший день доставки</span></div>' +
+      '<span class="badge-next">следующий день</span>' +
+      '</div>' +
+      '<div class="ck-label" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>График времени</div>' +
+      '<div class="schedule" id="schedule">' + slotsHtml + '</div>' +
+      '<div class="ck-total"><span>К оплате за заказ</span><b>' + money(cartTotal()) + '</b></div>' +
+      '<div class="ck-note">Выбранный интервал: ' + (mode === 'delivery' ? 'доставка' : 'самовывоз') + ' · ' + nextDateShort() + ' в ' + esc(checkoutDraft.time) + '</div>' +
+      '</div>' +
+      '<div class="ck-foot">' +
+      '<button type="button" class="btn ghost" data-close="checkout">Назад</button>' +
+      '<button type="button" class="btn primary" id="confirmOrderBtn">Подтвердить заказ</button>' +
+      '</div>';
+  }
+
+  function openCheckout() {
+    if (!cartItems().length) return;
+    $('#cartDrawer').classList.remove('open');
+    $('#cartDrawer').setAttribute('aria-hidden', 'true');
+    checkoutDraft.mode = 'delivery';
+    checkoutDraft.point = 'pp1';
+    if (state.profile.lastAddress) checkoutDraft.address = state.profile.lastAddress;
+    renderCheckout();
+    $('#checkoutModal').classList.add('show');
+    $('#checkoutModal').setAttribute('aria-hidden', 'false');
+    $('#overlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+    if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(closeAll); }
+    haptic('light');
+  }
+
+  function confirmCheckout() {
+    if (!cartItems().length) return;
+    if (checkoutDraft.mode === 'delivery') {
+      checkoutDraft.address = ($('#ckAddress') ? $('#ckAddress').value : '').trim();
+      if (checkoutDraft.address.length < 5) {
+        toast('Укажите адрес доставки');
+        if ($('#ckAddress')) $('#ckAddress').focus();
+        return;
+      }
+    }
+    var slot = null;
+    for (var i = 0; i < TIME_SLOTS.length; i++) if (TIME_SLOTS[i].time === checkoutDraft.time) slot = TIME_SLOTS[i];
+    if (!slot || slot.busy) { toast('Выберите свободное время'); return; }
+
+    var items = cartItems();
+    var total = cartTotal();
+    var subtotal = cartSubtotal();
+    var promo = activePromo();
+    var discount = cartDiscount();
+    var u = tgUser();
+
+    var placeName = '';
+    if (checkoutDraft.mode === 'pickup') {
+      for (var j = 0; j < PICKUP_POINTS.length; j++) {
+        if (PICKUP_POINTS[j].id === checkoutDraft.point) { placeName = PICKUP_POINTS[j].name + ', ' + PICKUP_POINTS[j].addr; break; }
+      }
+    } else {
+      placeName = checkoutDraft.address;
+    }
+
+    var order = {
+      type: 'order',
+      total: total,
+      subtotal: subtotal,
+      promo: promo ? promo.code : null,
+      discount: discount,
+      delivery: {
+        mode: checkoutDraft.mode,
+        place: placeName,
+        date: nextDateShort(),
+        dateLabel: nextDateLabel(),
+        time: checkoutDraft.time
+      },
+      items: items.map(function (it) {
+        return { id: it.product.id, name: it.product.name, qty: it.qty, price: it.product.price };
+      })
+    };
+    if (u) order.user = { id: u.id, name: [u.first_name, u.last_name].filter(Boolean).join(' ') };
+
+    state.profile.lastAddress = checkoutDraft.mode === 'delivery' ? checkoutDraft.address : (state.profile.lastAddress || '');
+    addOrder(order);
+    if (tg && tg.sendData) {
+      try {
+        tg.sendData(JSON.stringify(order));
+        toast('Заказ отправлен в Telegram');
+      } catch (e) { toast('Не удалось отправить заказ'); }
+    } else {
+      toast('Заказ оформлен! (демо-режим)');
+    }
+    haptic('heavy');
+    var cb = $('#confirmOrderBtn') || $('#checkoutBtn');
+    var cr = cb.getBoundingClientRect();
+    burstConfetti(cr.left + cr.width / 2, cr.top + cr.height / 2, ['#a855f7', '#22d3ee', '#f472b6', '#fbbf24', '#4ade80', '#fff'], 26);
+    flyPlus(cr.left + cr.width / 2, cr.top - 4, 'Заказ оформлен');
+    state.cart = {};
+    state.profile.promo = null;
+    save('vapor.cart', state.cart);
+    saveProfile();
+    updateCartUI();
+    setTimeout(function () { closeAll(); }, 900);
   }
 
   function openProduct(id) {
@@ -1485,6 +1755,31 @@
     var close = t.closest('[data-close]');
     if (close) { closeAll(); return; }
 
+    var modeBtn = t.closest('[data-mode]');
+    if (modeBtn) {
+      var addrNow = $('#ckAddress');
+      if (addrNow) checkoutDraft.address = addrNow.value;
+      checkoutDraft.mode = modeBtn.getAttribute('data-mode');
+      renderCheckout();
+      haptic('light');
+      return;
+    }
+    var pointBtn = t.closest('[data-point]');
+    if (pointBtn) {
+      checkoutDraft.point = pointBtn.getAttribute('data-point');
+      renderCheckout();
+      haptic('light');
+      return;
+    }
+    var slotBtn = t.closest('[data-slot]');
+    if (slotBtn) {
+      checkoutDraft.time = slotBtn.getAttribute('data-slot');
+      renderCheckout();
+      haptic('light');
+      return;
+    }
+    if (t.closest('#confirmOrderBtn')) { confirmCheckout(); return; }
+
     var card = t.closest('.card');
     if (card && !t.closest('button')) { openProduct(card.getAttribute('data-id')); return; }
 
@@ -1514,6 +1809,10 @@
   $('#overlay').addEventListener('click', closeAll);
   $('#productModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
   $('#profileModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
+  $('#checkoutModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'ckAddress') checkoutDraft.address = e.target.value;
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeAll(); return; }
     if (e.key === 'Enter') {
@@ -1538,46 +1837,7 @@
     renderGrid(); searchInput.focus();
   });
 
-  $('#checkoutBtn').addEventListener('click', function () {
-    var items = cartItems();
-    if (!items.length) return;
-    var total = cartTotal();
-    var subtotal = cartSubtotal();
-    var promo = activePromo();
-    var discount = cartDiscount();
-    var u = tgUser();
-    var order = {
-      type: 'order',
-      total: total,
-      subtotal: subtotal,
-      promo: promo ? promo.code : null,
-      discount: discount,
-      items: items.map(function (it) {
-        return { id: it.product.id, name: it.product.name, qty: it.qty, price: it.product.price };
-      })
-    };
-    if (u) order.user = { id: u.id, name: [u.first_name, u.last_name].filter(Boolean).join(' ') };
-    addOrder(order);
-    if (tg && tg.sendData) {
-      try {
-        tg.sendData(JSON.stringify(order));
-        toast('Заказ отправлен в Telegram');
-      } catch (e) { toast('Не удалось отправить заказ'); }
-    } else {
-      toast('Заказ оформлен! (демо-режим)');
-    }
-    haptic('heavy');
-    var cb = $('#checkoutBtn');
-    var cr = cb.getBoundingClientRect();
-    burstConfetti(cr.left + cr.width / 2, cr.top + cr.height / 2, ['#a855f7', '#22d3ee', '#f472b6', '#fbbf24', '#4ade80', '#fff'], 26);
-    flyPlus(cr.left + cr.width / 2, cr.top - 4, 'Заказ оформлен');
-    state.cart = {};
-    state.profile.promo = null;
-    save('vapor.cart', state.cart);
-    saveProfile();
-    updateCartUI();
-    setTimeout(closeAll, 900);
-  });
+  $('#checkoutBtn').addEventListener('click', function () { openCheckout(); });
 
   function copyPromo() {
     var code = 'NewVAPE';
