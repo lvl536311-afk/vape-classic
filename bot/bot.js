@@ -1,7 +1,13 @@
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID;
 const WEBAPP_URL = process.env.WEBAPP_URL;
 const SHOP_NAME = process.env.SHOP_NAME || 'Vape Classic';
+const API_URL = (process.env.API_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
+const PORT = Number(process.env.PORT || 3000);
 
 if (!BOT_TOKEN) {
   console.error('BOT_TOKEN is not set');
@@ -17,6 +23,17 @@ let offset = 0;
 
 const BRAND = 'VAPE CLASSIC';
 const LINE = '━━━━━━━━━━━━━━━━━━';
+
+function webappUrl() {
+  if (!API_URL) return WEBAPP_URL;
+  try {
+    const u = new URL(WEBAPP_URL);
+    u.searchParams.set('api', API_URL);
+    return u.toString();
+  } catch (e) {
+    return WEBAPP_URL;
+  }
+}
 
 const CATALOG = {
   disposable: {
@@ -136,7 +153,7 @@ function tagLine(tag) {
 function mainMenu() {
   return {
     inline_keyboard: [
-      [{ text: '🛍  Открыть магазин', web_app: { url: WEBAPP_URL } }],
+      [{ text: '🛍  Открыть магазин', web_app: { url: webappUrl() } }],
       [
         { text: '🔥  Одноразки', callback_data: 'cat:disposable' },
         { text: '🧪  Жидкости', callback_data: 'cat:liquid' }
@@ -165,7 +182,7 @@ function mainMenu() {
 function backMenu() {
   return {
     inline_keyboard: [
-      [{ text: '🛍  Открыть магазин', web_app: { url: WEBAPP_URL } }],
+      [{ text: '🛍  Открыть магазин', web_app: { url: webappUrl() } }],
       [{ text: '◀️  В меню', callback_data: 'menu' }]
     ]
   };
@@ -214,7 +231,7 @@ function catalogText(key) {
 function catalogKeyboard() {
   return {
     inline_keyboard: [
-      [{ text: '🛍  Открыть магазин', web_app: { url: WEBAPP_URL } }],
+      [{ text: '🛍  Открыть магазин', web_app: { url: webappUrl() } }],
       [
         { text: '🔥 Одноразки', callback_data: 'cat:disposable' },
         { text: '🧪 Жидкости', callback_data: 'cat:liquid' }
@@ -268,7 +285,7 @@ const INFO = {
     '✔️ обмен брака в день обращения',
     '✔️ помощь с выбором 24/7',
     '',
-    `🌐 <a href="${WEBAPP_URL}">Мини-приложение</a>`,
+    `🌐 <a href="${webappUrl()}">Мини-приложение</a>`,
     '',
     '<i>Продажа несовершеннолетним запрещена. 18+</i>'
   ].join('\n'),
@@ -360,7 +377,7 @@ function adminKeyboard(userId) {
   return {
     inline_keyboard: [
       [{ text: '💬 Написать клиенту', url: `tg://user?id=${userId}` }],
-      [{ text: '🛍 Открыть магазин', web_app: { url: WEBAPP_URL } }]
+      [{ text: '🛍 Открыть магазин', web_app: { url: webappUrl() } }]
     ]
   };
 }
@@ -445,6 +462,10 @@ async function handleUpdate(update) {
       await send(chatId, '⚠️ Не удалось прочитать заказ. Откройте магазин и попробуйте снова.', mainMenu());
       return;
     }
+    const orderIds = order.items
+      .map((it) => (it && typeof it.id === 'string' ? it.id : null))
+      .filter(Boolean);
+    if (orderIds.length) stockMarkSold(orderIds);
     if (ADMIN_CHAT_ID) {
       await call('sendMessage', {
         chat_id: ADMIN_CHAT_ID,
@@ -456,7 +477,7 @@ async function handleUpdate(update) {
     }
     await send(chatId, orderSummary(order), {
       inline_keyboard: [
-        [{ text: '🛍  Вернуться в магазин', web_app: { url: WEBAPP_URL } }]
+        [{ text: '🛍  Вернуться в магазин', web_app: { url: webappUrl() } }]
       ]
     });
     return;
@@ -540,6 +561,109 @@ async function handleUpdate(update) {
   await send(chatId, 'Откройте магазин кнопкой ниже 👇', mainMenu());
 }
 
+/* ---------- shared stock (sold ids) ---------- */
+
+const STOCK_FILE = process.env.STOCK_FILE || path.join(__dirname, 'data', 'stock.json');
+let stockSold = null;
+
+function stockLoad() {
+  if (stockSold) return stockSold;
+  try {
+    const raw = JSON.parse(fs.readFileSync(STOCK_FILE, 'utf8'));
+    stockSold = Array.isArray(raw.sold) ? raw.sold.filter((id) => typeof id === 'string') : [];
+  } catch (e) {
+    stockSold = [];
+  }
+  return stockSold;
+}
+
+function stockSave() {
+  const dir = path.dirname(STOCK_FILE);
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    const tmp = STOCK_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({ sold: stockSold, updated: Date.now() }), 'utf8');
+    fs.renameSync(tmp, STOCK_FILE);
+  } catch (e) {
+    console.error('stock save failed:', e.message);
+  }
+}
+
+function stockMarkSold(ids) {
+  const sold = stockLoad();
+  let changed = false;
+  for (const id of ids) {
+    if (typeof id === 'string' && sold.indexOf(id) === -1) {
+      sold.push(id);
+      changed = true;
+    }
+  }
+  if (changed) stockSave();
+  return sold;
+}
+
+function startApi() {
+  const server = http.createServer((req, res) => {
+    const cors = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Cache-Control': 'no-store'
+    };
+    function json(code, body) {
+      res.writeHead(code, Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, cors));
+      res.end(JSON.stringify(body));
+    }
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, cors);
+      res.end();
+      return;
+    }
+    const url = (req.url || '').split('?')[0];
+
+    if (req.method === 'GET' && url === '/api/stock') {
+      json(200, { sold: stockLoad() });
+      return;
+    }
+
+    if (req.method === 'POST' && url === '/api/order') {
+      let body = '';
+      req.on('data', (chunk) => {
+        body += chunk;
+        if (body.length > 256 * 1024) req.destroy();
+      });
+      req.on('end', () => {
+        let payload = null;
+        try {
+          payload = JSON.parse(body || '{}');
+        } catch (e) {}
+        const items = payload && Array.isArray(payload.items) ? payload.items : [];
+        const ids = items
+          .map((it) => (it && typeof it.id === 'string' ? it.id : null))
+          .filter(Boolean);
+        if (!ids.length) {
+          json(400, { ok: false, error: 'no items' });
+          return;
+        }
+        const before = stockLoad();
+        const rejected = ids.filter((id) => before.indexOf(id) !== -1);
+        if (rejected.length) {
+          json(200, { ok: false, sold: before.slice(), rejected: rejected });
+          return;
+        }
+        const sold = stockMarkSold(ids);
+        json(200, { ok: true, sold: sold, rejected: [] });
+      });
+      return;
+    }
+
+    json(404, { ok: false, error: 'not found' });
+  });
+
+  server.on('error', (e) => console.error('api error:', e.message));
+  server.listen(PORT, () => console.log('Stock API on port ' + PORT + (API_URL ? ' (' + API_URL + ')' : '')));
+}
+
 async function poll() {
   for (;;) {
     try {
@@ -566,6 +690,7 @@ async function poll() {
 }
 
 (async () => {
+  startApi();
   for (;;) {
     const me = await call('getMe', {});
     if (me.ok) {

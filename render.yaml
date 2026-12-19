@@ -1,11 +1,12 @@
 services:
-  - type: worker
+  - type: web
     name: vape-classic-bot
     runtime: node
     plan: free
     rootDir: bot
     buildCommand: npm install
     startCommand: node bot.js
+    healthCheckPath: /api/stock
     envVars:
       - key: BOT_TOKEN
         sync: false
