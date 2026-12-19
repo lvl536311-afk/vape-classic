@@ -22,59 +22,79 @@ const CATALOG = {
   disposable: {
     title: 'Одноразки',
     items: [
-      { name: 'SQUIZ! 25000', sub: '25 000 затяжек · Blueberry raspberry lemon / Rainbow candy', price: 900, old: 1350, tag: '900 ₽ по акции' }
+      { name: 'SQUIZ! 25000 · Blueberry raspberry lemon', sub: '25 000 затяжек · 1 шт', price: 900, old: 1350, tag: '🔥 900 ₽' },
+      { name: 'SQUIZ! 25000 · Rainbow candy', sub: '25 000 затяжек · 1 шт', price: 900, old: 1350, tag: '🔥 900 ₽' }
     ]
   },
   liquid: {
     title: 'Жидкости',
     items: [
-      { name: 'МИЛФА САМОУБИЙЦА', sub: '90 мг · Кислая конфета TOXIC', price: 550, old: 0, tag: '' },
-      { name: 'RICK AND MORTY RUSSIA', sub: '70 мг · Энергетик ананас', price: 550, old: 0, tag: '' },
-      { name: 'ЗЛАЯ МОНАШКА TPL SOUR', sub: '70 мг · Кислая яблочная шипучка', price: 500, old: 0, tag: '' },
-      { name: 'PODONKI MALASIAN', sub: '70 мг · Гуава маракуйя / Розовый лимонад', price: 450, old: 0, tag: '' },
-      { name: 'ЗЛАЯ МОНАШКА', sub: '70 мг · Клубнично ежевичный морс', price: 550, old: 0, tag: '' },
-      { name: 'OGGO KILLERША TPL RED', sub: '80 мг · Арбузная шипучка / Flash гранат', price: 600, old: 0, tag: '' }
+      { name: 'МИЛФА САМОУБИЙЦА · Кислая конфета TOXIC', sub: '90 мг · 1 шт', price: 550, old: 0, tag: '' },
+      { name: 'RICK AND MORTY RUSSIA · Энергетик ананас', sub: '70 мг · 1 шт', price: 550, old: 0, tag: '' },
+      { name: 'ЗЛАЯ МОНАШКА TPL SOUR · Кислая яблочная шипучка', sub: '70 мг · 1 шт', price: 500, old: 0, tag: 'Хит' },
+      { name: 'PODONKI MALASIAN · Гуава маракуйя', sub: '70 мг · 1 шт', price: 450, old: 0, tag: '' },
+      { name: 'PODONKI MALASIAN · Розовый лимонад', sub: '70 мг · 1 шт', price: 450, old: 0, tag: '' },
+      { name: 'ЗЛАЯ МОНАШКА · Клубнично ежевичный морс', sub: '70 мг · 1 шт', price: 550, old: 0, tag: '' },
+      { name: 'OGGO KILLERША TPL RED · Арбузная шипучка', sub: '80 мг · 1 шт', price: 600, old: 0, tag: '' },
+      { name: 'OGGO KILLERША TPL RED · Flash гранат', sub: '80 мг · 1 шт', price: 600, old: 0, tag: '' }
     ]
   },
   snus: {
     title: 'Снюс',
     items: [
-      { name: 'D.L.T.A HUMSTER', sub: '155,5 мг · Buble-gum mint', price: 450, old: 0, tag: '' },
-      { name: 'ISTERIKA ГРЕХ LETHAL', sub: '190 мг · Кислые ягоды / Грушевый лимонад', price: 500, old: 0, tag: '' },
+      { name: 'D.L.T.A HUMSTER · Buble-gum mint', sub: '155,5 мг · 1 шт', price: 450, old: 0, tag: '' },
+      { name: 'ISTERIKA ГРЕХ LETHAL · Кислые ягоды', sub: '190 мг · 1 шт', price: 500, old: 0, tag: '' },
+      { name: 'ISTERIKA ГРЕХ LETHAL · Грушевый лимонад', sub: '190 мг · 1 шт', price: 500, old: 0, tag: '' },
       { name: 'ICEBURN Toffifee', sub: '150 мг · 2 шт', price: 500, old: 0, tag: '' },
-      { name: 'ICEBURN BLACK EDITION', sub: '150 мг · Black peach / Black energy', price: 500, old: 0, tag: '' },
-      { name: 'DRYMOST BLACK TORNADO', sub: '200 мг · Perry perry / Merry cherry', price: 600, old: 0, tag: 'ХИТ' },
-      { name: 'DRYMOST ARMAGEDDON', sub: '200 мг · Cherry pepper', price: 600, old: 0, tag: '' },
-      { name: 'ЗЛАЯ МОНАШКА 120 мг', sub: 'Клюква малина', price: 500, old: 0, tag: '' }
+      { name: 'ICEBURN BLACK EDITION · Black peach', sub: '150 мг · 2 шт', price: 500, old: 0, tag: '' },
+      { name: 'ICEBURN BLACK EDITION · Black energy', sub: '150 мг · 2 шт', price: 500, old: 0, tag: '' },
+      { name: 'DRYMOST BLACK TORNADO · Perry perry', sub: '200 мг · 2 шт', price: 600, old: 0, tag: 'Хит' },
+      { name: 'DRYMOST BLACK TORNADO · Merry cherry', sub: '200 мг · 2 шт', price: 600, old: 0, tag: 'Хит' },
+      { name: 'DRYMOST ARMAGEDDON · Cherry pepper', sub: '200 мг · 1 шт', price: 600, old: 0, tag: '' },
+      { name: 'ЗЛАЯ МОНАШКА 120 мг · Клюква малина', sub: '120 мг · 1 шт', price: 500, old: 0, tag: '' }
     ]
   },
   coils: {
     title: 'Испарители',
     items: [
-      { name: 'GEEKVAPE 50–58W', sub: '3 шт в наличии', price: 350, old: 0, tag: '' },
-      { name: 'GEEKVAPE 30–38W', sub: '12 шт в наличии', price: 350, old: 0, tag: '' },
-      { name: 'SMOANT 70–90W', sub: '3 шт в наличии', price: 350, old: 0, tag: '' },
-      { name: 'XROS 0,6 Ом', sub: '2 шт в наличии', price: 350, old: 0, tag: '' }
+      { name: 'GEEKVAPE 50–58W', sub: 'Испаритель · 3 шт', price: 350, old: 0, tag: '' },
+      { name: 'GEEKVAPE 30–38W', sub: 'Испаритель · 12 шт', price: 350, old: 0, tag: '' },
+      { name: 'SMOANT 70–90W', sub: 'Испаритель · 3 шт', price: 350, old: 0, tag: '' },
+      { name: 'XROS 0,6 Ом', sub: 'Испаритель · 2 шт', price: 350, old: 0, tag: '' }
     ]
   },
   device: {
     title: 'Устройства',
     items: [
-      { name: 'XROS 6 — AZURE FLOW', sub: 'POD-система · 1 шт', price: 2500, old: 0, tag: 'NEW' },
+      { name: 'XROS 6 — AZURE FLOW', sub: 'POD-система · 1 шт', price: 2500, old: 0, tag: 'New' },
       { name: 'XROS 6 MINI — LEATHER PINK', sub: 'POD-система · 1 шт', price: 2000, old: 0, tag: '' }
     ]
   },
   plates: {
     title: 'Пластинки',
     items: [
-      { name: 'LOOP', sub: 'Манго / Мультифрукт сок / Спрайт', price: 450, old: 0, tag: '' }
+      { name: 'LOOP · Манго', sub: 'Пластинки · 1 шт', price: 450, old: 0, tag: '' },
+      { name: 'LOOP · Мультифрукт сок', sub: 'Пластинки · 1 шт', price: 450, old: 0, tag: '' },
+      { name: 'LOOP · Спрайт', sub: 'Пластинки · 1 шт', price: 450, old: 0, tag: '' }
     ]
   },
   combo: {
     title: 'Комплекты',
     items: [
-      { name: 'BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА', sub: 'Под + жижа 70 мг', price: 800, old: 900, tag: '800 ₽' },
-      { name: 'BRUSKO MICOOL / DABBLER + MARVEL', sub: 'Под + жижа 50 мг', price: 450, old: 600, tag: '450 ₽' }
+      { name: 'BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Барбарис малина', sub: 'Комплект: под + жижа 70 мг · 2 шт', price: 800, old: 900, tag: '800 ₽' },
+      { name: 'BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Груша виноград', sub: 'Комплект: под + жижа 70 мг · 2 шт', price: 800, old: 900, tag: '800 ₽' },
+      { name: 'BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Кислый апельсин малина', sub: 'Комплект: под + жижа 70 мг · 3 шт', price: 800, old: 900, tag: '800 ₽' },
+      { name: 'BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Сочная дыня', sub: 'Комплект: под + жижа 70 мг · 2 шт', price: 800, old: 900, tag: '800 ₽' },
+      { name: 'BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Кислый киви', sub: 'Комплект: под + жижа 70 мг · 2 шт', price: 800, old: 900, tag: '800 ₽' },
+      { name: 'BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Кислая смородина черника', sub: 'Комплект: под + жижа 70 мг · 2 шт', price: 800, old: 900, tag: '800 ₽' },
+      { name: 'BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Ежевичный лимонад', sub: 'Комплект: под + жижа 70 мг · 1 шт', price: 800, old: 900, tag: '800 ₽' },
+      { name: 'BRUSKO MICOOL / DABBLER + MARVEL · #3 Ананасовый сироп', sub: 'Комплект: под + жижа 50 мг · 6 шт', price: 450, old: 600, tag: '450 ₽' },
+      { name: 'BRUSKO MICOOL / DABBLER + MARVEL · #4 Смородина', sub: 'Комплект: под + жижа 50 мг · 21 шт', price: 450, old: 600, tag: '450 ₽' },
+      { name: 'BRUSKO MICOOL / DABBLER + MARVEL · #5 Цитрус', sub: 'Комплект: под + жижа 50 мг · 14 шт', price: 450, old: 600, tag: '450 ₽' },
+      { name: 'BRUSKO MICOOL / DABBLER + MARVEL · #6 Чизкейк с карамелью', sub: 'Комплект: под + жижа 50 мг · 3 шт', price: 450, old: 600, tag: '450 ₽' },
+      { name: 'BRUSKO MICOOL / DABBLER + MARVEL · #8 Тархун из детства', sub: 'Комплект: под + жижа 50 мг · 7 шт', price: 450, old: 600, tag: '450 ₽' },
+      { name: 'BRUSKO MICOOL / DABBLER + MARVEL · #9 Сочный манго', sub: 'Комплект: под + жижа 50 мг · 2 шт', price: 450, old: 600, tag: '450 ₽' },
+      { name: 'BRUSKO MICOOL / DABBLER + MARVEL · #10 Клюква', sub: 'Комплект: под + жижа 50 мг · 8 шт', price: 450, old: 600, tag: '450 ₽' }
     ]
   }
 };
