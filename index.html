@@ -168,7 +168,7 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
   .card{position:relative;border-radius:var(--r);overflow:hidden;background:linear-gradient(180deg,var(--card),var(--card2));
     border:1px solid var(--line);transition:transform .35s var(--ease),border-color .35s,box-shadow .35s;cursor:pointer;
-    animation:rise .55s var(--ease) both}
+    animation:rise .55s var(--ease) backwards}
   @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
   .card:hover{transform:translateY(-6px);border-color:rgba(168,85,247,.5);box-shadow:0 26px 60px -26px rgba(168,85,247,.5)}
 
@@ -363,16 +363,117 @@
     .modal-visual .device{height:168px}
     .drawer{width:100vw;border-left:none}
   }
+  /* ==================== FX ENHANCEMENTS ==================== */
+  .scroll-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:100;border-radius:0 99px 99px 0;pointer-events:none;
+    background:linear-gradient(90deg,#a855f7,#6366f1,#22d3ee,#f472b6);
+    box-shadow:0 0 14px rgba(168,85,247,.85);transition:width .08s linear}
+  .cursor-glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:0;
+    background:radial-gradient(closest-side,rgba(168,85,247,.16),rgba(34,211,238,.07) 45%,transparent 72%);
+    opacity:0;transition:opacity .5s;mix-blend-mode:screen;will-change:transform}
+  @media (hover:hover) and (pointer:fine){.cursor-glow{opacity:1}}
+  .embers{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+  .embers i{position:absolute;bottom:-12px;border-radius:50%;opacity:0;animation:ember linear infinite;will-change:transform,opacity}
+  @keyframes ember{
+    0%{transform:translate3d(0,0,0) scale(.5);opacity:0}
+    12%{opacity:.85}
+    100%{transform:translate3d(var(--drift,24px),-108vh,0) scale(1.15);opacity:0}
+  }
+
+  /* animated diagonal stripes */
+  .stripes-fx{animation:stripeShift 22s linear infinite}
+  @keyframes stripeShift{to{background-position:120px 0,-95px 0}}
+
+  /* hero */
+  .hero{animation:heroIn .85s var(--ease) both}
+  @keyframes heroIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+  .grad-text{background-image:var(--grad);background-size:220% 100%;animation:shineText 6s ease-in-out infinite}
+  @keyframes shineText{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  .hero-stage::before,.hero-stage::after{content:'';position:absolute;border-radius:50%;filter:blur(24px);pointer-events:none;z-index:0}
+  .hero-stage::before{width:130px;height:130px;left:66px;top:56px;background:radial-gradient(circle,rgba(168,85,247,.55),transparent 70%);animation:smoke 9s ease-in-out infinite}
+  .hero-stage::after{width:96px;height:96px;left:86px;top:110px;background:radial-gradient(circle,rgba(34,211,238,.45),transparent 70%);animation:smoke 11s ease-in-out infinite reverse}
+  @keyframes smoke{
+    0%{transform:translate3d(0,24px,0) scale(.65);opacity:0}
+    30%{opacity:.75}
+    100%{transform:translate3d(-22px,-130px,0) scale(1.5);opacity:0}
+  }
+  .ring.r1{border-top-color:rgba(168,85,247,.75);border-right-color:rgba(34,211,238,.45)}
+  .ring.r2{border-top-color:rgba(244,114,182,.5);border-left-color:rgba(34,211,238,.6)}
+
+  /* logo & marquee */
+  .logo:hover .dot{animation:dotGlow 1.2s ease-in-out infinite}
+  @keyframes dotGlow{0%,100%{text-shadow:0 0 18px rgba(168,85,247,.9)}50%{text-shadow:0 0 34px rgba(244,114,182,1),0 0 60px rgba(168,85,247,.85)}}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+
+  /* buttons: shine + ripple */
+  .btn,.add,.chip,.nav-btn{position:relative;overflow:hidden}
+  .btn.primary::before{content:'';position:absolute;top:0;bottom:0;left:-70%;width:45%;transform:skewX(-22deg);pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transition:left .65s var(--ease)}
+  .btn.primary:hover::before{left:135%}
+  .ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:5;transform:scale(0);
+    background:radial-gradient(circle,rgba(255,255,255,.45),rgba(255,255,255,.08) 70%,transparent);animation:rippleOut .65s ease-out forwards}
+  @keyframes rippleOut{to{transform:scale(2.8);opacity:0}}
+
+  /* card tilt glare + scanline + fav pop + badge pop */
+  .card::after{content:'';position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+    background:radial-gradient(330px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 46%)}
+  .card:hover::after{opacity:1}
+  .card-visual .scan{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+    background:linear-gradient(180deg,transparent 40%,rgba(255,255,255,.10) 49%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.10) 51%,transparent 60%);
+    transform:translateY(-110%)}
+  .card:hover .card-visual .scan{opacity:1;animation:scanMove 1.8s linear infinite}
+  @keyframes scanMove{to{transform:translateY(110%)}}
+  @keyframes popBadge{0%{transform:scale(.35)}55%{transform:scale(1.4)}100%{transform:scale(1)}}
+  .badge.pop{animation:popBadge .5s var(--ease)}
+  @keyframes heartBeat{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-8deg)}70%{transform:scale(.88)}100%{transform:scale(1)}}
+  .fav.pop svg{animation:heartBeat .5s var(--ease)}
+
+  /* fly +1 and confetti */
+  .fly-plus{position:fixed;z-index:90;pointer-events:none;font-weight:800;font-size:16px;color:#fff;letter-spacing:.02em;
+    text-shadow:0 0 18px rgba(168,85,247,.95),0 2px 8px rgba(0,0,0,.65);animation:flyUp .85s var(--ease) forwards;will-change:transform,opacity}
+  @keyframes flyUp{
+    0%{opacity:0;transform:translate(-50%,4px) scale(.6)}
+    22%{opacity:1;transform:translate(-50%,-16px) scale(1.12)}
+    100%{opacity:0;transform:translate(-50%,-78px) scale(.9)}
+  }
+  .confetti{position:fixed;z-index:95;pointer-events:none;border-radius:2px;animation:confettiFly .95s cubic-bezier(.22,.9,.3,1) forwards;will-change:transform,opacity}
+  @keyframes confettiFly{
+    0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}
+    100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.35)}
+  }
+
+  /* modal pulse ring */
+  .modal-visual::after{content:'';position:absolute;width:230px;height:230px;border-radius:50%;pointer-events:none;
+    border:1px solid color-mix(in srgb,var(--c1) 50%,transparent);animation:pulseRing 2.8s ease-out infinite}
+  @keyframes pulseRing{0%{transform:scale(.72);opacity:.85}100%{transform:scale(1.32);opacity:0}}
+
+  /* reveal on scroll */
+  .card.tilt{animation:none;transition:transform .12s ease-out,border-color .35s,box-shadow .35s}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .75s var(--ease),transform .75s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  .cart-item{animation:slideInRight .4s var(--ease) both}
+  @keyframes slideInRight{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+  .toast.show{animation:toastPop .35s var(--ease)}
+  @keyframes toastPop{0%{transform:translate(-50%,20px) scale(.92)}60%{transform:translate(-50%,-3px) scale(1.03)}100%{transform:translate(-50%,0) scale(1)}}
+
+  @media (hover:none),(pointer:coarse){
+    .card:hover{transform:none}
+    .card:hover .card-visual .device{transform:none}
+  }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    .reveal{opacity:1;transform:none}
+    .cursor-glow,.embers,.scroll-progress{display:none}
   }
 </style>
 </head>
 <body>
 
+<div class="scroll-progress" id="scrollProgress"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
 <div class="bg-fx"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
 <div class="stripes-fx"></div>
 <div class="rails-fx"><i></i><i></i></div>
+<div class="embers" id="embers" aria-hidden="true"></div>
 <div class="noise"></div>
 
 <header class="topbar">
@@ -772,7 +873,7 @@
         (p.badge ? '<span class="card-tag' + (p.badge === 'New' ? ' new' : '') + '">' + esc(p.badge) + '</span>' : '') +
         '<button class="fav' + (isFav ? ' active' : '') + '" data-fav="' + p.id + '" aria-label="В избранное">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.2-4.4-9.4-8.3C1.2 9 2.8 5.2 6.3 5.2c2 0 3.4 1.1 4.2 2.3.3.5 1 .5 1.3 0 .8-1.2 2.2-2.3 4.2-2.3 3.5 0 5.1 3.8 3.7 7-2.2 3.9-9.4 8.3-9.4 8.3Z"/></svg>' +
-        '</button>' + productSVG(p) + photoTag(p) + '</div>' +
+        '</button><span class="scan"></span>' + productSVG(p) + photoTag(p) + '</div>' +
         '<div class="card-info">' +
         '<div class="card-brand"><span>' + esc(p.brand) + '</span><span class="star"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>' + p.rating + '</span></div>' +
         '<h3>' + esc(p.name) + '</h3>' +
@@ -930,6 +1031,55 @@
     haptic('light');
   }
 
+  /* ---------- visual fx helpers ---------- */
+  function pulseBadge(el) {
+    if (!el) return;
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+  }
+  function ripple(e, el, color) {
+    var r = el.getBoundingClientRect();
+    var size = Math.max(r.width, r.height) * 1.15;
+    var s = document.createElement('span');
+    s.className = 'ripple';
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = ((e.clientX || r.left + r.width / 2) - r.left - size / 2) + 'px';
+    s.style.top = ((e.clientY || r.top + r.height / 2) - r.top - size / 2) + 'px';
+    if (color) s.style.background = color;
+    el.appendChild(s);
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 700);
+  }
+  function fxHeart(id, on) {
+    var el = document.querySelector('.fav[data-fav="' + id + '"]');
+    if (el) { el.classList.add('pop'); setTimeout(function () { el.classList.remove('pop'); }, 520); }
+    if (!on) return;
+    var r = el ? el.getBoundingClientRect() : null;
+    if (r) burstConfetti(r.left + r.width / 2, r.top + r.height / 2, ['#f472b6', '#a855f7', '#22d3ee', '#fbbf24', '#fff'], 9);
+  }
+  function burstConfetti(x, y, palette, n) {
+    var colors = palette || ['#a855f7', '#22d3ee', '#f472b6', '#6366f1', '#fbbf24', '#4ade80'];
+    for (var i = 0; i < (n || 10); i++) {
+      var c = document.createElement('span');
+      c.className = 'confetti';
+      var s = 5 + Math.random() * 5;
+      var ang = Math.random() * Math.PI * 2;
+      var dist = 34 + Math.random() * 64;
+      c.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + s + 'px;height:' + (s * (Math.random() > .5 ? 1 : 1.7)) + 'px;background:' + colors[i % colors.length] + ';--dx:' + (Math.cos(ang) * dist).toFixed(1) + 'px;--dy:' + (Math.sin(ang) * dist - 26).toFixed(1) + 'px;--rot:' + ((Math.random() * 520 - 260) | 0) + 'deg;animation-delay:' + (Math.random() * 60).toFixed(0) + 'ms';
+      document.body.appendChild(c);
+      (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 1150); })(c);
+    }
+  }
+  function flyPlus(x, y, text) {
+    var el = document.createElement('span');
+    el.className = 'fly-plus';
+    el.textContent = text || '+1';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 900);
+  }
+
   /* ---------- toast ---------- */
   var toastTimer = null;
   function toast(text) {
@@ -947,7 +1097,19 @@
     var addBtn = t.closest('[data-add]');
     if (addBtn) {
       e.stopPropagation();
-      addToCart(addBtn.getAttribute('data-add'));
+      var addId = addBtn.getAttribute('data-add');
+      ripple(e, addBtn);
+      if (addBtn.classList.contains('add')) {
+        var ar = addBtn.getBoundingClientRect();
+        flyPlus(ar.left + ar.width / 2, ar.top - 2, '+1');
+      } else {
+        var br = addBtn.getBoundingClientRect();
+        flyPlus(br.left + br.width / 2, br.top - 2, '+1');
+        var cardEl = addBtn.closest('.card');
+        var qr = cardEl ? cardEl.querySelector('[data-add]') : null;
+        if (qr) { var rr = qr.getBoundingClientRect(); burstConfetti(rr.left + rr.width / 2, rr.top + rr.height / 2, null, 6); }
+      }
+      addToCart(addId);
       if ($('#productModal').classList.contains('show')) {
         var pid = addBtn.getAttribute('data-add');
         var qtyNow = state.cart[pid] || 0;
@@ -961,10 +1123,12 @@
       e.stopPropagation();
       var fid = favBtn.getAttribute('data-fav');
       var idx = state.favs.indexOf(fid);
-      if (idx === -1) { state.favs.push(fid); toast('Добавлено в избранное'); haptic('light'); }
-      else { state.favs.splice(idx, 1); }
+      var wasFav = idx !== -1;
+      if (!wasFav) { state.favs.push(fid); toast('Добавлено в избранное'); haptic('light'); }
+      else { state.favs.splice(idx, 1); haptic('light'); }
       save('vapor.favs', state.favs);
       renderGrid();
+      fxHeart(fid, !wasFav);
       return;
     }
 
@@ -993,7 +1157,7 @@
     if (close) { closeAll(); return; }
 
     var card = t.closest('.card');
-    if (card) { openProduct(card.getAttribute('data-id')); return; }
+    if (card && !t.closest('button')) { openProduct(card.getAttribute('data-id')); return; }
 
     var act = t.closest('[data-action]');
     if (act) {
@@ -1074,6 +1238,96 @@
   renderChips();
   renderGrid();
   updateCartUI();
+
+  /* ---------- ambient fx: embers ---------- */
+  (function initEmbers() {
+    var box = $('#embers');
+    if (!box) return;
+    var palette = ['#a855f7', '#22d3ee', '#f472b6', '#6366f1'];
+    var html = '';
+    for (var i = 0; i < 16; i++) {
+      var size = 2 + Math.random() * 4;
+      var left = Math.random() * 100;
+      var dur = 12 + Math.random() * 14;
+      var delay = -Math.random() * dur;
+      var drift = ((Math.random() * 120 - 60) | 0);
+      html += '<i style="left:' + left.toFixed(1) + '%;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;background:' + palette[i % palette.length] + ';box-shadow:0 0 ' + (6 + size * 2).toFixed(0) + 'px ' + palette[i % palette.length] + ';--drift:' + drift + 'px;animation-duration:' + dur.toFixed(1) + 's;animation-delay:' + delay.toFixed(1) + 's"></i>';
+    }
+    box.innerHTML = html;
+  })();
+
+  /* ---------- ambient fx: scroll progress ---------- */
+  (function initScrollProgress() {
+    var bar = $('#scrollProgress');
+    if (!bar) return;
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct + '%';
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  })();
+
+  /* ---------- ambient fx: cursor glow + card tilt ---------- */
+  (function initPointerFx() {
+    var fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+    if (!fine) return;
+    var glow = $('#cursorGlow');
+    var gx = window.innerWidth / 2, gy = window.innerHeight / 2, cx = gx, cy = gy, raf = null;
+    function loop() {
+      cx += (gx - cx) * 0.12;
+      cy += (gy - cy) * 0.12;
+      if (glow) glow.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
+      if (Math.abs(gx - cx) > 0.4 || Math.abs(gy - cy) > 0.4) raf = requestAnimationFrame(loop);
+      else raf = null;
+    }
+    window.addEventListener('pointermove', function (e) {
+      gx = e.clientX; gy = e.clientY;
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+
+    document.addEventListener('pointermove', function (e) {
+      var card = e.target.closest ? e.target.closest('.card') : null;
+      if (!card) return;
+      var r = card.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+      card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+      var rx = (0.5 - py) * 6, ry = (px - 0.5) * 7;
+      if (!card.classList.contains('tilt')) card.classList.add('tilt');
+      card.style.transform = 'translateY(-6px) perspective(700px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+    }, { passive: true });
+    document.addEventListener('pointerout', function (e) {
+      var card = e.target.closest ? e.target.closest('.card') : null;
+      if (!card) return;
+      var to = e.relatedTarget;
+      if (to && card.contains(to)) return;
+      card.classList.remove('tilt');
+      card.style.transform = '';
+    });
+  })();
+
+  /* ---------- ambient fx: reveal blocks on scroll ---------- */
+  (function initReveal() {
+    var els = document.querySelectorAll('.promo, footer, .searchbar, .chips');
+    for (var i = 0; i < els.length; i++) els[i].classList.add('reveal');
+    if (!('IntersectionObserver' in window)) {
+      for (var j = 0; j < els.length; j++) els[j].classList.add('in');
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    for (var k = 0; k < els.length; k++) io.observe(els[k]);
+  })();
 })();
 </script>
 </body>

@@ -15,6 +15,45 @@ if (!WEBAPP_URL || !/^https:\/\//.test(WEBAPP_URL)) {
 const API = `https://api.telegram.org/bot${BOT_TOKEN}`;
 let offset = 0;
 
+const BRAND = 'VAPE CLASSIC';
+const LINE = '━━━━━━━━━━━━━━━━━━';
+
+const CATALOG = {
+  disposable: {
+    title: 'Одноразки',
+    items: [
+      { name: 'Elf Bar BC10000', sub: '10 000 затяжек', price: 1490, old: 1890, tag: 'ХИТ' },
+      { name: 'Lost Mary MO20000 Pro', sub: '20 000 затяжек', price: 1990, old: 0, tag: 'NEW' },
+      { name: 'Lost Mary BM5000', sub: '5 000 затяжек', price: 1290, old: 0, tag: 'NEW' },
+      { name: 'HQD Ultima 8000', sub: '8 000 затяжек', price: 990, old: 1290, tag: '−23%' }
+    ]
+  },
+  pod: {
+    title: 'POD-системы',
+    items: [
+      { name: 'Voopoo Argus P2', sub: '1100 мА·ч · 30 Вт', price: 2490, old: 2990, tag: 'ХИТ' },
+      { name: 'Elf Bar ELFX', sub: '850 мА·ч · 25 Вт', price: 1790, old: 0, tag: '' },
+      { name: 'HQD Pro Box', sub: '900 мА·ч · 22 Вт', price: 1590, old: 1990, tag: '−20%' }
+    ]
+  },
+  liquid: {
+    title: 'Жидкости',
+    items: [
+      { name: 'Jam Monster Blueberry', sub: '30 мл · 20 мг', price: 690, old: 0, tag: '' },
+      { name: 'Chaser Cherry Bomb', sub: '30 мл · 20 мг', price: 590, old: 750, tag: '−21%' },
+      { name: 'BAD Drip More', sub: '60 мл · 3 мг', price: 750, old: 0, tag: '' }
+    ]
+  },
+  other: {
+    title: 'Картриджи и расходники',
+    items: [
+      { name: 'Картридж Elf Bar ELFA', sub: '2 мл · 0.8 Ом', price: 350, old: 0, tag: '' },
+      { name: 'Картридж Voopoo V.Thru', sub: '3 мл · 0.7 Ом', price: 390, old: 0, tag: '' },
+      { name: 'Испаритель PnP Voopoo', sub: '0.15 Ом · 5 шт', price: 450, old: 0, tag: '' }
+    ]
+  }
+};
+
 async function call(method, payload) {
   const res = await fetch(`${API}/${method}`, {
     method: 'POST',
@@ -22,44 +61,270 @@ async function call(method, payload) {
     body: JSON.stringify(payload || {})
   });
   const data = await res.json().catch(() => ({}));
-  if (!data.ok) {
-    console.error(method, 'failed:', JSON.stringify(data));
-  }
+  if (!data.ok) console.error(method, 'failed:', JSON.stringify(data));
   return data;
 }
 
 function money(n) {
-  return Number(n || 0).toLocaleString('ru-RU') + ' \u20BD';
+  return Number(n || 0).toLocaleString('ru-RU') + ' ₽';
 }
 
-function mainKeyboard() {
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function tagLine(tag) {
+  if (!tag) return '';
+  if (tag === 'NEW') return ' · <b>NEW</b>';
+  if (tag === 'ХИТ') return ' · <b>ХИТ</b>';
+  return ' · <b>' + esc(tag) + '</b>';
+}
+
+function mainMenu() {
   return {
     inline_keyboard: [
-      [{ text: 'Открыть магазин', web_app: { url: WEBAPP_URL } }]
+      [{ text: '🛍  Открыть магазин', web_app: { url: WEBAPP_URL } }],
+      [
+        { text: '🔥  Популярное', callback_data: 'cat:disposable' },
+        { text: '💨  POD-системы', callback_data: 'cat:pod' }
+      ],
+      [
+        { text: '🧪  Жидкости', callback_data: 'cat:liquid' },
+        { text: '⚙️  Расходники', callback_data: 'cat:other' }
+      ],
+      [
+        { text: '🚚  Доставка', callback_data: 'info:delivery' },
+        { text: '💳  Оплата', callback_data: 'info:pay' }
+      ],
+      [{ text: 'ℹ️  О магазине', callback_data: 'info:about' }]
     ]
   };
 }
 
-function formatOrder(order, from) {
+function backMenu() {
+  return {
+    inline_keyboard: [
+      [{ text: '🛍  Открыть магазин', web_app: { url: WEBAPP_URL } }],
+      [{ text: '◀️  В меню', callback_data: 'menu' }]
+    ]
+  };
+}
+
+function welcomeText(from) {
+  const name = from && from.first_name ? esc(from.first_name) : 'друг';
+  return [
+    '<b>VAPE CLASSIC</b>',
+    '<i>вейп-магазин нового формата</i>',
+    LINE,
+    '',
+    `Привет, <b>${name}</b>! 👋`,
+    '',
+    'У нас <b>500+ вкусов</b>, оригинальные устройства и доставка по городу за <b>30 минут</b>.',
+    '',
+    '📦 Бесплатная доставка от 3 000 ₽',
+    '⚡️ Свежие вкусы каждый день',
+    '🔞 Только для совершеннолетних',
+    '',
+    '🎁 Промокод на первый заказ: <code>NewVAPE</code> — скидка 20%',
+    '',
+    '<i>Выберите раздел ниже или откройте мини-приложение.</i>'
+  ].join('\n');
+}
+
+function catalogText(key) {
+  const cat = CATALOG[key];
+  if (!cat) return '';
+  const rows = cat.items.map((it) => {
+    const price = it.old
+      ? `<b>${money(it.price)}</b>  <s>${money(it.old)}</s>`
+      : `<b>${money(it.price)}</b>`;
+    return `▪️ <b>${esc(it.name)}</b>${tagLine(it.tag)}\n     <i>${esc(it.sub)}</i> · ${price}`;
+  });
+  return [
+    `<b>${esc(cat.title)}</b>`,
+    LINE,
+    '',
+    rows.join('\n\n'),
+    '',
+    '<i>Полный каталог с фото и корзиной — в мини-приложении.</i>'
+  ].join('\n');
+}
+
+function catalogKeyboard() {
+  return {
+    inline_keyboard: [
+      [{ text: '🛍  Открыть магазин', web_app: { url: WEBAPP_URL } }],
+      [
+        { text: '🔥', callback_data: 'cat:disposable' },
+        { text: '💨', callback_data: 'cat:pod' },
+        { text: '🧪', callback_data: 'cat:liquid' },
+        { text: '⚙️', callback_data: 'cat:other' }
+      ],
+      [{ text: '◀️  В меню', callback_data: 'menu' }]
+    ]
+  };
+}
+
+const INFO = {
+  delivery: [
+    '<b>Доставка</b>',
+    LINE,
+    '',
+    '🚀 <b>По городу</b> — 30–60 минут',
+    '📦 <b>От 3 000 ₽</b> — бесплатно',
+    '🕙 Работаем ежедневно <b>10:00 — 23:00</b>',
+    '💬 Самовывоз — по адресу магазина',
+    '',
+    '<i>Курьер свяжется с вами перед выездом.</i>'
+  ].join('\n'),
+  pay: [
+    '<b>Оплата</b>',
+    LINE,
+    '',
+    '💳 Картой онлайн или курьеру',
+    '💵 Наличными при получении',
+    '📱 Переводом по СБП',
+    '',
+    '🎁 Промокод <code>NewVAPE</code> — <b>−20%</b> на первый заказ'
+  ].join('\n'),
+  about: [
+    '<b>О магазине</b>',
+    LINE,
+    '',
+    'Vape Classic — вейп-шоп с проверенным ассортиментом:',
+    '',
+    '✔️ только оригинальные устройства',
+    '✔️ 500+ вкусов в наличии',
+    '✔️ обмен брака в день обращения',
+    '✔️ помощь с выбором 24/7',
+    '',
+    `🌐 <a href="${WEBAPP_URL}">Мини-приложение</a>`,
+    '',
+    '<i>Продажа несовершеннолетним запрещена. 18+</i>'
+  ].join('\n')
+};
+
+function orderSummary(order) {
+  const rows = (order.items || []).map(
+    (it) => `▪️ ${esc(it.name)}\n     ${it.qty} × ${money(it.price)} = <b>${money(it.price * it.qty)}</b>`
+  );
+  const total = Number(order.total || 0);
+  const ship = total >= 3000 ? 'бесплатно' : '300 ₽';
+  return [
+    '<b>Ваш заказ</b>',
+    LINE,
+    '',
+    rows.join('\n\n'),
+    '',
+    LINE,
+    `Товары: <b>${money(total)}</b>`,
+    `Доставка: <b>${ship}</b>`,
+    `Итого: <b>${money(total)}</b>`,
+    '',
+    '<i>Мы свяжемся с вами для подтверждения.</i>'
+  ].join('\n');
+}
+
+function adminOrder(order, from) {
   const user = [from.first_name, from.last_name].filter(Boolean).join(' ') || 'без имени';
   const username = from.username ? '@' + from.username : 'нет';
-  const lines = [];
-  lines.push(`Новый заказ в ${SHOP_NAME}`);
-  lines.push('');
-  lines.push(`Клиент: ${user}`);
-  lines.push(`Username: ${username}`);
-  lines.push(`ID: ${from.id}`);
-  lines.push('');
-  lines.push('Состав:');
-  (order.items || []).forEach((it) => {
-    lines.push(`- ${it.name} x${it.qty} = ${money(it.price * it.qty)}`);
+  const rows = (order.items || []).map(
+    (it) => `▪️ ${esc(it.name)}\n     ${it.qty} × ${money(it.price)} = <b>${money(it.price * it.qty)}</b>`
+  );
+  const total = Number(order.total || 0);
+  return [
+    '🛒 <b>НОВЫЙ ЗАКАЗ</b>',
+    LINE,
+    '',
+    `👤 <b>${esc(user)}</b>`,
+    `🔗 ${esc(username)}`,
+    `🆔 <code>${from.id}</code>`,
+    '',
+    rows.join('\n\n'),
+    '',
+    LINE,
+    `💰 <b>Итого: ${money(total)}</b>`,
+    `🚚 Доставка: ${total >= 3000 ? 'бесплатно' : '300 ₽'}`,
+    '',
+    `🕐 ${new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' })} МСК`
+  ].join('\n');
+}
+
+function adminKeyboard(userId) {
+  return {
+    inline_keyboard: [
+      [{ text: '💬 Написать клиенту', url: `tg://user?id=${userId}` }],
+      [{ text: '🛍 Открыть магазин', web_app: { url: WEBAPP_URL } }]
+    ]
+  };
+}
+
+async function send(chatId, text, keyboard) {
+  return call('sendMessage', {
+    chat_id: chatId,
+    text,
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
+    reply_markup: keyboard
   });
-  lines.push('');
-  lines.push(`Итого: ${money(order.total)}`);
-  return lines.join('\n');
+}
+
+async function handleCallback(q) {
+  const chatId = q.message && q.message.chat ? q.message.chat.id : q.from.id;
+  const data = q.data || '';
+  await call('answerCallbackQuery', { callback_query_id: q.id });
+
+  if (data === 'menu') {
+    await call('editMessageText', {
+      chat_id: chatId,
+      message_id: q.message.message_id,
+      text: welcomeText(q.from),
+      parse_mode: 'HTML',
+      disable_web_page_preview: true,
+      reply_markup: mainMenu()
+    });
+    return;
+  }
+
+  if (data.startsWith('cat:')) {
+    const key = data.slice(4);
+    await call('editMessageText', {
+      chat_id: chatId,
+      message_id: q.message.message_id,
+      text: catalogText(key),
+      parse_mode: 'HTML',
+      disable_web_page_preview: true,
+      reply_markup: catalogKeyboard()
+    });
+    return;
+  }
+
+  if (data.startsWith('info:')) {
+    const key = data.slice(5);
+    await call('editMessageText', {
+      chat_id: chatId,
+      message_id: q.message.message_id,
+      text: INFO[key] || INFO.about,
+      parse_mode: 'HTML',
+      disable_web_page_preview: true,
+      reply_markup: backMenu()
+    });
+  }
 }
 
 async function handleUpdate(update) {
+  if (update.callback_query) {
+    try {
+      await handleCallback(update.callback_query);
+    } catch (e) {
+      console.error('callback error', e);
+    }
+    return;
+  }
+
   const msg = update.message;
   if (!msg) return;
   const chatId = msg.chat.id;
@@ -74,62 +339,71 @@ async function handleUpdate(update) {
       console.error('bad web_app_data', msg.web_app_data.data);
     }
     if (!order || !Array.isArray(order.items)) {
-      await call('sendMessage', { chat_id: chatId, text: 'Не удалось прочитать заказ. Попробуйте снова.' });
+      await send(chatId, '⚠️ Не удалось прочитать заказ. Откройте магазин и попробуйте снова.', mainMenu());
       return;
     }
-    const summary = formatOrder(order, from);
     if (ADMIN_CHAT_ID) {
-      await call('sendMessage', { chat_id: ADMIN_CHAT_ID, text: summary });
+      await call('sendMessage', {
+        chat_id: ADMIN_CHAT_ID,
+        text: adminOrder(order, from),
+        parse_mode: 'HTML',
+        disable_web_page_preview: true,
+        reply_markup: adminKeyboard(from.id)
+      });
     }
-    await call('sendMessage', {
-      chat_id: chatId,
-      text: `Заказ принят!\n\n${summary}\n\nМы свяжемся с вами для подтверждения.`
+    await send(chatId, orderSummary(order), {
+      inline_keyboard: [
+        [{ text: '🛍  Вернуться в магазин', web_app: { url: WEBAPP_URL } }]
+      ]
     });
     return;
   }
 
   if (text === '/start' || text.startsWith('/start ')) {
-    await call('sendMessage', {
-      chat_id: chatId,
-      text: `Добро пожаловать в ${SHOP_NAME}!\n\nНажмите кнопку ниже, чтобы открыть каталог и оформить заказ.`,
-      reply_markup: mainKeyboard()
-    });
+    await send(chatId, welcomeText(from), mainMenu());
     return;
   }
 
-  if (text === '/catalog' || text === '/shop') {
-    await call('sendMessage', {
-      chat_id: chatId,
-      text: 'Каталог:',
-      reply_markup: mainKeyboard()
-    });
-    return;
-  }
-
-  if (text === '/id') {
-    await call('sendMessage', { chat_id: chatId, text: `Ваш chat id: ${chatId}` });
+  if (text === '/catalog' || text === '/shop' || text === 'Каталог') {
+    await send(chatId, catalogText('disposable'), catalogKeyboard());
     return;
   }
 
   if (text === '/help') {
-    await call('sendMessage', {
-      chat_id: chatId,
-      text: 'Команды:\n/start — открыть магазин\n/catalog — каталог\n/id — узнать chat id\n/help — помощь'
-    });
+    await send(
+      chatId,
+      [
+        '<b>Помощь</b>',
+        LINE,
+        '',
+        '/start — главное меню',
+        '/catalog — каталог',
+        '/id — узнать свой chat id',
+        '/help — эта справка',
+        '',
+        '<i>Заказ оформляется в мини-приложении.</i>'
+      ].join('\n'),
+      mainMenu()
+    );
     return;
   }
 
-  await call('sendMessage', {
-    chat_id: chatId,
-    text: 'Откройте каталог кнопкой ниже.',
-    reply_markup: mainKeyboard()
-  });
+  if (text === '/id') {
+    await send(chatId, `🆔 Ваш chat id: <code>${chatId}</code>`, backMenu());
+    return;
+  }
+
+  await send(chatId, 'Откройте магазин кнопкой ниже 👇', mainMenu());
 }
 
 async function poll() {
   for (;;) {
     try {
-      const data = await call('getUpdates', { offset, timeout: 30, allowed_updates: ['message'] });
+      const data = await call('getUpdates', {
+        offset,
+        timeout: 30,
+        allowed_updates: ['message', 'callback_query']
+      });
       if (data.ok && Array.isArray(data.result)) {
         for (const update of data.result) {
           offset = update.update_id + 1;
@@ -150,13 +424,19 @@ async function poll() {
 (async () => {
   const me = await call('getMe', {});
   if (me.ok) console.log('Bot started:', me.result.username);
+
   await call('setMyCommands', {
     commands: [
-      { command: 'start', description: 'Открыть магазин' },
+      { command: 'start', description: 'Главное меню' },
       { command: 'catalog', description: 'Каталог' },
       { command: 'help', description: 'Помощь' },
       { command: 'id', description: 'Мой chat id' }
     ]
   });
+
+  await call('setChatMenuButton', {
+    menu_button: { type: 'web_app', text: 'Магазин', web_app: { url: WEBAPP_URL } }
+  });
+
   await poll();
 })();
