@@ -693,7 +693,7 @@
   </section>
 
   <div class="marquee"><div class="marquee-track" id="marqueeTrack">
-    <span>ЗЛАЯ МОНАШКА</span><i>✦</i><span>GEEKVAPE</span><i>✦</i><span>DRYMOST</span><i>✦</i><span>D.L.T.A</span><i>✦</i>
+    <span>ЗЛАЯ МОНАШКА</span><i>✦</i><span>GEEKVAPE</span><i>✦</i><span>DRYMOST</span><i>✦</i><span>D.L.T.A</span><i>✦</i><span>SQUIZ!</span><i>✦</i><span>ICEBURN</span><i>✦</i><span>BRUSKO</span><i>✦</i><span>PODONKI</span><i>✦</i><span>XROS</span><i>✦</i><span>LOOP</span><i>✦</i>
   </div></div>
 
   <div class="searchbar" id="searchbar">
@@ -726,7 +726,7 @@
     <div class="foot-in">
       <div>
         <a href="#" class="logo">VAPE<span class="dot">.</span>CLASSIC</a>
-        <div>Одноразки · POD-системы · Жидкости · Расходники</div>
+        <div>Одноразки · Жидкости · Снюс · Испарители · Устройства · Комплекты</div>
       </div>
       <div class="foot-links">
         <a href="#">Доставка</a>
@@ -830,57 +830,93 @@
   var CATS = [
     { id: 'all', name: 'Все' },
     { id: 'disposable', name: 'Одноразки' },
-    { id: 'pod', name: 'POD-системы' },
     { id: 'liquid', name: 'Жидкости' },
-    { id: 'cartridge', name: 'Картриджи' },
-    { id: 'accessory', name: 'Расходники' }
+    { id: 'snus', name: 'Снюс' },
+    { id: 'coils', name: 'Испарители' },
+    { id: 'device', name: 'Устройства' },
+    { id: 'plates', name: 'Пластинки' },
+    { id: 'combo', name: 'Комплекты' }
   ];
 
-  /* Фото: положите img/p1.jpg … img/p14.jpg (или .png/.webp — поправьте img).
+  /* Фото: положите img/p1.jpg … img/p23.jpg (или .png/.webp — поправьте img).
      Если фото нет — рисуется SVG в едином стиле под категорию. */
   var PRODUCTS = [
-    { id: 'p1', img: 'img/p1.jpg', name: 'Elf Bar BC10000', brand: 'Elf Bar', sub: '10 000 затяжек', cat: 'disposable', price: 1490, old: 1890, rating: 4.9, badge: 'Хит', colors: ['#ff2e88', '#ff8a00'],
-      desc: 'Компактная одноразка с ярким насыщенным вкусом и стабильной тягой до 10 000 затяжек. Удобный дисплей уровня жидкости и заряда.',
-      specs: { 'Затяжки': '10 000', 'Крепость': '20 мг', 'Аккумулятор': '650 мА·ч' }, flavors: ['Арбуз', 'Клубника-киви', 'Виноград', 'Манго'] },
-    { id: 'p2', img: 'img/p2.jpg', name: 'Lost Mary MO20000 Pro', brand: 'Lost Mary', sub: '20 000 затяжек', cat: 'disposable', price: 1990, old: 0, rating: 4.8, badge: 'New', colors: ['#22d3ee', '#a855f7'],
-      desc: 'Флагманская одноразка с двойной сеткой и регулировкой тяги. До 20 000 затяжек, яркий экран и премиальные вкусы.',
-      specs: { 'Затяжки': '20 000', 'Крепость': '20 мг', 'Аккумулятор': '800 мА·ч' }, flavors: ['Blue Razz Ice', 'Cherry Cola', 'Peach Mango', 'Menthol'] },
-    { id: 'p3', img: 'img/p3.jpg', name: 'HQD Ultima 8000', brand: 'HQD', sub: '8 000 затяжек', cat: 'disposable', price: 990, old: 1290, rating: 4.7, badge: '−23%', colors: ['#f43f5e', '#f97316'],
-      desc: 'Проверенная классика: лёгкая, удобная в руке, с большим выбором вкусов и честными 8 000 затяжками.',
-      specs: { 'Затяжки': '8 000', 'Крепость': '20 мг', 'Аккумулятор': '550 мА·ч' }, flavors: ['Ледяная вишня', 'Дыня', 'Кола', 'Лимон'] },
-    { id: 'p4', img: 'img/p4.jpg', name: 'Voopoo Argus P2', brand: 'Voopoo', sub: 'POD-система · 1100 мА·ч', cat: 'pod', price: 2490, old: 2990, rating: 4.9, badge: 'Хит', colors: ['#a855f7', '#6366f1'],
-      desc: 'Премиальная POD-система с регулировкой мощности, быстрой зарядкой Type-C и картриджами на 2 мл.',
-      specs: { 'Мощность': '30 Вт', 'Ёмкость': '2 мл', 'Аккумулятор': '1100 мА·ч' }, flavors: ['Картридж 0.7 Ом', 'Картридж 1.2 Ом'] },
-    { id: 'p5', img: 'img/p5.jpg', name: 'Elf Bar ELFX', brand: 'Elf Bar', sub: 'POD-система · 850 мА·ч', cat: 'pod', price: 1790, old: 0, rating: 4.6, badge: '', colors: ['#10b981', '#22d3ee'],
-      desc: 'Стильная POD-система с керамическим испарителем и богатым вкусом. Совместима с картриджами ELFA.',
-      specs: { 'Мощность': '25 Вт', 'Ёмкость': '2 мл', 'Аккумулятор': '850 мА·ч' }, flavors: ['Картридж 0.8 Ом', 'Картридж 1.0 Ом'] },
-    { id: 'p6', img: 'img/p6.jpg', name: 'HQD Pro Box', brand: 'HQD', sub: 'POD-система · 900 мА·ч', cat: 'pod', price: 1590, old: 1990, rating: 4.5, badge: '−20%', colors: ['#f59e0b', '#ef4444'],
-      desc: 'Компактная POD-система в металлическом корпусе. Простая заправка и стабильная работа весь день.',
-      specs: { 'Мощность': '22 Вт', 'Ёмкость': '2 мл', 'Аккумулятор': '900 мА·ч' }, flavors: ['Картридж 0.8 Ом'] },
-    { id: 'p7', img: 'img/p7.jpg', name: 'Jam Monster Blueberry', brand: 'Jam Monster', sub: '30 мл · 20 мг', cat: 'liquid', price: 690, old: 0, rating: 4.8, badge: '', colors: ['#3b82f6', '#8b5cf6'],
-      desc: 'Легендарный вкус черничного джема с тостом и сливочным маслом. Насыщенный и сбалансированный.',
-      specs: { 'Объём': '30 мл', 'Крепость': '20 мг', 'PG/VG': '50/50' }, flavors: ['Blueberry', 'Strawberry', 'Grape'] },
-    { id: 'p8', img: 'img/p8.jpg', name: 'Chaser Cherry Bomb', brand: 'Chaser', sub: '30 мл · 20 мг', cat: 'liquid', price: 590, old: 750, rating: 4.7, badge: '−21%', colors: ['#ef4444', '#f472b6'],
-      desc: 'Взрывная вишнёвая бомба с лёгкой кислинкой. Один из самых популярных вкусов серии Chaser.',
-      specs: { 'Объём': '30 мл', 'Крепость': '20 мг', 'PG/VG': '50/50' }, flavors: ['Cherry Bomb', 'Melon', 'Blueberry'] },
-    { id: 'p9', img: 'img/p9.jpg', name: 'BAD Drip More', brand: 'BAD Drip', sub: '60 мл · 3 мг', cat: 'liquid', price: 750, old: 0, rating: 4.6, badge: '', colors: ['#f97316', '#facc15'],
-      desc: 'Плотный и сочный вкус для мощных устройств. Большой объём 60 мл с дозатором.',
-      specs: { 'Объём': '60 мл', 'Крепость': '3 мг', 'PG/VG': '30/70' }, flavors: ['Cereal Trip', 'Farley\'s Gnarly', 'Laffy Taffy'] },
-    { id: 'p10', img: 'img/p10.jpg', name: 'Картридж Elf Bar ELFA', brand: 'Elf Bar', sub: '2 мл · 0.8 Ом', cat: 'cartridge', price: 350, old: 0, rating: 4.8, badge: '', colors: ['#22d3ee', '#a3e635'],
-      desc: 'Сменный картридж для POD-систем Elf Bar ELFA. Простая заправка и чистый вкус.',
-      specs: { 'Ёмкость': '2 мл', 'Сопротивление': '0.8 Ом', 'Количество': '1 шт' }, flavors: ['0.8 Ом', '1.0 Ом'] },
-    { id: 'p11', img: 'img/p11.jpg', name: 'Картридж Voopoo V.Thru', brand: 'Voopoo', sub: '3 мл · 0.7 Ом', cat: 'cartridge', price: 390, old: 0, rating: 4.5, badge: '', colors: ['#8b5cf6', '#22d3ee'],
-      desc: 'Картридж с верхней заправкой для V.Thru Pro. Надёжная конструкция без протечек.',
-      specs: { 'Ёмкость': '3 мл', 'Сопротивление': '0.7 Ом', 'Количество': '1 шт' }, flavors: ['0.7 Ом', '1.2 Ом'] },
-    { id: 'p12', img: 'img/p12.jpg', name: 'Испаритель PnP Voopoo', brand: 'Voopoo', sub: '0.15 Ом · 5 шт', cat: 'accessory', price: 450, old: 0, rating: 4.7, badge: '', colors: ['#64748b', '#a855f7'],
-      desc: 'Комплект сменных испарителей PnP для устройств Voopoo. Стабильная работа и насыщенный вкус.',
-      specs: { 'Сопротивление': '0.15 Ом', 'Количество': '5 шт', 'Тип': 'PnP' }, flavors: ['0.15 Ом', '0.2 Ом'] },
-    { id: 'p13', img: 'img/p13.jpg', name: 'Силиконовый чехол', brand: 'Vape Classic', sub: 'Универсальный', cat: 'accessory', price: 290, old: 0, rating: 4.4, badge: '', colors: ['#ec4899', '#8b5cf6'],
-      desc: 'Мягкий силиконовый чехол с защитой от ударов и царапин. Подходит для большинства POD-систем.',
-      specs: { 'Материал': 'Силикон', 'Цвет': 'Неон', 'Количество': '1 шт' }, flavors: ['Чёрный', 'Неон', 'Прозрачный'] },
-    { id: 'p14', img: 'img/p14.jpg', name: 'Lost Mary BM5000', brand: 'Lost Mary', sub: '5 000 затяжек', cat: 'disposable', price: 1290, old: 0, rating: 4.8, badge: 'New', colors: ['#facc15', '#f97316'],
-      desc: 'Компактная и стильная одноразка с мягкой тягой и ярким вкусом. Идеальна на каждый день.',
-      specs: { 'Затяжки': '5 000', 'Крепость': '20 мг', 'Аккумулятор': '500 мА·ч' }, flavors: ['Манго', 'Киви-маракуйя', 'Ледяной арбуз'] }
+    { id: 'p1', img: 'img/p1.jpg', name: 'SQUIZ! 25000', brand: 'SQUIZ!', sub: '25 000 затяжек · 2 вкуса', cat: 'disposable', price: 900, old: 1350, rating: 4.9, badge: '🔥 900 ₽', colors: ['#ff2e88', '#ff8a00'],
+      desc: 'Мощная одноразка на 25 000 затяжек. В наличии два вкуса — забирайте по акции, пока не разобрали.',
+      specs: { 'Затяжки': '25 000', 'Цена по акции': '900 ₽', 'Обычная цена': '1 350 ₽' }, flavors: ['Blueberry raspberry lemon · 1 шт', 'Rainbow candy · 1 шт'] },
+    { id: 'p2', img: 'img/p2.jpg', name: 'МИЛФА САМОУБИЙЦА', brand: 'МИЛФА', sub: '90 мг · Кислая конфета TOXIC', cat: 'liquid', price: 550, old: 0, rating: 4.8, badge: '', colors: ['#ef4444', '#22d3ee'],
+      desc: 'Крепкая жидкость 90 мг с ярким кислым вкусом конфеты TOXIC. Для тех, кто любит поострее.',
+      specs: { 'Крепость': '90 мг', 'Тип': 'Жидкость', 'В наличии': '1 шт' }, flavors: ['Кислая конфета TOXIC · 1 шт'] },
+    { id: 'p3', img: 'img/p3.jpg', name: 'RICK AND MORTY RUSSIA', brand: 'RICK AND MORTY', sub: '70 мг · Энергетик ананас', cat: 'liquid', price: 550, old: 0, rating: 4.8, badge: '', colors: ['#22c55e', '#22d3ee'],
+      desc: 'Энергетический ананас — бодрящий вкус для мощных устройств. Крепость 70 мг.',
+      specs: { 'Крепость': '70 мг', 'Тип': 'Жидкость', 'В наличии': '1 шт' }, flavors: ['Энергетик ананас · 1 шт'] },
+    { id: 'p4', img: 'img/p4.jpg', name: 'ЗЛАЯ МОНАШКА TPL SOUR', brand: 'ЗЛАЯ МОНАШКА', sub: '70 мг · Кислая яблочная шипучка', cat: 'liquid', price: 500, old: 0, rating: 4.9, badge: 'Хит', colors: ['#84cc16', '#22c55e'],
+      desc: 'Легендарная TPL SOUR от Злой Монашки — кислая яблочная шипучка с освежающим финишем.',
+      specs: { 'Крепость': '70 мг', 'Тип': 'Жидкость', 'В наличии': '1 шт' }, flavors: ['Кислая яблочная шипучка · 1 шт'] },
+    { id: 'p5', img: 'img/p5.jpg', name: 'PODONKI MALASIAN', brand: 'PODONKI', sub: '70 мг · гуава маракуйя, розовый лимонад', cat: 'liquid', price: 450, old: 0, rating: 4.7, badge: '', colors: ['#ec4899', '#f97316'],
+      desc: 'Тропическая гуава с маракуйей и освежающий розовый лимонад. Крепость 70 мг.',
+      specs: { 'Крепость': '70 мг', 'Тип': 'Жидкость', 'В наличии': '2 вкуса' }, flavors: ['Гуава маракуйя · 1 шт', 'Розовый лимонад · 1 шт'] },
+    { id: 'p6', img: 'img/p6.jpg', name: 'ЗЛАЯ МОНАШКА', brand: 'ЗЛАЯ МОНАШКА', sub: '70 мг · Клубнично ежевичный морс', cat: 'liquid', price: 550, old: 0, rating: 4.8, badge: '', colors: ['#a855f7', '#ec4899'],
+      desc: 'Клубнично-ежевичный морс — ягодный вкус с мягкой кислинкой. Крепость 70 мг.',
+      specs: { 'Крепость': '70 мг', 'Тип': 'Жидкость', 'В наличии': '1 шт' }, flavors: ['Клубнично ежевичный морс · 1 шт'] },
+    { id: 'p7', img: 'img/p7.jpg', name: 'OGGO KILLERША TPL RED', brand: 'OGGO', sub: '80 мг · арбузная шипучка, flash гранат', cat: 'liquid', price: 600, old: 0, rating: 4.8, badge: '', colors: ['#f43f5e', '#f97316'],
+      desc: 'TPL RED от OGGO KILLERША: арбузная шипучка и flash гранат. Крепость 80 мг.',
+      specs: { 'Крепость': '80 мг', 'Тип': 'Жидкость', 'В наличии': '2 вкуса' }, flavors: ['Арбузная шипучка · 1 шт', 'Flash гранат · 1 шт'] },
+
+    { id: 'p8', img: 'img/p8.jpg', name: 'D.L.T.A HUMSTER', brand: 'D.L.T.A', sub: '155,5 мг · Buble-gum mint', cat: 'snus', price: 450, old: 0, rating: 4.8, badge: '', colors: ['#22d3ee', '#3b82f6'],
+      desc: 'HUMSTER от D.L.T.A — баббл-гам с мятой. Крепость 155,5 мг.',
+      specs: { 'Крепость': '155,5 мг', 'Тип': 'Снюс', 'В наличии': '1 шт' }, flavors: ['Buble-gum mint · 1 шт'] },
+    { id: 'p9', img: 'img/p9.jpg', name: 'ISTERIKA ГРЕХ LETHAL', brand: 'ISTERIKA', sub: '190 мг · кислые ягоды, грушевый лимонад', cat: 'snus', price: 500, old: 0, rating: 4.8, badge: '', colors: ['#a855f7', '#ef4444'],
+      desc: 'LETHAL — максимальная крепость 190 мг. Кислые ягоды и грушевый лимонад.',
+      specs: { 'Крепость': '190 мг', 'Тип': 'Снюс', 'В наличии': '2 вкуса' }, flavors: ['Кислые ягоды · 1 шт', 'Грушевый лимонад · 1 шт'] },
+    { id: 'p10', img: 'img/p10.jpg', name: 'ICEBURN Toffifee', brand: 'ICEBURN', sub: '150 мг · 2 шт', cat: 'snus', price: 500, old: 0, rating: 4.7, badge: '', colors: ['#f59e0b', '#92400e'],
+      desc: 'ICEBURN Toffifee — сливочно-карамельный вкус. Крепость 150 мг, в наличии 2 шт.',
+      specs: { 'Крепость': '150 мг', 'Тип': 'Снюс', 'В наличии': '2 шт' }, flavors: ['Toffifee · 2 шт'] },
+    { id: 'p11', img: 'img/p11.jpg', name: 'ICEBURN BLACK EDITION', brand: 'ICEBURN', sub: '150 мг · black peach, black energy', cat: 'snus', price: 500, old: 0, rating: 4.8, badge: '', colors: ['#475569', '#0f172a'],
+      desc: 'Чёрная лимитка ICEBURN: BLACK PEACH и BLACK ENERGY. Крепость 150 мг.',
+      specs: { 'Крепость': '150 мг', 'Тип': 'Снюс', 'В наличии': '4 шт' }, flavors: ['Black peach · 2 шт', 'Black energy · 2 шт'] },
+    { id: 'p12', img: 'img/p12.jpg', name: 'DRYMOST BLACK TORNADO', brand: 'DRYMOST', sub: '200 мг · perry perry, merry cherry', cat: 'snus', price: 600, old: 0, rating: 4.9, badge: 'Хит', colors: ['#0d9488', '#134e4a'],
+      desc: 'BLACK TORNADO — 200 мг крепости. Груша PERRI PERRI и ягодная MERRY CHERRY.',
+      specs: { 'Крепость': '200 мг', 'Тип': 'Снюс', 'В наличии': '4 шт' }, flavors: ['Perry perry · 2 шт', 'Merry cherry · 2 шт'] },
+    { id: 'p13', img: 'img/p13.jpg', name: 'DRYMOST ARMAGEDDON', brand: 'DRYMOST', sub: '200 мг · cherry pepper', cat: 'snus', price: 600, old: 0, rating: 4.8, badge: '', colors: ['#dc2626', '#450a0a'],
+      desc: 'ARMAGEDDON — жгучая вишня с перцем и крепостью 200 мг.',
+      specs: { 'Крепость': '200 мг', 'Тип': 'Снюс', 'В наличии': '1 шт' }, flavors: ['Cherry pepper · 1 шт'] },
+    { id: 'p14', img: 'img/p14.jpg', name: 'ЗЛАЯ МОНАШКА', brand: 'ЗЛАЯ МОНАШКА', sub: '120 мг · клюква малина', cat: 'snus', price: 500, old: 0, rating: 4.8, badge: '', colors: ['#e11d48', '#be123c'],
+      desc: 'Злая Монашка 120 мг — клюква с малиной, яркий ягодный вкус.',
+      specs: { 'Крепость': '120 мг', 'Тип': 'Снюс', 'В наличии': '1 шт' }, flavors: ['Клюква малина · 1 шт'] },
+
+    { id: 'p15', img: 'img/p15.jpg', name: 'GEEKVAPE 50–58W', brand: 'GEEKVAPE', sub: 'Испаритель · 3 шт в наличии', cat: 'coils', price: 350, old: 0, rating: 4.8, badge: '', colors: ['#a855f7', '#22d3ee'],
+      desc: 'Сменный испаритель Geekvape на мощность 50–58 Вт. В наличии 3 шт.',
+      specs: { 'Мощность': '50–58 Вт', 'Тип': 'Испаритель', 'В наличии': '3 шт' }, flavors: ['50–58 Вт · 3 шт'] },
+    { id: 'p16', img: 'img/p16.jpg', name: 'GEEKVAPE 30–38W', brand: 'GEEKVAPE', sub: 'Испаритель · 12 шт в наличии', cat: 'coils', price: 350, old: 0, rating: 4.8, badge: '', colors: ['#8b5cf6', '#38bdf8'],
+      desc: 'Сменный испаритель Geekvape на мощность 30–38 Вт. В наличии 12 шт.',
+      specs: { 'Мощность': '30–38 Вт', 'Тип': 'Испаритель', 'В наличии': '12 шт' }, flavors: ['30–38 Вт · 12 шт'] },
+    { id: 'p17', img: 'img/p17.jpg', name: 'SMOANT 70–90W', brand: 'SMOANT', sub: 'Испаритель · 3 шт в наличии', cat: 'coils', price: 350, old: 0, rating: 4.7, badge: '', colors: ['#f97316', '#7c3aed'],
+      desc: 'Сменный испаритель Smoant на мощность 70–90 Вт. В наличии 3 шт.',
+      specs: { 'Мощность': '70–90 Вт', 'Тип': 'Испаритель', 'В наличии': '3 шт' }, flavors: ['70–90 Вт · 3 шт'] },
+    { id: 'p18', img: 'img/p18.jpg', name: 'XROS 0,6 Ом', brand: 'XROS', sub: 'Испаритель · 2 шт в наличии', cat: 'coils', price: 350, old: 0, rating: 4.8, badge: '', colors: ['#06b6d4', '#6366f1'],
+      desc: 'Испаритель XROS с сопротивлением 0,6 Ом. В наличии 2 шт.',
+      specs: { 'Сопротивление': '0,6 Ом', 'Тип': 'Испаритель', 'В наличии': '2 шт' }, flavors: ['0,6 Ом · 2 шт'] },
+
+    { id: 'p19', img: 'img/p19.jpg', name: 'XROS 6 — AZURE FLOW', brand: 'XROS', sub: 'POD-система · 1 шт', cat: 'device', price: 2500, old: 0, rating: 4.9, badge: 'New', colors: ['#0ea5e9', '#22d3ee'],
+      desc: 'XROS 6 в расцветке AZURE FLOW — флагманская POD-система с регулировкой тяги и картриджами XROS. В наличии 1 шт.',
+      specs: { 'Модель': 'XROS 6', 'Цвет': 'Azure Flow', 'В наличии': '1 шт' }, flavors: ['AZURE FLOW · 1 шт'] },
+    { id: 'p20', img: 'img/p20.jpg', name: 'XROS 6 MINI — LEATHER PINK', brand: 'XROS', sub: 'POD-система · 1 шт', cat: 'device', price: 2000, old: 0, rating: 4.8, badge: '', colors: ['#f472b6', '#be185d'],
+      desc: 'Компактная XROS 6 MINI в кожаном розовом цвете LEATHER PINK. В наличии 1 шт.',
+      specs: { 'Модель': 'XROS 6 Mini', 'Цвет': 'Leather Pink', 'В наличии': '1 шт' }, flavors: ['LEATHER PINK · 1 шт'] },
+
+    { id: 'p21', img: 'img/p21.jpg', name: 'LOOP', brand: 'LOOP', sub: 'Пластинки · 3 вкуса', cat: 'plates', price: 450, old: 0, rating: 4.7, badge: '', colors: ['#facc15', '#22c55e'],
+      desc: 'Пластинки LOOP — освежающий вкус в удобном формате. В наличии три вкуса.',
+      specs: { 'Тип': 'Пластинки', 'Цена': '450 ₽', 'В наличии': '3 шт' }, flavors: ['Манго · 1 шт', 'Мультифрукт сок · 1 шт', 'Спрайт · 1 шт'] },
+
+    { id: 'p22', img: 'img/p22.jpg', name: 'BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА', brand: 'BRUSKO', sub: 'Комплект: под + жижа 70 мг', cat: 'combo', price: 800, old: 900, rating: 4.9, badge: '🔥 800 ₽', colors: ['#7c3aed', '#1e1b4b'],
+      desc: 'Комплект: POD BRUSKO FEELIN 2 PRO и жидкость ЧЁРНАЯ ВДОВА 70 мг на выбор. Цена по акции — 800 ₽ вместо 900 ₽.',
+      specs: { 'Комплект': 'Под + жижа', 'Крепость': '70 мг', 'Цена по акции': '800 ₽' },
+      flavors: ['Фиолетовый · 11 шт', 'Чёрный · 23 шт', 'Красный · 3 шт', 'Бирюзовый · 6 шт', 'Серый · 5 шт', 'Розовый · 2 шт', 'Вдова: Барбарис малина · 2 шт', 'Вдова: Груша виноград · 2 шт', 'Вдова: Кислый апельсин малина · 3 шт', 'Вдова: Сочная дыня · 2 шт', 'Вдова: Кислый киви · 2 шт', 'Вдова: Кислая смородина черника · 2 шт', 'Вдова: Ежевичный лимонад · 1 шт'] },
+    { id: 'p23', img: 'img/p23.jpg', name: 'BRUSKO MICOOL / DABBLER + MARVEL', brand: 'BRUSKO', sub: 'Комплект: под + жижа 50 мг', cat: 'combo', price: 450, old: 600, rating: 4.8, badge: '🔥 450 ₽', colors: ['#ef4444', '#0ea5e9'],
+      desc: 'Комплект: POD BRUSKO MICOOL или DABBLER и жидкость MARVEL 50 мг на выбор. Цена по акции — 450 ₽ вместо 600 ₽.',
+      specs: { 'Комплект': 'Под + жижа', 'Крепость': '50 мг', 'Цена по акции': '450 ₽' },
+      flavors: ['MICOOL Красный · 36 шт', 'MICOOL Синий · 21 шт', 'MICOOL Оранжевый · 4 шт', 'DABBLER Серый · 6 шт', 'MARVEL #3 Ананасовый сироп · 6 шт', 'MARVEL #4 Смородина · 21 шт', 'MARVEL #5 Цитрус · 14 шт', 'MARVEL #6 Чизкейк с карамелью · 3 шт', 'MARVEL #8 Тархун из детства · 7 шт', 'MARVEL #9 Сочный манго · 2 шт', 'MARVEL #10 Клюква · 8 шт'] }
   ];
 
   var FREE_SHIP = 3000;
@@ -973,25 +1009,7 @@
       '<path d="M40 160h40" stroke="' + a + '" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 4"/>';
   }
 
-  function artPod(id, a, b) {
-    return '<ellipse cx="60" cy="199" rx="36" ry="7" fill="#000" opacity=".45"/>' +
-      '<rect x="48" y="4" width="24" height="14" rx="6" fill="#1b1b24"/>' +
-      '<rect x="42" y="14" width="36" height="46" rx="10" fill="#23232d" stroke="#fff" stroke-opacity=".12"/>' +
-      '<rect x="46" y="24" width="28" height="26" rx="6" fill="#0b0b11" fill-opacity=".6"/>' +
-      '<rect x="50" y="30" width="20" height="3" rx="1.5" fill="' + a + '" fill-opacity=".8"/>' +
-      '<rect x="50" y="37" width="13" height="3" rx="1.5" fill="#fff" fill-opacity=".25"/>' +
-      '<rect x="34" y="60" width="52" height="130" rx="16" fill="url(#' + id + ')"/>' +
-      '<rect x="34" y="60" width="52" height="130" rx="16" fill="url(#' + id + 's)"/>' +
-      '<rect x="34" y="60" width="52" height="130" rx="16" stroke="#fff" stroke-opacity=".18"/>' +
-      '<rect x="44" y="76" width="32" height="24" rx="6" fill="#0b0b11" fill-opacity=".6"/>' +
-      '<rect x="49" y="82" width="16" height="3" rx="1.5" fill="#fff" fill-opacity=".7"/>' +
-      '<rect x="49" y="88" width="22" height="3" rx="1.5" fill="#fff" fill-opacity=".3"/>' +
-      '<circle cx="60" cy="122" r="7" fill="#fff" fill-opacity=".2"/>' +
-      '<circle cx="60" cy="122" r="7" stroke="#fff" stroke-opacity=".5"/>' +
-      '<rect x="46" y="146" width="28" height="3" rx="1.5" fill="#fff" fill-opacity=".25"/>' +
-      '<rect x="46" y="154" width="28" height="3" rx="1.5" fill="#fff" fill-opacity=".18"/>' +
-      '<path d="M44 174h32" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-dasharray="3 4"/>';
-  }
+
 
   function artLiquid(id, a, b) {
     return '<ellipse cx="60" cy="199" rx="36" ry="7" fill="#000" opacity=".45"/>' +
@@ -1009,43 +1027,96 @@
       '<rect x="42" y="64" width="3" height="110" rx="1.5" fill="#fff" fill-opacity=".22"/>';
   }
 
-  function artCartridge(id, a, b) {
-    return '<ellipse cx="60" cy="199" rx="30" ry="6" fill="#000" opacity=".45"/>' +
-      '<rect x="52" y="8" width="16" height="16" rx="6" fill="#1b1b24"/>' +
-      '<rect x="46" y="20" width="28" height="40" rx="10" fill="#26262f" stroke="#fff" stroke-opacity=".12"/>' +
-      '<rect x="38" y="56" width="44" height="132" rx="12" fill="url(#' + id + ')"/>' +
-      '<rect x="38" y="56" width="44" height="132" rx="12" fill="url(#' + id + 's)"/>' +
-      '<rect x="38" y="56" width="44" height="132" rx="12" stroke="#fff" stroke-opacity=".18"/>' +
-      '<rect x="46" y="84" width="28" height="46" rx="6" fill="#0b0b11" fill-opacity=".62"/>' +
-      '<rect x="51" y="92" width="18" height="3" rx="1.5" fill="' + a + '" fill-opacity=".9"/>' +
-      '<rect x="51" y="99" width="12" height="3" rx="1.5" fill="#fff" fill-opacity=".3"/>' +
-      '<rect x="51" y="106" width="15" height="3" rx="1.5" fill="#fff" fill-opacity=".22"/>' +
-      '<circle cx="52" cy="176" r="4" fill="#0b0b11" fill-opacity=".6" stroke="#fff" stroke-opacity=".35"/>' +
-      '<circle cx="68" cy="176" r="4" fill="#0b0b11" fill-opacity=".6" stroke="#fff" stroke-opacity=".35"/>';
+
+
+
+
+  function artSnus(id, a, b) {
+    return '<ellipse cx="60" cy="199" rx="44" ry="8" fill="#000" opacity=".45"/>' +
+      '<rect x="18" y="118" width="84" height="72" rx="18" fill="url(#' + id + ')"/>' +
+      '<rect x="18" y="118" width="84" height="72" rx="18" fill="url(#' + id + 's)"/>' +
+      '<rect x="18" y="118" width="84" height="72" rx="18" stroke="#fff" stroke-opacity=".18"/>' +
+      '<ellipse cx="60" cy="118" rx="42" ry="14" fill="#1c1c26"/>' +
+      '<ellipse cx="60" cy="118" rx="42" ry="14" stroke="#fff" stroke-opacity=".22"/>' +
+      '<ellipse cx="60" cy="116" rx="33" ry="10" fill="#0b0b11" fill-opacity=".8"/>' +
+      '<circle cx="60" cy="116" r="6" fill="' + a + '" fill-opacity=".9"/>' +
+      '<rect x="30" y="140" width="60" height="4" rx="2" fill="#fff" fill-opacity=".55"/>' +
+      '<rect x="36" y="152" width="48" height="3" rx="1.5" fill="#fff" fill-opacity=".3"/>' +
+      '<rect x="42" y="162" width="36" height="3" rx="1.5" fill="#fff" fill-opacity=".2"/>' +
+      '<path d="M30 178h60" stroke="' + b + '" stroke-opacity=".7" stroke-width="2" stroke-dasharray="3 4"/>';
   }
 
-  function artAccessory(id, a, b) {
-    return '<ellipse cx="60" cy="199" rx="30" ry="6" fill="#000" opacity=".45"/>' +
-      '<rect x="46" y="34" width="28" height="24" rx="7" fill="#26262f"/>' +
-      '<rect x="50" y="26" width="20" height="12" rx="5" fill="#1b1b24"/>' +
-      '<rect x="38" y="56" width="44" height="132" rx="12" fill="url(#' + id + ')"/>' +
-      '<rect x="38" y="56" width="44" height="132" rx="12" fill="url(#' + id + 's)"/>' +
-      '<rect x="38" y="56" width="44" height="132" rx="12" stroke="#fff" stroke-opacity=".18"/>' +
-      '<path d="M40 78h40M40 86h40M40 94h40" stroke="#0b0b11" stroke-opacity=".5" stroke-width="3"/>' +
-      '<rect x="48" y="112" width="24" height="34" rx="6" fill="#0b0b11" fill-opacity=".6"/>' +
-      '<path d="M53 122h14M53 128h14M53 134h14" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>' +
-      '<path d="M44 166h32" stroke="' + a + '" stroke-opacity=".7" stroke-width="2" stroke-dasharray="3 4"/>' +
-      '<path d="M44 174h32" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-dasharray="3 4"/>';
+  function artCoil(id, a, b) {
+    return '<ellipse cx="60" cy="199" rx="32" ry="7" fill="#000" opacity=".45"/>' +
+      '<rect x="42" y="34" width="36" height="20" rx="6" fill="#26262f" stroke="#fff" stroke-opacity=".14"/>' +
+      '<rect x="38" y="52" width="44" height="104" rx="12" fill="url(#' + id + ')"/>' +
+      '<rect x="38" y="52" width="44" height="104" rx="12" fill="url(#' + id + 's)"/>' +
+      '<rect x="38" y="52" width="44" height="104" rx="12" stroke="#fff" stroke-opacity=".18"/>' +
+      '<circle cx="60" cy="104" r="17" fill="#0b0b11" fill-opacity=".75" stroke="#fff" stroke-opacity=".18"/>' +
+      '<circle cx="60" cy="104" r="17" stroke="' + a + '" stroke-opacity=".9" stroke-width="2.5" stroke-dasharray="4 4"/>' +
+      '<circle cx="60" cy="104" r="7" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>' +
+      '<rect x="46" y="134" width="28" height="3" rx="1.5" fill="#fff" fill-opacity=".5"/>' +
+      '<rect x="50" y="142" width="20" height="3" rx="1.5" fill="#fff" fill-opacity=".28"/>' +
+      '<rect x="46" y="156" width="28" height="10" rx="4" fill="#0b0b11" fill-opacity=".55"/>';
+  }
+
+  function artDevice(id, a, b) {
+    return '<ellipse cx="60" cy="199" rx="36" ry="7" fill="#000" opacity=".45"/>' +
+      '<rect x="52" y="10" width="16" height="26" rx="7" fill="#1b1b24" stroke="#fff" stroke-opacity=".12"/>' +
+      '<rect x="36" y="30" width="48" height="162" rx="18" fill="url(#' + id + ')"/>' +
+      '<rect x="36" y="30" width="48" height="162" rx="18" fill="url(#' + id + 's)"/>' +
+      '<rect x="36" y="30" width="48" height="162" rx="18" stroke="#fff" stroke-opacity=".2"/>' +
+      '<rect x="44" y="46" width="32" height="54" rx="9" fill="#0b0b11" fill-opacity=".62"/>' +
+      '<rect x="49" y="56" width="22" height="4" rx="2" fill="' + a + '" fill-opacity=".95"/>' +
+      '<rect x="49" y="65" width="14" height="3" rx="1.5" fill="#fff" fill-opacity=".4"/>' +
+      '<rect x="49" y="73" width="18" height="3" rx="1.5" fill="#fff" fill-opacity=".25"/>' +
+      '<rect x="44" y="112" width="32" height="44" rx="9" fill="#fff" fill-opacity=".07"/>' +
+      '<circle cx="60" cy="134" r="9" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>' +
+      '<path d="M56 134h8M60 130v8" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>' +
+      '<rect x="46" y="170" width="28" height="3" rx="1.5" fill="#fff" fill-opacity=".3"/>' +
+      '<path d="M44 182h32" stroke="' + b + '" stroke-opacity=".7" stroke-width="2" stroke-dasharray="3 4"/>';
+  }
+
+  function artPlates(id, a, b) {
+    return '<ellipse cx="60" cy="199" rx="40" ry="7" fill="#000" opacity=".45"/>' +
+      '<rect x="24" y="52" width="72" height="140" rx="14" fill="url(#' + id + ')"/>' +
+      '<rect x="24" y="52" width="72" height="140" rx="14" fill="url(#' + id + 's)"/>' +
+      '<rect x="24" y="52" width="72" height="140" rx="14" stroke="#fff" stroke-opacity=".18"/>' +
+      '<rect x="24" y="46" width="72" height="12" rx="6" fill="#1c1c26" stroke="#fff" stroke-opacity=".16"/>' +
+      '<circle cx="60" cy="112" r="24" fill="#0b0b11" fill-opacity=".55"/>' +
+      '<circle cx="60" cy="112" r="24" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>' +
+      '<path d="M60 98v28M46 112h28" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>' +
+      '<rect x="36" y="152" width="48" height="4" rx="2" fill="#fff" fill-opacity=".55"/>' +
+      '<rect x="44" y="164" width="32" height="3" rx="1.5" fill="#fff" fill-opacity=".3"/>';
+  }
+
+  function artCombo(id, a, b) {
+    return '<ellipse cx="60" cy="199" rx="44" ry="8" fill="#000" opacity=".45"/>' +
+      '<rect x="12" y="94" width="60" height="98" rx="16" fill="url(#' + id + ')"/>' +
+      '<rect x="12" y="94" width="60" height="98" rx="16" fill="url(#' + id + 's)"/>' +
+      '<rect x="12" y="94" width="60" height="98" rx="16" stroke="#fff" stroke-opacity=".18"/>' +
+      '<rect x="22" y="112" width="40" height="26" rx="7" fill="#0b0b11" fill-opacity=".6"/>' +
+      '<rect x="27" y="120" width="24" height="3" rx="1.5" fill="#fff" fill-opacity=".6"/>' +
+      '<rect x="27" y="127" width="16" height="3" rx="1.5" fill="#fff" fill-opacity=".3"/>' +
+      '<rect x="26" y="152" width="32" height="3" rx="1.5" fill="#fff" fill-opacity=".4"/>' +
+      '<rect x="30" y="162" width="24" height="3" rx="1.5" fill="#fff" fill-opacity=".22"/>' +
+      '<rect x="58" y="58" width="50" height="86" rx="12" fill="#1c1c26" stroke="#fff" stroke-opacity=".16"/>' +
+      '<rect x="58" y="58" width="50" height="86" rx="12" fill="url(#' + id + ')" fill-opacity=".35"/>' +
+      '<rect x="66" y="48" width="34" height="14" rx="5" fill="#26262f" stroke="#fff" stroke-opacity=".12"/>' +
+      '<circle cx="83" cy="100" r="12" fill="#0b0b11" fill-opacity=".6" stroke="' + b + '" stroke-opacity=".85" stroke-width="2"/>' +
+      '<rect x="68" y="122" width="30" height="3" rx="1.5" fill="#fff" fill-opacity=".45"/>';
   }
 
   function productSVG(p, cls) {
     uid++;
     var id = 'dg' + uid, a = p.colors[0], b = p.colors[1];
     var body;
-    if (p.cat === 'pod') body = artPod(id, a, b);
+    if (p.cat === 'pod' || p.cat === 'device') body = artDevice(id, a, b);
     else if (p.cat === 'liquid') body = artLiquid(id, a, b);
-    else if (p.cat === 'cartridge') body = artCartridge(id, a, b);
-    else if (p.cat === 'accessory') body = artAccessory(id, a, b);
+    else if (p.cat === 'cartridge' || p.cat === 'coils') body = artCoil(id, a, b);
+    else if (p.cat === 'snus') body = artSnus(id, a, b);
+    else if (p.cat === 'plates') body = artPlates(id, a, b);
+    else if (p.cat === 'combo') body = artCombo(id, a, b);
     else body = artDisposable(id, a, b);
     return '<svg class="device ' + (cls || '') + '" viewBox="0 0 120 210" fill="none" xmlns="http://www.w3.org/2000/svg">' + defs(id, a, b) + body + '</svg>';
   }

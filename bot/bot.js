@@ -22,34 +22,59 @@ const CATALOG = {
   disposable: {
     title: 'Одноразки',
     items: [
-      { name: 'Elf Bar BC10000', sub: '10 000 затяжек', price: 1490, old: 1890, tag: 'ХИТ' },
-      { name: 'Lost Mary MO20000 Pro', sub: '20 000 затяжек', price: 1990, old: 0, tag: 'NEW' },
-      { name: 'Lost Mary BM5000', sub: '5 000 затяжек', price: 1290, old: 0, tag: 'NEW' },
-      { name: 'HQD Ultima 8000', sub: '8 000 затяжек', price: 990, old: 1290, tag: '−23%' }
-    ]
-  },
-  pod: {
-    title: 'POD-системы',
-    items: [
-      { name: 'Voopoo Argus P2', sub: '1100 мА·ч · 30 Вт', price: 2490, old: 2990, tag: 'ХИТ' },
-      { name: 'Elf Bar ELFX', sub: '850 мА·ч · 25 Вт', price: 1790, old: 0, tag: '' },
-      { name: 'HQD Pro Box', sub: '900 мА·ч · 22 Вт', price: 1590, old: 1990, tag: '−20%' }
+      { name: 'SQUIZ! 25000', sub: '25 000 затяжек · Blueberry raspberry lemon / Rainbow candy', price: 900, old: 1350, tag: '900 ₽ по акции' }
     ]
   },
   liquid: {
     title: 'Жидкости',
     items: [
-      { name: 'Jam Monster Blueberry', sub: '30 мл · 20 мг', price: 690, old: 0, tag: '' },
-      { name: 'Chaser Cherry Bomb', sub: '30 мл · 20 мг', price: 590, old: 750, tag: '−21%' },
-      { name: 'BAD Drip More', sub: '60 мл · 3 мг', price: 750, old: 0, tag: '' }
+      { name: 'МИЛФА САМОУБИЙЦА', sub: '90 мг · Кислая конфета TOXIC', price: 550, old: 0, tag: '' },
+      { name: 'RICK AND MORTY RUSSIA', sub: '70 мг · Энергетик ананас', price: 550, old: 0, tag: '' },
+      { name: 'ЗЛАЯ МОНАШКА TPL SOUR', sub: '70 мг · Кислая яблочная шипучка', price: 500, old: 0, tag: '' },
+      { name: 'PODONKI MALASIAN', sub: '70 мг · Гуава маракуйя / Розовый лимонад', price: 450, old: 0, tag: '' },
+      { name: 'ЗЛАЯ МОНАШКА', sub: '70 мг · Клубнично ежевичный морс', price: 550, old: 0, tag: '' },
+      { name: 'OGGO KILLERША TPL RED', sub: '80 мг · Арбузная шипучка / Flash гранат', price: 600, old: 0, tag: '' }
     ]
   },
-  other: {
-    title: 'Картриджи и расходники',
+  snus: {
+    title: 'Снюс',
     items: [
-      { name: 'Картридж Elf Bar ELFA', sub: '2 мл · 0.8 Ом', price: 350, old: 0, tag: '' },
-      { name: 'Картридж Voopoo V.Thru', sub: '3 мл · 0.7 Ом', price: 390, old: 0, tag: '' },
-      { name: 'Испаритель PnP Voopoo', sub: '0.15 Ом · 5 шт', price: 450, old: 0, tag: '' }
+      { name: 'D.L.T.A HUMSTER', sub: '155,5 мг · Buble-gum mint', price: 450, old: 0, tag: '' },
+      { name: 'ISTERIKA ГРЕХ LETHAL', sub: '190 мг · Кислые ягоды / Грушевый лимонад', price: 500, old: 0, tag: '' },
+      { name: 'ICEBURN Toffifee', sub: '150 мг · 2 шт', price: 500, old: 0, tag: '' },
+      { name: 'ICEBURN BLACK EDITION', sub: '150 мг · Black peach / Black energy', price: 500, old: 0, tag: '' },
+      { name: 'DRYMOST BLACK TORNADO', sub: '200 мг · Perry perry / Merry cherry', price: 600, old: 0, tag: 'ХИТ' },
+      { name: 'DRYMOST ARMAGEDDON', sub: '200 мг · Cherry pepper', price: 600, old: 0, tag: '' },
+      { name: 'ЗЛАЯ МОНАШКА 120 мг', sub: 'Клюква малина', price: 500, old: 0, tag: '' }
+    ]
+  },
+  coils: {
+    title: 'Испарители',
+    items: [
+      { name: 'GEEKVAPE 50–58W', sub: '3 шт в наличии', price: 350, old: 0, tag: '' },
+      { name: 'GEEKVAPE 30–38W', sub: '12 шт в наличии', price: 350, old: 0, tag: '' },
+      { name: 'SMOANT 70–90W', sub: '3 шт в наличии', price: 350, old: 0, tag: '' },
+      { name: 'XROS 0,6 Ом', sub: '2 шт в наличии', price: 350, old: 0, tag: '' }
+    ]
+  },
+  device: {
+    title: 'Устройства',
+    items: [
+      { name: 'XROS 6 — AZURE FLOW', sub: 'POD-система · 1 шт', price: 2500, old: 0, tag: 'NEW' },
+      { name: 'XROS 6 MINI — LEATHER PINK', sub: 'POD-система · 1 шт', price: 2000, old: 0, tag: '' }
+    ]
+  },
+  plates: {
+    title: 'Пластинки',
+    items: [
+      { name: 'LOOP', sub: 'Манго / Мультифрукт сок / Спрайт', price: 450, old: 0, tag: '' }
+    ]
+  },
+  combo: {
+    title: 'Комплекты',
+    items: [
+      { name: 'BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА', sub: 'Под + жижа 70 мг', price: 800, old: 900, tag: '800 ₽' },
+      { name: 'BRUSKO MICOOL / DABBLER + MARVEL', sub: 'Под + жижа 50 мг', price: 450, old: 600, tag: '450 ₽' }
     ]
   }
 };
@@ -93,12 +118,20 @@ function mainMenu() {
     inline_keyboard: [
       [{ text: '🛍  Открыть магазин', web_app: { url: WEBAPP_URL } }],
       [
-        { text: '🔥  Популярное', callback_data: 'cat:disposable' },
-        { text: '💨  POD-системы', callback_data: 'cat:pod' }
+        { text: '🔥  Одноразки', callback_data: 'cat:disposable' },
+        { text: '🧪  Жидкости', callback_data: 'cat:liquid' }
       ],
       [
-        { text: '🧪  Жидкости', callback_data: 'cat:liquid' },
-        { text: '⚙️  Расходники', callback_data: 'cat:other' }
+        { text: '💧  Снюс', callback_data: 'cat:snus' },
+        { text: '⚙️  Испарители', callback_data: 'cat:coils' }
+      ],
+      [
+        { text: '💨  Устройства', callback_data: 'cat:device' },
+        { text: '🍬  Пластинки', callback_data: 'cat:plates' }
+      ],
+      [
+        { text: '🎁  Комплекты', callback_data: 'cat:combo' },
+        { text: '🎟  Промокод', callback_data: 'info:promo' }
       ],
       [
         { text: '🚚  Доставка', callback_data: 'info:delivery' },
@@ -164,14 +197,18 @@ function catalogKeyboard() {
       [{ text: '🛍  Открыть магазин', web_app: { url: WEBAPP_URL } }],
       [
         { text: '🔥 Одноразки', callback_data: 'cat:disposable' },
-        { text: '💨 POD-системы', callback_data: 'cat:pod' }
+        { text: '🧪 Жидкости', callback_data: 'cat:liquid' }
       ],
       [
-        { text: '🧪 Жидкости', callback_data: 'cat:liquid' },
-        { text: '⚙️ Расходники', callback_data: 'cat:other' }
+        { text: '💧 Снюс', callback_data: 'cat:snus' },
+        { text: '⚙️ Испарители', callback_data: 'cat:coils' }
       ],
       [
-        { text: '🎁 Промокод', callback_data: 'info:promo' },
+        { text: '💨 Устройства', callback_data: 'cat:device' },
+        { text: '🍬 Пластинки', callback_data: 'cat:plates' }
+      ],
+      [
+        { text: '🎁 Комплекты', callback_data: 'cat:combo' },
         { text: '◀️ В меню', callback_data: 'menu' }
       ]
     ]
