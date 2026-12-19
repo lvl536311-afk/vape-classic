@@ -227,20 +227,26 @@ function orderSummary(order) {
     (it) => `▪️ ${esc(it.name)}\n     ${it.qty} × ${money(it.price)} = <b>${money(it.price * it.qty)}</b>`
   );
   const total = Number(order.total || 0);
+  const subtotal = Number(order.subtotal || total);
+  const discount = Number(order.discount || 0);
   const ship = total >= 3000 ? 'бесплатно' : '300 ₽';
-  return [
+  const lines = [
     '<b>Ваш заказ</b>',
     LINE,
     '',
     rows.join('\n\n'),
     '',
     LINE,
-    `Товары: <b>${money(total)}</b>`,
-    `Доставка: <b>${ship}</b>`,
-    `Итого: <b>${money(total)}</b>`,
-    '',
-    '<i>Мы свяжемся с вами для подтверждения.</i>'
-  ].join('\n');
+    `Товары: <b>${money(subtotal)}</b>`
+  ];
+  if (discount > 0) {
+    lines.push(`Скидка${order.promo ? ' (' + esc(order.promo) + ')' : ''}: <b>−${money(discount)}</b>`);
+  }
+  lines.push(`Доставка: <b>${ship}</b>`);
+  lines.push(`Итого: <b>${money(total)}</b>`);
+  lines.push('');
+  lines.push('<i>Мы свяжемся с вами для подтверждения.</i>');
+  return lines.join('\n');
 }
 
 function adminOrder(order, from) {
@@ -250,7 +256,9 @@ function adminOrder(order, from) {
     (it) => `▪️ ${esc(it.name)}\n     ${it.qty} × ${money(it.price)} = <b>${money(it.price * it.qty)}</b>`
   );
   const total = Number(order.total || 0);
-  return [
+  const subtotal = Number(order.subtotal || total);
+  const discount = Number(order.discount || 0);
+  const lines = [
     '🛒 <b>НОВЫЙ ЗАКАЗ</b>',
     LINE,
     '',
@@ -260,12 +268,17 @@ function adminOrder(order, from) {
     '',
     rows.join('\n\n'),
     '',
-    LINE,
-    `💰 <b>Итого: ${money(total)}</b>`,
-    `🚚 Доставка: ${total >= 3000 ? 'бесплатно' : '300 ₽'}`,
-    '',
-    `🕐 ${new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' })} МСК`
-  ].join('\n');
+    LINE
+  ];
+  if (discount > 0) {
+    lines.push(`🎁 Промокод: <b>${esc(order.promo || '—')}</b> (−${money(discount)})`);
+  }
+  lines.push(`💵 Товары: <b>${money(subtotal)}</b>`);
+  lines.push(`💰 <b>Итого: ${money(total)}</b>`);
+  lines.push(`🚚 Доставка: ${total >= 3000 ? 'бесплатно' : '300 ₽'}`);
+  lines.push('');
+  lines.push(`🕐 ${new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' })} МСК`);
+  return lines.join('\n');
 }
 
 function adminKeyboard(userId) {
@@ -405,6 +418,47 @@ async function handleUpdate(update) {
 
   if (text === '/id') {
     await send(chatId, `🆔 Ваш chat id: <code>${chatId}</code>`, backMenu());
+    return;
+  }
+
+  if (text === '/profile' || text === 'Профиль') {
+    const uname = from.username ? '@' + esc(from.username) : 'не указан';
+    const name = [from.first_name, from.last_name].filter(Boolean).join(' ') || 'друг';
+    await send(
+      chatId,
+      [
+        '👤 <b>Профиль</b>',
+        LINE,
+        '',
+        `<b>${esc(name)}</b>`,
+        `🔗 ${uname}`,
+        `🆔 <code>${from.id}</code>`,
+        '',
+        '🎁 Промокод на первый заказ: <code>NewVAPE</code>',
+        '',
+        '<i>История заказов и активация промокодов — в мини-приложении.</i>'
+      ].join('\n'),
+      mainMenu()
+    );
+    return;
+  }
+
+  // promo activation straight in chat
+  const promoKey = text.replace(/\s+/g, '').toUpperCase();
+  if (promoKey === 'NEWVAPE') {
+    await send(
+      chatId,
+      [
+        '✅ <b>Промокод активирован</b>',
+        LINE,
+        '',
+        'Код: <code>NewVAPE</code>',
+        'Скидка: <b>−20%</b> на первый заказ',
+        '',
+        '<i>Применится автоматически при оформлении в мини-приложении.</i>'
+      ].join('\n'),
+      mainMenu()
+    );
     return;
   }
 

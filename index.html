@@ -330,6 +330,65 @@
   .modal-price s{font-size:12px;color:var(--muted);font-weight:600}
   .modal-foot .btn{flex:1}
 
+  /* ---------- profile ---------- */
+  [hidden]{display:none!important}
+  .profile-panel{width:min(480px,100%)}
+  .pf-head{position:relative;padding:26px 22px 18px;display:flex;align-items:center;gap:14px;
+    background:linear-gradient(150deg,rgba(168,85,247,.22),rgba(34,211,238,.10) 60%,transparent);
+    border-bottom:1px solid rgba(255,255,255,.07)}
+  .pf-avatar{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;
+    font-family:'Unbounded',sans-serif;font-weight:700;font-size:22px;color:#fff;overflow:hidden;
+    background:linear-gradient(135deg,#a855f7,#22d3ee);box-shadow:0 10px 30px -8px rgba(168,85,247,.8)}
+  .pf-avatar img{width:100%;height:100%;object-fit:cover}
+  .pf-avatar::after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);pointer-events:none}
+  .pf-name{font-family:'Unbounded',sans-serif;font-size:18px;font-weight:700;line-height:1.25}
+  .pf-sub{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+  .pf-id{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;font-weight:700;color:var(--muted);
+    background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
+  .pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 22px 0}
+  .pf-stat{padding:12px 8px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center}
+  .pf-stat b{display:block;font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf-stat span{display:block;font-size:9.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.07em;margin-top:3px}
+  .pf-section{padding:16px 22px 0}
+  .pf-section h4{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .promo-box{border-radius:16px;border:1px solid var(--line);background:var(--card);padding:14px}
+  .promo-active{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .promo-active .code{font-family:'Unbounded',sans-serif;font-weight:700;font-size:15px;letter-spacing:.05em;color:#e9d5ff}
+  .promo-active .lbl{font-size:12px;color:var(--muted);font-weight:600;margin-top:3px}
+  .promo-active .btn{padding:9px 14px;font-size:12px}
+  .promo-form{display:flex;gap:8px}
+  .promo-form input{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);color:var(--text);font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;outline:none;transition:.2s}
+  .promo-form input:focus{border-color:rgba(168,85,247,.6);box-shadow:0 0 0 4px rgba(168,85,247,.12)}
+  .promo-form input::placeholder{color:var(--muted);letter-spacing:.02em;text-transform:none;font-weight:600}
+  .promo-form .btn{height:44px;padding:0 16px;border-radius:12px}
+  .promo-msg{font-size:12px;font-weight:700;margin-top:8px;min-height:15px}
+  .promo-msg.ok{color:#4ade80}
+  .promo-msg.err{color:#f472b6}
+  .promo-hint{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+  .promo-hint b{color:#c4b5fd;font-weight:800;letter-spacing:.05em}
+  .orders{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;padding-right:2px}
+  .order-card{padding:11px 13px;border-radius:14px;background:var(--card);border:1px solid var(--line);animation:rise .35s var(--ease) both}
+  .order-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .order-top b{font-size:12.5px;font-weight:800;letter-spacing:.03em}
+  .order-top span{font-size:11px;color:var(--muted);font-weight:600}
+  .order-items{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+  .order-sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
+  .order-sum span{font-size:10.5px;color:var(--muted);font-weight:600}
+  .order-sum b{font-size:13.5px;font-weight:800}
+  .pf-empty{padding:18px;border-radius:14px;border:1px dashed var(--line);text-align:center;color:var(--muted);font-size:12.5px}
+  .pf-foot{padding:18px 22px calc(20px + env(safe-area-inset-bottom));display:flex;gap:8px}
+  .pf-foot .btn{flex:1}
+  .total-row.small{margin-bottom:6px}
+  .total-row.small span{font-size:12px}
+  .total-row.small b{font-family:'Manrope',sans-serif;font-size:13.5px;font-weight:800}
+  .total-row em{font-style:normal;color:#f472b6;font-weight:800;letter-spacing:.04em}
+  .total-row.small.discount b{color:#4ade80}
+  .cart-promo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding:9px 12px;border-radius:12px;
+    background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.3);font-size:12px;font-weight:700;color:#4ade80}
+  .cart-promo button{font-size:11px;font-weight:800;color:var(--muted);text-decoration:underline}
+  .cart-promo button:hover{color:var(--text)}
+
   /* ---------- toast ---------- */
   .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,20px);
     padding:12px 20px;border-radius:99px;background:rgba(20,20,30,.92);border:1px solid rgba(168,85,247,.5);
@@ -494,7 +553,7 @@
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a href="#" class="logo">VAPE<span class="dot">.</span>CLASSIC<small>MINI APP</small></a>
+    <a href="#" class="logo" id="logoHome">VAPE<span class="dot">.</span>CLASSIC<small>MINI APP</small></a>
     <div class="top-actions">
       <button class="icon-btn" id="topSearchBtn" aria-label="Поиск">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -616,6 +675,12 @@
       <div class="ship-bar"><i id="shipFill"></i></div>
       <span id="shipText"></span>
     </div>
+    <div class="cart-promo" id="cartPromo" hidden>
+      <span>Промокод <b id="cartPromoCode"></b> · −20%</span>
+      <button id="removePromo" type="button">убрать</button>
+    </div>
+    <div class="total-row small"><span>Товары</span><b id="cartSubtotal">0 ₽</b></div>
+    <div class="total-row small discount" id="cartDiscountRow" hidden><span>Скидка <em id="cartPromoApplied"></em></span><b id="cartDiscount">0 ₽</b></div>
     <div class="total-row"><span>Итого</span><b id="cartTotal">0 ₽</b></div>
     <button class="btn primary wide" id="checkoutBtn">Оформить заказ</button>
   </div>
@@ -623,6 +688,10 @@
 
 <div class="modal" id="productModal" aria-hidden="true">
   <div class="modal-panel" id="modalPanel"></div>
+</div>
+
+<div class="modal" id="profileModal" aria-hidden="true">
+  <div class="modal-panel profile-panel" id="profilePanel"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -710,13 +779,64 @@
 
   var FREE_SHIP = 3000;
 
+  var PROMOS = {
+    'NewVAPE': { pct: 20, once: true, title: 'Первый заказ' },
+    'VAPE10': { pct: 10, once: false, title: 'Постоянная скидка' }
+  };
+
+  function promoCodeOf(p) { return p ? p.code : null; }
+  function promoOf(code) {
+    if (!code) return null;
+    var key = String(code).trim();
+    var up = key.toUpperCase();
+    for (var k in PROMOS) {
+      if (k.toUpperCase() === up) return { code: k, pct: PROMOS[k].pct, title: PROMOS[k].title };
+    }
+    return null;
+  }
+  function isPromoAvailable(code) {
+    var p = promoOf(code);
+    if (!p) return false;
+    if (state.orders.length && promoCodeOf(state.profile.promo) === p.code) return false;
+    return true;
+  }
+
   var state = {
     cat: 'all',
     q: '',
     favOnly: false,
     cart: load('vapor.cart', {}),
-    favs: load('vapor.favs', [])
+    favs: load('vapor.favs', []),
+    profile: load('vapor.profile', { name: '', promo: null }),
+    orders: load('vapor.orders', [])
   };
+  if (!state.profile || typeof state.profile !== 'object') state.profile = { name: '', promo: null };
+
+  function cartItems() {
+    var items = [];
+    for (var i = 0; i < PRODUCTS.length; i++) {
+      var p = PRODUCTS[i];
+      var qty = state.cart[p.id];
+      if (qty) items.push({ product: p, qty: qty });
+    }
+    return items;
+  }
+  function cartSubtotal() { return cartItems().reduce(function (s, it) { return s + it.product.price * it.qty; }, 0); }
+  function activePromo() {
+    var p = state.profile.promo;
+    if (!p || !p.code) return null;
+    var def = promoOf(p.code);
+    if (!def) return null;
+    if (state.orders.length && promoCodeOf(p) === def.code) return null;
+    return { code: def.code, pct: def.pct, title: def.title };
+  }
+  function cartDiscount() {
+    var p = activePromo();
+    if (!p) return 0;
+    return Math.round(cartSubtotal() * p.pct / 100);
+  }
+  function cartTotal() { return Math.max(0, cartSubtotal() - cartDiscount()); }
+  function cartCount() { return cartItems().reduce(function (s, it) { return s + it.qty; }, 0); }
 
   /* ---------- product artwork (unified style by category) ---------- */
   var uid = 0;
@@ -924,18 +1044,6 @@
   }
 
   /* ---------- cart ---------- */
-  function cartItems() {
-    var items = [];
-    for (var i = 0; i < PRODUCTS.length; i++) {
-      var p = PRODUCTS[i];
-      var qty = state.cart[p.id];
-      if (qty) items.push({ product: p, qty: qty });
-    }
-    return items;
-  }
-  function cartTotal() { return cartItems().reduce(function (s, it) { return s + it.product.price * it.qty; }, 0); }
-  function cartCount() { return cartItems().reduce(function (s, it) { return s + it.qty; }, 0); }
-
   function addToCart(id, silent) {
     state.cart[id] = (state.cart[id] || 0) + 1;
     save('vapor.cart', state.cart);
@@ -958,15 +1066,27 @@
   function updateCartUI() {
     var count = cartCount();
     var total = cartTotal();
+    var subtotal = cartSubtotal();
+    var discount = cartDiscount();
+    var promo = activePromo();
     var badge = $('#cartBadge'), navBadge = $('#navCartBadge');
     badge.textContent = count; navBadge.textContent = count;
     badge.classList.toggle('show', count > 0);
     navBadge.classList.toggle('show', count > 0);
     if (count !== lastCartCount) { pulseBadge(badge); pulseBadge(navBadge); lastCartCount = count; }
     $('#drawerCount').textContent = count ? '(' + count + ')' : '';
+    $('#cartSubtotal').textContent = money(subtotal);
     $('#cartTotal').textContent = money(total);
     $('#checkoutBtn').disabled = count === 0;
     animateTotal(total);
+
+    $('#cartDiscountRow').hidden = !promo;
+    if (promo) {
+      $('#cartPromoApplied').textContent = '−' + promo.pct + '%';
+      $('#cartDiscount').textContent = '−' + money(discount);
+    }
+    $('#cartPromo').hidden = !promo;
+    if (promo) $('#cartPromoCode').textContent = promo.code;
 
     var left = Math.max(0, FREE_SHIP - total);
     var pct = Math.min(100, Math.round(total / FREE_SHIP * 100));
@@ -1009,9 +1129,168 @@
     $('#cartDrawer').setAttribute('aria-hidden', 'true');
     $('#productModal').classList.remove('show');
     $('#productModal').setAttribute('aria-hidden', 'true');
+    $('#profileModal').classList.remove('show');
+    $('#profileModal').setAttribute('aria-hidden', 'true');
     $('#overlay').classList.remove('show');
     document.body.style.overflow = '';
     if (tg && tg.BackButton) { tg.BackButton.hide(); tg.BackButton.offClick(closeAll); }
+  }
+
+  /* ---------- profile ---------- */
+  function tgUser() {
+    try { return tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null; } catch (e) { return null; }
+  }
+  function profileName() {
+    var u = tgUser();
+    if (state.profile.name) return state.profile.name;
+    if (u) return [u.first_name, u.last_name].filter(Boolean).join(' ');
+    return 'Гость';
+  }
+  function profileInitial() {
+    var n = profileName();
+    return (n || 'V').charAt(0).toUpperCase();
+  }
+  function ordersSpent() {
+    return state.orders.reduce(function (s, o) { return s + Number(o.total || 0); }, 0);
+  }
+  function saveProfile() { save('vapor.profile', state.profile); }
+  function saveOrders() { save('vapor.orders', state.orders); }
+
+  function renderProfile() {
+    var u = tgUser();
+    var promo = activePromo();
+    var usedOnce = state.profile.promo && state.orders.length > 0 && promoCodeOf(state.profile.promo) === 'NewVAPE';
+    var avatar = u && u.photo_url
+      ? '<img src="' + esc(u.photo_url) + '" alt="">'
+      : profileInitial();
+
+    var ordersHtml = '';
+    if (!state.orders.length) {
+      ordersHtml = '<div class="pf-empty">Пока нет заказов — оформите первый и получите −20% по промокоду</div>';
+    } else {
+      ordersHtml = '<div class="orders">';
+      for (var i = 0; i < state.orders.length; i++) {
+        var o = state.orders[i];
+        var names = (o.items || []).map(function (it) { return esc(it.name) + ' ×' + it.qty; }).join(', ');
+        ordersHtml += '<div class="order-card">' +
+          '<div class="order-top"><b>Заказ #' + esc(o.no) + '</b><span>' + esc(o.date) + '</span></div>' +
+          '<div class="order-items">' + names + '</div>' +
+          '<div class="order-sum"><span>' + (o.items || []).length + ' поз. · ' + (o.discount ? 'скидка −' + o.discount + ' ₽' : 'без скидки') + '</span><b>' + money(o.total) + '</b></div>' +
+          '</div>';
+      }
+      ordersHtml += '</div>';
+    }
+
+    var promoHtml;
+    if (promo) {
+      promoHtml = '<div class="promo-box">' +
+        '<div class="promo-active">' +
+        '<div><div class="code">' + esc(promo.code) + '</div><div class="lbl">' + esc(promo.title) + ' · −' + promo.pct + '%</div></div>' +
+        '<button class="btn ghost" data-action="remove-promo">Убрать</button>' +
+        '</div></div>';
+    } else {
+      promoHtml = '<div class="promo-box">' +
+        '<div class="promo-form">' +
+        '<input id="promoInput" type="text" placeholder="Введите промокод" autocomplete="off" spellcheck="false">' +
+        '<button class="btn primary" data-action="apply-promo">Активировать</button>' +
+        '</div>' +
+        '<div class="promo-msg" id="promoMsg"></div>' +
+        '<div class="promo-hint">Попробуйте <b>NewVAPE</b> — −20% на первый заказ</div>' +
+        '</div>';
+    }
+
+    $('#profilePanel').innerHTML =
+      '<div class="pf-head">' +
+      '<button class="modal-close" data-close="profile" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<div class="pf-avatar">' + avatar + '</div>' +
+      '<div><div class="pf-name">' + esc(profileName()) + '</div>' +
+      '<div class="pf-sub">' + (u && u.username ? '@' + esc(u.username) : 'Клиент Vape Classic') + '</div>' +
+      (u ? '<span class="pf-id">ID ' + esc(u.id) + '</span>' : '') +
+      '</div></div>' +
+      '<div class="pf-stats">' +
+      '<div class="pf-stat"><b>' + state.orders.length + '</b><span>заказов</span></div>' +
+      '<div class="pf-stat"><b>' + money(ordersSpent()) + '</b><span>потрачено</span></div>' +
+      '<div class="pf-stat"><b>' + state.favs.length + '</b><span>в избранном</span></div>' +
+      '</div>' +
+      '<div class="pf-section"><h4>Промокод</h4>' + promoHtml + '</div>' +
+      '<div class="pf-section"><h4>История заказов</h4>' + ordersHtml + '</div>' +
+      '<div class="pf-foot">' +
+      '<button class="btn ghost" data-action="profile-edit">Изменить имя</button>' +
+      '<button class="btn primary" data-action="profile-shop">В магазин</button>' +
+      '</div>';
+  }
+
+  function openProfile() {
+    renderProfile();
+    $('#profileModal').classList.add('show');
+    $('#profileModal').setAttribute('aria-hidden', 'false');
+    $('#overlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+    if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(closeAll); }
+    haptic('light');
+  }
+
+  function applyPromo(code, fromProfile) {
+    var msg = fromProfile ? $('#promoMsg') : null;
+    var p = promoOf(code);
+    if (!p) {
+      if (msg) { msg.className = 'promo-msg err'; msg.textContent = 'Такого промокода нет'; }
+      toast('Промокод не найден');
+      haptic('light');
+      return false;
+    }
+    if (state.orders.length && p.code === 'NewVAPE') {
+      if (msg) { msg.className = 'promo-msg err'; msg.textContent = 'Промокод уже использован'; }
+      toast('Промокод уже использован');
+      return false;
+    }
+    if (promoCodeOf(state.profile.promo) === p.code) {
+      if (msg) { msg.className = 'promo-msg ok'; msg.textContent = 'Промокод уже активирован'; }
+      return false;
+    }
+    state.profile.promo = { code: p.code, pct: p.pct, title: p.title, at: Date.now() };
+    saveProfile();
+    updateCartUI();
+    if (fromProfile) {
+      renderProfile();
+      var m2 = $('#promoMsg');
+      if (m2) { m2.className = 'promo-msg ok'; m2.textContent = 'Готово! −' + p.pct + '% применятся в корзине'; }
+    }
+    toast('Промокод ' + p.code + ' активирован · −' + p.pct + '%');
+    haptic('medium');
+    return true;
+  }
+
+  function removePromo() {
+    state.profile.promo = null;
+    saveProfile();
+    updateCartUI();
+    renderProfile();
+    toast('Промокод убран');
+  }
+
+  function editName() {
+    var current = profileName();
+    var name = window.prompt('Ваше имя', current === 'Гость' ? '' : current);
+    if (name === null) return;
+    name = name.trim().slice(0, 40);
+    state.profile.name = name;
+    saveProfile();
+    renderProfile();
+    toast('Имя сохранено');
+  }
+
+  function addOrder(order) {
+    var d = new Date();
+    var no = String(1000 + state.orders.length + 1);
+    state.orders.unshift({
+      no: no,
+      date: d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+      total: order.total,
+      discount: order.discount || 0,
+      items: order.items
+    });
+    saveOrders();
   }
 
   function openProduct(id) {
@@ -1198,7 +1477,7 @@
       } else if (v === 'cart') {
         openCart();
       } else if (v === 'profile') {
-        toast('Личный кабинет скоро появится');
+        openProfile();
       }
       return;
     }
@@ -1214,8 +1493,17 @@
       var a = act.getAttribute('data-action');
       if (a === 'scroll-catalog') $('#grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (a === 'copy-promo') copyPromo();
+      if (a === 'apply-promo') {
+        var pi = $('#promoInput');
+        applyPromo(pi ? pi.value : '', true);
+      }
+      if (a === 'remove-promo') { removePromo(); return; }
+      if (a === 'profile-edit') { editName(); return; }
+      if (a === 'profile-shop') { closeAll(); setActiveNav('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       return;
     }
+
+    if (t.closest('#removePromo')) { removePromo(); return; }
 
     var inc = t.closest('[data-inc]');
     if (inc) { addToCart(inc.getAttribute('data-inc'), true); haptic('light'); return; }
@@ -1225,7 +1513,14 @@
 
   $('#overlay').addEventListener('click', closeAll);
   $('#productModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  $('#profileModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeAll(); return; }
+    if (e.key === 'Enter') {
+      var pi = document.getElementById('promoInput');
+      if (pi && document.activeElement === pi) { e.preventDefault(); applyPromo(pi.value, true); }
+    }
+  });
   $('#topCartBtn').addEventListener('click', openCart);
   $('#topSearchBtn').addEventListener('click', function () {
     $('#searchbar').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1247,13 +1542,22 @@
     var items = cartItems();
     if (!items.length) return;
     var total = cartTotal();
+    var subtotal = cartSubtotal();
+    var promo = activePromo();
+    var discount = cartDiscount();
+    var u = tgUser();
     var order = {
       type: 'order',
       total: total,
+      subtotal: subtotal,
+      promo: promo ? promo.code : null,
+      discount: discount,
       items: items.map(function (it) {
         return { id: it.product.id, name: it.product.name, qty: it.qty, price: it.product.price };
       })
     };
+    if (u) order.user = { id: u.id, name: [u.first_name, u.last_name].filter(Boolean).join(' ') };
+    addOrder(order);
     if (tg && tg.sendData) {
       try {
         tg.sendData(JSON.stringify(order));
@@ -1268,14 +1572,20 @@
     burstConfetti(cr.left + cr.width / 2, cr.top + cr.height / 2, ['#a855f7', '#22d3ee', '#f472b6', '#fbbf24', '#4ade80', '#fff'], 26);
     flyPlus(cr.left + cr.width / 2, cr.top - 4, 'Заказ оформлен');
     state.cart = {};
+    state.profile.promo = null;
     save('vapor.cart', state.cart);
+    saveProfile();
     updateCartUI();
     setTimeout(closeAll, 900);
   });
 
   function copyPromo() {
     var code = 'NewVAPE';
-    function done() { toast('Промокод ' + code + ' скопирован'); haptic('light'); }
+    function done() {
+      toast('Промокод ' + code + ' скопирован и активирован');
+      haptic('light');
+      applyPromo(code, false);
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(code).then(done, done);
     } else { done(); }
@@ -1292,6 +1602,13 @@
   renderChips();
   renderGrid();
   updateCartUI();
+  (function initGreeting() {
+    var u = tgUser();
+    if (u && !state.profile.name) {
+      state.profile.name = [u.first_name, u.last_name].filter(Boolean).join(' ');
+      saveProfile();
+    }
+  })();
 
   /* ---------- ambient fx: embers ---------- */
   (function initEmbers() {
