@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900" role="img" aria-label="ICEBURN Toffifee">
+  <defs>
+    <linearGradient id="pack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb01d"/>
+      <stop offset="0.55" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#92400e"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".22"/>
+    </linearGradient>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0" stop-color="#f59e0b" stop-opacity=".42"/>
+      <stop offset="0.55" stop-color="#92400e" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#08080d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#07070c" stop-opacity="0"/>
+      <stop offset="1" stop-color="#07070c" stop-opacity=".94"/>
+    </linearGradient>
+    <pattern id="stripes" width="26" height="26" patternTransform="rotate(125)" patternUnits="userSpaceOnUse">
+      <rect width="26" height="26" fill="none"/>
+      <rect width="2.5" height="26" fill="#fff" fill-opacity=".05"/>
+    </pattern>
+  </defs>
+
+  <rect width="900" height="900" fill="#0a0a11"/>
+  <rect width="900" height="900" fill="url(#bg)"/>
+  <rect width="900" height="900" fill="url(#stripes)"/>
+  <circle cx="450" cy="410" r="290" fill="none" stroke="#f59e0b" stroke-opacity=".22" stroke-width="2"/>
+  <circle cx="450" cy="410" r="350" fill="none" stroke="#92400e" stroke-opacity=".14" stroke-width="2" stroke-dasharray="10 14"/>
+
+  
+    <g>
+      <ellipse cx="450" cy="672" rx="190" ry="32" fill="#000" opacity=".55"/>
+      <rect x="290" y="470" width="320" height="190" rx="44" fill="url(#pack)"/>
+      <rect x="290" y="470" width="320" height="190" rx="44" fill="url(#gloss)"/>
+      <rect x="290" y="470" width="320" height="190" rx="44" stroke="#fff" stroke-opacity=".22"/>
+      <ellipse cx="450" cy="470" rx="160" ry="46" fill="#1a1a23"/>
+      <ellipse cx="450" cy="470" rx="160" ry="46" stroke="#fff" stroke-opacity=".24"/>
+      <ellipse cx="450" cy="466" rx="126" ry="32" fill="#0b0b11" fill-opacity=".75"/>
+      <circle cx="450" cy="466" r="18" fill="#f59e0b" fill-opacity=".95"/>
+      <rect x="338" y="556" width="224" height="8" rx="4" fill="#fff" fill-opacity=".72"/>
+      <rect x="368" y="580" width="164" height="7" rx="3.5" fill="#fff" fill-opacity=".38"/>
+      <rect x="392" y="602" width="116" height="7" rx="3.5" fill="#fff" fill-opacity=".24"/>
+    </g>
+
+  <rect y="580" width="900" height="320" fill="url(#fade)"/>
+
+  <text x="450" y="112" text-anchor="middle" font-family="Unbounded, Manrope, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="6" fill="#ffffff" fill-opacity=".92">ICEBURN</text>
+  <rect x="360" y="132" width="180" height="3" rx="1.5" fill="#f59e0b" fill-opacity=".85"/>
+
+  <text x="450" y="762" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="36" font-weight="800" fill="#f5f4fa">Toffifee</text>
+  <text x="450" y="812" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="28" font-weight="700" fill="#a6a6bd">150 мг · 2 шт</text>
+</svg>

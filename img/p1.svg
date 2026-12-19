@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900" role="img" aria-label="SQUIZ! 25000 · Blueberry raspberry lemon">
+  <defs>
+    <linearGradient id="pack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff409a"/>
+      <stop offset="0.55" stop-color="#ff2e88"/>
+      <stop offset="1" stop-color="#ff8a00"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".22"/>
+    </linearGradient>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0" stop-color="#ff2e88" stop-opacity=".42"/>
+      <stop offset="0.55" stop-color="#ff8a00" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#08080d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#07070c" stop-opacity="0"/>
+      <stop offset="1" stop-color="#07070c" stop-opacity=".94"/>
+    </linearGradient>
+    <pattern id="stripes" width="26" height="26" patternTransform="rotate(125)" patternUnits="userSpaceOnUse">
+      <rect width="26" height="26" fill="none"/>
+      <rect width="2.5" height="26" fill="#fff" fill-opacity=".05"/>
+    </pattern>
+  </defs>
+
+  <rect width="900" height="900" fill="#0a0a11"/>
+  <rect width="900" height="900" fill="url(#bg)"/>
+  <rect width="900" height="900" fill="url(#stripes)"/>
+  <circle cx="450" cy="410" r="290" fill="none" stroke="#ff2e88" stroke-opacity=".22" stroke-width="2"/>
+  <circle cx="450" cy="410" r="350" fill="none" stroke="#ff8a00" stroke-opacity=".14" stroke-width="2" stroke-dasharray="10 14"/>
+
+  
+    <g>
+      <ellipse cx="450" cy="690" rx="150" ry="28" fill="#000" opacity=".55"/>
+      <rect x="356" y="168" width="188" height="96" rx="40" fill="#16161e" stroke="#fff" stroke-opacity=".12"/>
+      <rect x="322" y="240" width="256" height="430" rx="76" fill="url(#pack)"/>
+      <rect x="322" y="240" width="256" height="430" rx="76" fill="url(#gloss)"/>
+      <rect x="322" y="240" width="256" height="430" rx="76" stroke="#fff" stroke-opacity=".24"/>
+      <rect x="366" y="320" width="168" height="168" rx="30" fill="#0b0b11" fill-opacity=".58"/>
+      <rect x="392" y="352" width="116" height="11" rx="5.5" fill="#fff" fill-opacity=".85"/>
+      <rect x="392" y="382" width="74" height="9" rx="4.5" fill="#fff" fill-opacity=".45"/>
+      <rect x="392" y="404" width="96" height="9" rx="4.5" fill="#fff" fill-opacity=".3"/>
+      <circle cx="450" cy="560" r="26" fill="#fff" fill-opacity=".2"/>
+      <circle cx="450" cy="560" r="12" fill="#fff" fill-opacity=".9"/>
+      <rect x="380" y="610" width="140" height="9" rx="4.5" fill="#fff" fill-opacity=".35"/>
+    </g>
+
+  <rect y="580" width="900" height="320" fill="url(#fade)"/>
+
+  <text x="450" y="112" text-anchor="middle" font-family="Unbounded, Manrope, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="6" fill="#ffffff" fill-opacity=".92">SQUIZ!</text>
+  <rect x="360" y="132" width="180" height="3" rx="1.5" fill="#ff2e88" fill-opacity=".85"/>
+
+  <text x="450" y="762" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="36" font-weight="800" fill="#f5f4fa">Blueberry raspberry</text><text x="450" y="806" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="36" font-weight="800" fill="#f5f4fa">lemon</text>
+  <text x="450" y="856" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="28" font-weight="700" fill="#a6a6bd">25 000 затяжек · 1 шт</text>
+</svg>
