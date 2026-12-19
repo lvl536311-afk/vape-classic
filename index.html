@@ -60,7 +60,7 @@ input{font-family:inherit}
 .logo{display:flex;align-items:baseline;gap:2px;font-family:'Unbounded',sans-serif;font-weight:800;font-size:17px;letter-spacing:.03em;text-decoration:none;color:var(--ink);white-space:nowrap}
 .logo .dot{color:var(--ink)}
 .logo small{font-family:'Manrope',sans-serif;font-size:9.5px;font-weight:800;letter-spacing:.2em;color:var(--muted);margin-left:8px;transform:translateY(-1px)}
-.topbar .logo{margin-left:2px}
+.topbar .logo{margin-right:2px}
 .top-actions{display:flex;align-items:center;gap:8px}
 .icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--ink);transition:.22s var(--ease);position:relative;box-shadow:var(--shadow-sm)}
 .icon-btn:hover{background:var(--surface-2);border-color:var(--line-2);transform:translateY(-1px)}
@@ -520,7 +520,6 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a href="#" class="logo" id="logoHome">VAPE<span class="dot">.</span>CLASSIC<small>MINI APP</small></a>
     <div class="top-actions">
       <button class="icon-btn" id="topSearchBtn" aria-label="Поиск">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -530,6 +529,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         <span class="badge" id="cartBadge">0</span>
       </button>
     </div>
+    <a href="#" class="logo" id="logoHome">VAPE<span class="dot">.</span>CLASSIC<small>MINI APP</small></a>
   </div>
 </header>
 
