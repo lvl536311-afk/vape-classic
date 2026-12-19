@@ -1,11 +1,14 @@
 {
   "name": "vape-classic-bot",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "commonjs",
   "main": "bot.js",
   "scripts": {
-    "start": "node bot.js"
+    "start": "node bot.js",
+    "test": "node test-bot.js",
+    "sync": "node sync-catalog.js",
+    "sync:check": "node sync-catalog.js --check"
   },
   "engines": {
     "node": ">=20"

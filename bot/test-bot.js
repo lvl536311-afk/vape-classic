@@ -1,0 +1,142 @@
+process.env.BOT_TOKEN = 'test:token';
+process.env.WEBAPP_URL = 'https://lvl536311-afk.github.io/vape-classic/';
+process.env.API_URL = 'https://api.example.com';
+process.env.ADMIN_CHAT_ID = '999';
+process.env.STOCK_FILE = require('path').join(process.env.TEMP, 'kilo', 'stock-bot-test.json');
+const fs = require('fs');
+try { fs.unlinkSync(process.env.STOCK_FILE); } catch (e) {}
+
+const calls = [];
+global.fetch = async (url, opts) => {
+  const method = String(url).split('/').pop();
+  const body = opts && opts.body ? JSON.parse(opts.body) : {};
+  calls.push({ method, body });
+  if (method === 'getMe') return { json: async () => ({ ok: true, result: { id: 42, username: 'VapeClassicbot' } }) };
+  if (method === 'editMessageText' && body.text && body.text.includes('same')) {
+    return { json: async () => ({ ok: false, description: 'Bad Request: message is not modified' }) };
+  }
+  return { json: async () => ({ ok: true, result: { message_id: 7 } }) };
+};
+
+const bot = require('../bot/bot.js');
+bot.setBotIdentity(42, 'VapeClassicbot');
+
+let pass = 0, fail = 0;
+function ok(name, cond, extra) {
+  if (cond) { pass++; console.log('PASS', name); }
+  else { fail++; console.log('FAIL', name, extra === undefined ? '' : extra); }
+}
+function last() { return calls[calls.length - 1]; }
+function reset() { calls.length = 0; }
+
+(async () => {
+  ok('catalog 43', bot.productCount() === 43, bot.productCount());
+  ok('webapp url has api', bot.webappUrl().includes('api=https'), bot.webappUrl());
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1, first_name: 'Ann' }, text: '/start' } });
+  ok('/start sends message', last().method === 'sendMessage' && last().body.text.includes('VAPE CLASSIC'));
+  const kb = last().body.reply_markup.inline_keyboard;
+  ok('/start has shop button', kb[0][0].web_app.url.includes('api=https'));
+  const catBtns = kb.flat().filter((b) => b.callback_data && b.callback_data.startsWith('cat:'));
+  ok('/start has 7 categories', catBtns.length === 7, catBtns.length);
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, text: '/start@OtherBot' } });
+  ok('foreign /start@ ignored', calls.length === 0, calls.length);
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, text: '/start@VapeClassicbot' } });
+  ok('own /start@ handled', last().method === 'sendMessage');
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c1', from: { id: 1 }, message: { message_id: 5, chat: { id: 1, type: 'private' } }, data: 'cat:liquid' } });
+  ok('callback answers first', calls[0].method === 'answerCallbackQuery');
+  ok('cat edits message', last().method === 'editMessageText' && last().body.text.includes('Жидкости'));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c2', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'cat:nope' } });
+  ok('bad cat answered with alert', calls[0].body.text && calls[0].body.show_alert !== true);
+  ok('bad cat falls back to menu', last().body.text.includes('VAPE CLASSIC'));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c3', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'item:p3' } });
+  ok('item opens', last().body.text.includes('МИЛФА') && last().body.reply_markup.inline_keyboard[1][0].callback_data === 'cat:liquid');
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c4', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'stale' } });
+  ok('stale callback answered with hint', calls[0].body.text && calls[0].body.show_alert !== true);
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c5', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'info:delivery' } });
+  ok('info delivery', last().body.text.includes('Бабича'));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c6', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'menu' } });
+  ok('menu returns welcome', last().body.text.includes('Привет'));
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, text: 'привет' } });
+  ok('free text -> shop hint', last().body.text.includes('Откройте магазин'));
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, text: 'newvape' } });
+  ok('promo text', last().body.text.includes('NewVAPE'));
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, text: '/unknown' } });
+  ok('unknown cmd -> help', last().body.text.includes('Помощь'));
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: -100, type: 'group' }, from: { id: 3 }, text: 'привет всем' } });
+  ok('group chatter ignored', calls.length === 0, calls.length);
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: -100, type: 'group' }, from: { id: 3 }, text: '/start@VapeClassicbot' } });
+  ok('group /start@bot handled', last().method === 'sendMessage');
+
+  reset();
+  await bot.handleUpdate({
+    message: {
+      chat: { id: 1, type: 'private' },
+      from: { id: 1, first_name: 'Ann', username: 'ann' },
+      web_app_data: { data: JSON.stringify({ total: 1600, subtotal: 1800, discount: 200, promo: 'NewVAPE', delivery: { mode: 'delivery', place: 'Ярославль, ул. Мира 5', dateLabel: '20 декабря, воскресенье', time: '12:30' }, items: [{ id: 'p1', name: 'SQUIZ! 25000', qty: 2, price: 900 }] }) }
+    }
+  });
+  const adminMsg = calls.find((c) => c.body.chat_id === '999');
+  ok('order -> admin', !!adminMsg && adminMsg.body.text.includes('НОВЫЙ ЗАКАЗ'));
+  ok('order -> client summary', calls.some((c) => c.body.chat_id === 1 && c.body.text.includes('Ваш заказ')));
+  ok('order delivery 300 for <3000', calls.some((c) => c.body.text && c.body.text.includes('Доставка: <b>300 ₽</b>')));
+  ok('order marks stock', JSON.parse(fs.readFileSync(process.env.STOCK_FILE, 'utf8')).sold.includes('p1'));
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, web_app_data: { data: 'not json' } } });
+  ok('bad order data -> warning', last().body.text.includes('Не удалось прочитать заказ'));
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, web_app_data: { data: JSON.stringify({ items: [] }) } } });
+  ok('empty order -> warning', last().body.text.includes('Не удалось прочитать заказ'));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c7', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'cat:disposable' } });
+  ok('sold item hidden in catalog', !last().body.text.includes('Blueberry raspberry lemon'), last().body.text.slice(0, 200));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c8', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'item:p1' } });
+  ok('sold item alert', calls[0].body.show_alert === true && calls[0].body.text.includes('продан'));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c9', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'menu' } });
+  ok('menu after stock still ok', last().body.text.includes('VAPE CLASSIC'));
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, text: '/id' } });
+  ok('/id', last().body.text.includes('<code>1</code>'));
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, text: '/catalog' } });
+  ok('/catalog', last().body.text.includes('Одноразки'));
+
+  console.log('\n' + pass + ' passed, ' + fail + ' failed');
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

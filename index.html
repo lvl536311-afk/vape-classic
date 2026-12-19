@@ -649,6 +649,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     </div>
     <div class="total-row small"><span>Товары</span><b id="cartSubtotal">0 ₽</b></div>
     <div class="total-row small discount" id="cartDiscountRow" hidden><span>Скидка <em id="cartPromoApplied"></em></span><b id="cartDiscount">0 ₽</b></div>
+    <div class="total-row small"><span>Доставка</span><b id="cartShip">—</b></div>
     <div class="total-row"><span>Итого</span><b id="cartTotal">0 ₽</b></div>
     <button class="btn primary wide" id="checkoutBtn">Оформить заказ</button>
   </div>
@@ -1370,6 +1371,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   ];
 
   var FREE_SHIP = 3000;
+  var SHIP_PRICE = 300;
 
   var PROMOS = {
     'NewVAPE': { pct: 20, once: true, title: 'Первый заказ' },
@@ -1433,6 +1435,11 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     return Math.round(cartSubtotal() * p.pct / 100);
   }
   function cartTotal() { return Math.max(0, cartSubtotal() - cartDiscount()); }
+  function shipCost(mode, goods) {
+    var sum = goods === undefined ? cartTotal() : goods;
+    if (mode === 'pickup' || sum <= 0) return 0;
+    return sum >= FREE_SHIP ? 0 : SHIP_PRICE;
+  }
   function cartCount() { return cartItems().reduce(function (s, it) { return s + it.qty; }, 0); }
 
   /* ---------- product artwork (unified style by category) ---------- */
@@ -1704,10 +1711,12 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     navBadge.classList.toggle('show', count > 0);
     if (count !== lastCartCount) { pulseBadge(badge); pulseBadge(navBadge); lastCartCount = count; }
     $('#drawerCount').textContent = count ? '(' + count + ')' : '';
+    var ship = count ? shipCost('delivery', total) : 0;
     $('#cartSubtotal').textContent = money(subtotal);
-    $('#cartTotal').textContent = money(total);
+    $('#cartShip').textContent = count ? (ship ? money(ship) : 'бесплатно') : '—';
+    $('#cartTotal').textContent = money(total + ship);
     $('#checkoutBtn').disabled = count === 0;
-    animateTotal(total);
+    animateTotal(total + ship);
 
     $('#cartDiscountRow').hidden = !promo;
     if (promo) {
@@ -2092,7 +2101,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       '</div>' +
       '<div class="ck-label" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>График времени</div>' +
       '<div class="schedule" id="schedule">' + slotsHtml + '</div>' +
-      '<div class="ck-total"><span>К оплате за заказ</span><b>' + money(cartTotal()) + '</b></div>' +
+      '<div class="ck-total"><span>К оплате за заказ</span><b id="ckGrandTotal">' + money(cartTotal() + shipCost(mode)) + '</b></div>' +
       '<div class="ck-note" id="ckNote">Выбранный интервал: ' + (mode === 'delivery' ? 'доставка' : 'самовывоз') + ' · ' + nextDateShort() + ' в ' + esc(checkoutDraft.time) + '</div>' +
       '</div>' +
       '<div class="ck-foot">' +
@@ -2132,10 +2141,12 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     if (!slot || slot.busy) { toast('Выберите свободное время'); return; }
 
     var items = cartItems();
-    var total = cartTotal();
+    var goods = cartTotal();
     var subtotal = cartSubtotal();
     var promo = activePromo();
     var discount = cartDiscount();
+    var ship = shipCost(checkoutDraft.mode, goods);
+    var total = goods + ship;
     var u = tgUser();
 
     var placeName = '';
@@ -2151,6 +2162,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       type: 'order',
       total: total,
       subtotal: subtotal,
+      ship: ship,
       promo: promo ? promo.code : null,
       discount: discount,
       delivery: {
