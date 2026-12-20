@@ -13,7 +13,7 @@ const STOCK_FILE = process.env.STOCK_FILE || path.join(__dirname, 'data', 'stock
 
 const LINE = '━━━━━━━━━━━━━━━━━━';
 const FREE_SHIP = 3000;
-const SHIP_PRICE = 300;
+const SHIP_PRICE = 100;
 
 let API = '';
 let offset = 0;
@@ -330,7 +330,7 @@ function infoText(key) {
         LINE,
         '',
         '🚀 Быстрая доставка по городу',
-        '📦 От 3 000 ₽ — бесплатно, иначе 300 ₽',
+        '📦 От 3 000 ₽ — бесплатно, иначе 100 ₽',
         '🕙 Ежедневно <b>10:00 — 22:00</b>',
         '🏬 Самовывоз — <b>ул. Бабича, 17к2</b>',
         '',

@@ -106,7 +106,7 @@ function reset() { calls.length = 0; }
   const adminMsg = calls.find((c) => c.body.chat_id === '999');
   ok('order -> admin', !!adminMsg && adminMsg.body.text.includes('НОВЫЙ ЗАКАЗ'));
   ok('order -> client summary', calls.some((c) => c.body.chat_id === 1 && c.body.text.includes('Ваш заказ')));
-  ok('order delivery 300 for <3000', calls.some((c) => c.body.text && c.body.text.includes('Доставка: <b>300 ₽</b>')));
+  ok('order delivery 100 for <3000', calls.some((c) => c.body.text && c.body.text.includes('Доставка: <b>100 ₽</b>')));
   ok('order marks stock', JSON.parse(fs.readFileSync(process.env.STOCK_FILE, 'utf8')).sold.includes('p1'));
 
   reset();
