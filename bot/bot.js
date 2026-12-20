@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { CATEGORIES, CATALOG } = require('./catalog');
 
 const BOT_TOKEN = process.env.BOT_TOKEN;
@@ -10,10 +11,19 @@ const SHOP_NAME = process.env.SHOP_NAME || 'Vape Classic';
 const API_URL = (process.env.API_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
 const PORT = Number(process.env.PORT || 3000);
 const STOCK_FILE = process.env.STOCK_FILE || path.join(__dirname, 'data', 'stock.json');
+const ORDERS_FILE = process.env.ORDERS_FILE || path.join(__dirname, 'data', 'orders.json');
 
 const LINE = '━━━━━━━━━━━━━━━━━━';
 const FREE_SHIP = 3000;
 const SHIP_PRICE = 100;
+const MAX_ORDERS = 500;
+
+const PAY = {
+  phone: process.env.PAY_PHONE || '+7 (900) 000-00-00',
+  bank: process.env.PAY_BANK || 'Т-Банк',
+  name: process.env.PAY_NAME || SHOP_NAME,
+  note: process.env.PAY_NOTE || 'СБП или перевод по номеру телефона'
+};
 
 let API = '';
 let offset = 0;
@@ -132,6 +142,103 @@ function stockLeftCount() {
     (sum, cat) => sum + (CATALOG[cat.key] || []).filter((it) => sold.indexOf(it.id) !== -1).length,
     0
   );
+}
+
+/* ---------- orders registry ---------- */
+
+const STATUS_LABEL = {
+  new: 'ожидает подтверждения',
+  awaiting_payment: 'ожидает оплаты',
+  payment_review: 'проверяем оплату',
+  paid: 'оплачен',
+  cancelled: 'отменён',
+  rejected: 'оплата не подтверждена'
+};
+const ACTIVE_STATUS = ['new', 'awaiting_payment', 'payment_review', 'paid'];
+
+let ordersCache = null;
+
+function ordersLoad() {
+  if (ordersCache) return ordersCache;
+  try {
+    const raw = JSON.parse(fs.readFileSync(ORDERS_FILE, 'utf8'));
+    ordersCache = Array.isArray(raw.orders) ? raw.orders : [];
+  } catch (e) {
+    ordersCache = [];
+  }
+  return ordersCache;
+}
+
+function ordersSave() {
+  const dir = path.dirname(ORDERS_FILE);
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    const list = ordersLoad().slice(-MAX_ORDERS);
+    const tmp = ORDERS_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({ orders: list, updated: Date.now() }), 'utf8');
+    fs.renameSync(tmp, ORDERS_FILE);
+    ordersCache = list;
+  } catch (e) {
+    console.error('orders save failed:', e.message);
+  }
+}
+
+function nextOrderId() {
+  let max = 1000;
+  for (const o of ordersLoad()) {
+    const n = Number(o.id);
+    if (Number.isFinite(n) && n > max) max = n;
+  }
+  return String(max + 1);
+}
+
+function orderById(id) {
+  const key = String(id == null ? '' : id);
+  if (!key) return null;
+  return ordersLoad().find((o) => String(o.id) === key) || null;
+}
+
+function orderCreate(data) {
+  const rec = Object.assign({ id: nextOrderId(), status: 'new', createdAt: Date.now() }, data);
+  if (!rec.cancelToken) rec.cancelToken = crypto.randomBytes(12).toString('hex');
+  ordersLoad().push(rec);
+  ordersSave();
+  return rec;
+}
+
+function orderUpdate(id, patch) {
+  const rec = orderById(id);
+  if (!rec) return null;
+  Object.assign(rec, patch, { updatedAt: Date.now() });
+  ordersSave();
+  return rec;
+}
+
+function orderIsActive(order) {
+  return !!order && ACTIVE_STATUS.indexOf(order.status) !== -1;
+}
+
+function orderRelease(order) {
+  if (!order) return stockLoad();
+  const stillSold = new Set();
+  for (const o of ordersLoad()) {
+    if (o.id === order.id || !orderIsActive(o)) continue;
+    for (const it of o.items || []) if (it && it.id) stillSold.add(it.id);
+  }
+  const sold = stockLoad();
+  const released = [];
+  let changed = false;
+  for (const it of order.items || []) {
+    if (!it || !it.id || stillSold.has(it.id)) continue;
+    const i = sold.indexOf(it.id);
+    if (i !== -1) {
+      sold.splice(i, 1);
+      released.push(it.id);
+      changed = true;
+    }
+  }
+  if (changed) stockSave();
+  return released;
 }
 
 /* ---------- telegram api ---------- */
@@ -385,9 +492,13 @@ function helpText() {
     '',
     '/start — главное меню',
     '/catalog — каталог',
+    '/orders — мои заказы (просмотр и отмена)',
+    '/cancel 1042 — отменить заказ по номеру',
     '/profile — профиль и промокод',
     '/id — узнать свой chat id',
     '/help — эта справка',
+    '',
+    '💳 Оплата переводом: после перевода пришлите скриншот в этот чат — мы проверим и подтвердим заказ.',
     '',
     '<i>Заказ оформляется в мини-приложении.</i>'
   ].join('\n');
@@ -451,6 +562,10 @@ function shipLabel(ship, order) {
   return ship ? money(ship) : 'бесплатно';
 }
 
+function paymentLabel(order) {
+  return order && order.payment === 'transfer' ? 'переводом (скриншот)' : 'при получении';
+}
+
 function orderSummary(order) {
   const items = safeItems(order);
   const { subtotal, discount, ship, total } = orderNumbers(order, items);
@@ -458,7 +573,7 @@ function orderSummary(order) {
     (it) => `▪️ ${esc(it.name)}\n     ${it.qty} × ${money(it.price)} = <b>${money(it.price * it.qty)}</b>`
   );
   const lines = [
-    '<b>Ваш заказ</b>',
+    `<b>Заказ #${esc(order.id || '—')}</b>`,
     LINE,
     '',
     rows.join('\n\n'),
@@ -476,9 +591,16 @@ function orderSummary(order) {
     lines.push(`${title}: <b>${esc(d.place || '—')}</b>`);
     lines.push(`🗓 Дата и время: <b>${esc(d.dateLabel || d.date || '—')}</b> в <b>${esc(d.time || '—')}</b>`);
   }
+  lines.push(`Оплата: <b>${paymentLabel(order)}</b>`);
   lines.push(`Итого: <b>${money(total)}</b>`);
+  if (order.status) {
+    lines.push('');
+    lines.push(statusLine(order));
+  }
   lines.push('');
-  lines.push('<i>Мы свяжемся с вами для подтверждения.</i>');
+  lines.push(order && order.payment === 'transfer'
+    ? '<i>Оплатите по реквизитам и пришлите скриншот в этот чат. Заказ можно отменить кнопкой ниже.</i>'
+    : '<i>Мы свяжемся с вами для подтверждения. Заказ можно отменить кнопкой ниже.</i>');
   return lines.join('\n');
 }
 
@@ -496,6 +618,8 @@ function adminOrder(order, from) {
   const lines = [
     '🛒 <b>НОВЫЙ ЗАКАЗ</b>',
     LINE,
+    '',
+    `🧾 Заказ <b>#${esc(order.id || '—')}</b> · ${esc(paymentLabel(order))}`,
     '',
     `👤 <b>${esc(user)}</b>`,
     `🔗 ${esc(username)}`,
@@ -539,8 +663,9 @@ function orderSignature(order) {
   try {
     const items = safeItems(order).map((it) => `${it.id}x${it.qty}@${it.price}`).join(',');
     const u = order && order.user && typeof order.user === 'object' ? order.user : {};
+    const uid = u.id || (order && order.userId) || '';
     const d = order && order.delivery ? `${order.delivery.mode}|${order.delivery.date}|${order.delivery.time}|${order.delivery.place}` : '';
-    return `${u.id || ''}|${items}|${order && order.total != null ? order.total : ''}|${d}`;
+    return `${uid}|${items}|${order && order.total != null ? order.total : ''}|${d}`;
   } catch (e) {
     return '';
   }
@@ -582,6 +707,86 @@ async function notifyAdminOrder(order, from) {
     console.error('admin notification failed:', JSON.stringify(res));
   }
   return res;
+}
+
+/* ---------- payment & order status ---------- */
+
+function payDetailsText(rec) {
+  const lines = [
+    '<b>Оплата переводом</b>',
+    LINE,
+    '',
+    `Сумма: <b>${money(rec.total)}</b>`,
+    `Способ: ${esc(PAY.note)}`,
+    `Получатель: <b>${esc(PAY.name)}</b>`,
+    `Телефон: <code>${esc(PAY.phone)}</code>`,
+    `Банк: <b>${esc(PAY.bank)}</b>`,
+    '',
+    `В комментарии к переводу укажите <b>#${esc(rec.id)}</b>.`,
+    '',
+    '📸 После оплаты <b>отправьте скриншот</b> прямо в этот чат — проверим и подтвердим заказ.'
+  ];
+  return lines.join('\n');
+}
+
+function statusLine(rec) {
+  if (!rec) return '';
+  const label = STATUS_LABEL[rec.status] || rec.status;
+  const emoji = rec.status === 'paid' ? '✅'
+    : rec.status === 'cancelled' ? '🚫'
+      : rec.status === 'rejected' ? '❌'
+        : rec.status === 'payment_review' ? '🔎'
+          : '⏳';
+  return `${emoji} Статус: <b>${esc(label)}</b>`;
+}
+
+function clientOrderKeyboard(rec) {
+  const rows = [];
+  if (rec && rec.payment === 'transfer' && rec.status === 'awaiting_payment') {
+    rows.push([{ text: '💳 Реквизиты для оплаты', callback_data: 'payinfo:' + rec.id }]);
+  }
+  if (rec && orderIsActive(rec) && rec.status !== 'paid') {
+    rows.push([{ text: '🚫 Отменить заказ', callback_data: 'cancelsure:' + rec.id }]);
+  }
+  rows.push([shopButton()]);
+  return { inline_keyboard: rows };
+}
+
+function adminOrderKeyboard(rec, userId) {
+  const rows = [];
+  if (rec) {
+    const review = [];
+    if (rec.status === 'payment_review' || rec.status === 'awaiting_payment') {
+      review.push({ text: '✅ Оплата получена', callback_data: 'payok:' + rec.id });
+      review.push({ text: '❌ Не оплачено', callback_data: 'payno:' + rec.id });
+    }
+    if (review.length) rows.push(review);
+    if (orderIsActive(rec)) rows.push([{ text: '🚫 Отменить заказ', callback_data: 'cancelsure:' + rec.id }]);
+  }
+  rows.push([{ text: '💬 Написать клиенту', url: `tg://user?id=${userId}` }]);
+  rows.push([shopButton()]);
+  return { inline_keyboard: rows };
+}
+
+function isAdmin(chatId) {
+  return !!ADMIN_CHAT_ID && String(chatId) === String(ADMIN_CHAT_ID);
+}
+
+function cancelOrder(rec, by) {
+  if (!rec) return { ok: false, error: 'not found' };
+  if (rec.status === 'cancelled') return { ok: true, already: true, released: [] };
+  if (rec.status === 'paid') return { ok: false, error: 'paid' };
+  if (!orderIsActive(rec)) return { ok: false, error: 'not active' };
+  orderUpdate(rec.id, { status: 'cancelled', cancelledAt: Date.now(), cancelledBy: by || 'client' });
+  const released = orderRelease(rec);
+  return { ok: true, released };
+}
+
+function awaitingOrderOf(userId) {
+  const list = ordersLoad().filter(
+    (o) => String(o.userId) === String(userId) && o.payment === 'transfer' && (o.status === 'awaiting_payment' || o.status === 'payment_review')
+  );
+  return list.length ? list[list.length - 1] : null;
 }
 
 /* ---------- update handlers ---------- */
@@ -647,7 +852,199 @@ async function handleCallback(q) {
     return;
   }
 
+  if (data.startsWith('payinfo:')) {
+    const rec = orderById(data.slice(8));
+    if (!rec) {
+      await answerCallback(q, 'Заказ не найден', true);
+      return;
+    }
+    await answerCallback(q);
+    await editOrSend(chatId, messageId, payDetailsText(rec), clientOrderKeyboard(rec));
+    return;
+  }
+
+  if (data.startsWith('cancelsure:')) {
+    const rec = orderById(data.slice(11));
+    if (!rec) {
+      await answerCallback(q, 'Заказ не найден', true);
+      return;
+    }
+    const owner = String(rec.userId) === String(q.from && q.from.id);
+    if (!owner && !isAdmin(chatId)) {
+      await answerCallback(q, 'Это не ваш заказ', true);
+      return;
+    }
+    if (rec.status === 'cancelled') {
+      await answerCallback(q, 'Заказ уже отменён', true);
+      return;
+    }
+    if (!orderIsActive(rec)) {
+      await answerCallback(q, 'Заказ уже нельзя отменить', true);
+      return;
+    }
+    await answerCallback(q);
+    const kb = {
+      inline_keyboard: [
+        [{ text: '🚫 Да, отменить заказ', callback_data: 'cancel:' + rec.id }],
+        [{ text: 'Назад', callback_data: 'orderinfo:' + rec.id }]
+      ]
+    };
+    const text = `🚫 <b>Отменить заказ #${esc(rec.id)}?</b>\n${LINE}\n\nТовары вернутся в каталог, а заказ перейдёт в статус «отменён».`;
+    const fresh = await call('sendMessage', {
+      chat_id: chatId,
+      text,
+      parse_mode: 'HTML',
+      disable_web_page_preview: true,
+      reply_markup: kb
+    });
+    if (!fresh.ok || !owner) return;
+    void fresh;
+    return;
+  }
+
+  if (data.startsWith('cancel:')) {
+    const rec = orderById(data.slice(7));
+    if (!rec) {
+      await answerCallback(q, 'Заказ не найден', true);
+      return;
+    }
+    const owner = String(rec.userId) === String(q.from && q.from.id);
+    if (!owner && !isAdmin(chatId)) {
+      await answerCallback(q, 'Это не ваш заказ', true);
+      return;
+    }
+    if (rec.status === 'cancelled') {
+      await answerCallback(q, 'Заказ уже отменён', true);
+      return;
+    }
+    if (rec.status === 'paid') {
+      await answerCallback(q, 'Оплаченный заказ отменяет менеджер', true);
+      return;
+    }
+    if (!orderIsActive(rec)) {
+      await answerCallback(q, 'Заказ уже нельзя отменить', true);
+      return;
+    }
+    const res = cancelOrder(rec, owner ? 'client' : 'admin');
+    await answerCallback(q, 'Заказ отменён', true);
+    if (owner) {
+      await editOrSend(
+        chatId,
+        messageId,
+        `<b>Заказ #${esc(rec.id)} отменён</b>\n${LINE}\n\n🚫 Статус: <b>отменён</b>\nТовары вернулись в каталог.${res.released && res.released.length ? '\nОсвобождено позиций: <b>' + res.released.length + '</b>' : ''}`,
+        backKeyboard()
+      );
+    } else {
+      await editOrSend(
+        chatId,
+        messageId,
+        `🚫 <b>Заказ #${esc(rec.id)} отменён администратором</b>\n${LINE}\n\nТовары вернулись в каталог.`,
+        backKeyboard()
+      );
+      if (rec.userId) {
+        await send(
+          rec.userId,
+          `<b>Заказ #${esc(rec.id)} отменён</b>\n${LINE}\n\n🚫 Статус: <b>отменён</b>. Товары вернулись в каталог.\n\n<i>Если это ошибка — оформите заказ заново в мини-приложении.</i>`,
+          backKeyboard()
+        );
+      }
+    }
+    if (ADMIN_CHAT_ID && owner) {
+      await send(
+        ADMIN_CHAT_ID,
+        `🚫 <b>Клиент отменил заказ #${esc(rec.id)}</b>\n${LINE}\n\n👤 ${esc([q.from.first_name, q.from.last_name].filter(Boolean).join(' ') || 'без имени')}\n🔗 ${q.from.username ? '@' + esc(q.from.username) : 'нет'}\n🆔 <code>${q.from.id}</code>${res.released && res.released.length ? '\nОсвобождено: <b>' + esc(res.released.join(', ')) + '</b>' : ''}`,
+        adminOrderKeyboard(rec, q.from.id)
+      );
+    }
+    return;
+  }
+
+  if (data.startsWith('orderinfo:')) {
+    const rec = orderById(data.slice(10));
+    if (!rec) {
+      await answerCallback(q, 'Заказ не найден', true);
+      return;
+    }
+    await answerCallback(q);
+    const owner = String(rec.userId) === String(q.from && q.from.id);
+    const text = orderSummary(rec) + (rec.cancelReason ? `\n\n<i>Причина: ${esc(rec.cancelReason)}</i>` : '');
+    await editOrSend(chatId, messageId, text, owner ? clientOrderKeyboard(rec) : adminOrderKeyboard(rec, rec.userId));
+    return;
+  }
+
+  if (data.startsWith('payok:') || data.startsWith('payno:')) {
+    const isOk = data.startsWith('payok:');
+    const rec = orderById(data.slice(6));
+    if (!rec) {
+      await answerCallback(q, 'Заказ не найден', true);
+      return;
+    }
+    if (!isAdmin(chatId)) {
+      await answerCallback(q, 'Только для администратора', true);
+      return;
+    }
+    if (rec.status === 'cancelled') {
+      await answerCallback(q, 'Заказ отменён', true);
+      return;
+    }
+    if (isOk) {
+      orderUpdate(rec.id, { status: 'paid', paidAt: Date.now() });
+      await answerCallback(q, 'Оплата подтверждена');
+      await editOrSend(
+        chatId,
+        messageId,
+        `✅ <b>Оплата по заказу #${esc(rec.id)} подтверждена</b>`,
+        adminOrderKeyboard(rec, rec.userId)
+      );
+      if (rec.userId) {
+        await send(
+          rec.userId,
+          `<b>Заказ #${esc(rec.id)} оплачен</b>\n${LINE}\n\n✅ Статус: <b>оплачен</b>. Мы свяжемся с вами для подтверждения доставки.`,
+          clientOrderKeyboard(rec)
+        );
+      }
+    } else {
+      orderUpdate(rec.id, { status: 'awaiting_payment' });
+      await answerCallback(q, 'Отмечено: не оплачено');
+      await editOrSend(
+        chatId,
+        messageId,
+        `❌ <b>Оплата по заказу #${esc(rec.id)} не подтверждена</b>`,
+        adminOrderKeyboard(rec, rec.userId)
+      );
+      if (rec.userId) {
+        await send(
+          rec.userId,
+          `<b>Заказ #${esc(rec.id)}: оплата не подтверждена</b>\n${LINE}\n\n❌ Скриншот не подошёл или перевод не найден. Пришлите другой скриншот или отмените заказ.`,
+          clientOrderKeyboard(rec)
+        );
+      }
+    }
+    return;
+  }
+
   await answerCallback(q, 'Кнопка устарела — откройте меню заново');
+}
+
+async function notifyCancel(rec, by, from) {
+  if (ADMIN_CHAT_ID && by === 'client') {
+    const name = from
+      ? ([from.first_name, from.last_name].filter(Boolean).join(' ') || 'без имени')
+      : (rec.userName || 'гость');
+    const uname = from && from.username ? '@' + from.username : (rec.username ? '@' + rec.username : 'нет');
+    await send(
+      ADMIN_CHAT_ID,
+      `🚫 <b>Клиент отменил заказ #${esc(rec.id)}</b>\n${LINE}\n\n👤 ${esc(name)}\n🔗 ${esc(uname)}\n🆔 <code>${esc(from && from.id != null ? from.id : (rec.userId != null ? rec.userId : '—'))}</code>`,
+      adminOrderKeyboard(rec, rec.userId)
+    );
+  }
+  if (rec.userId != null && by !== 'client') {
+    await send(
+      rec.userId,
+      `<b>Заказ #${esc(rec.id)} отменён</b>\n${LINE}\n\n🚫 Статус: <b>отменён</b>. Товары вернулись в каталог.`,
+      backKeyboard()
+    );
+  }
 }
 
 async function handleWebAppData(msg, chatId, from) {
@@ -657,18 +1054,129 @@ async function handleWebAppData(msg, chatId, from) {
   } catch (e) {
     console.error('bad web_app_data', msg.web_app_data.data);
   }
-  const items = order ? safeItems(order) : [];
+  const items = safeItems(order);
   if (!order || !items.length) {
     await send(chatId, '⚠️ Не удалось прочитать заказ. Откройте магазин и попробуйте снова.', backKeyboard());
     return;
   }
+  const rec = createOrderFromPayload(order, items, from);
+  await notifyOrder(rec, from);
+}
 
+function createOrderFromPayload(order, items, from) {
   const ids = items.map((it) => it.id).filter((it) => it && findProduct(it));
   if (ids.length) stockMarkSold(ids);
 
-  await notifyAdminOrder(order, from);
+  const numbers = orderNumbers(order, items);
+  const payment = order.payment === 'transfer' ? 'transfer' : 'cash';
+  return orderCreate({
+    userId: from && from.id != null ? from.id : null,
+    userName: from ? ([from.first_name, from.last_name].filter(Boolean).join(' ') || 'без имени') : 'гость',
+    username: from ? (from.username || '') : '',
+    items,
+    subtotal: numbers.subtotal,
+    discount: numbers.discount,
+    ship: numbers.ship,
+    total: numbers.total,
+    promo: order.promo || null,
+    delivery: order.delivery || null,
+    payment,
+    status: payment === 'transfer' ? 'awaiting_payment' : 'new'
+  });
+}
 
-  await send(chatId, orderSummary(order), backKeyboard());
+async function notifyOrder(rec, from) {
+  const userId = rec.userId;
+  const fakeFrom = from || {
+    id: userId,
+    first_name: rec.userName || 'гость',
+    username: rec.username || ''
+  };
+  if (ADMIN_CHAT_ID) {
+    const sig = orderSignature(rec);
+    const now = Date.now();
+    for (const [key, ts] of notifiedOrders) {
+      if (now - ts > NOTIFY_DEDUPE_MS) notifiedOrders.delete(key);
+    }
+    if (!sig || !notifiedOrders.has(sig)) {
+      if (sig) notifiedOrders.set(sig, now);
+      await call('sendMessage', {
+        chat_id: ADMIN_CHAT_ID,
+        text: adminOrder(rec, fakeFrom),
+        parse_mode: 'HTML',
+        disable_web_page_preview: true,
+        reply_markup: adminOrderKeyboard(rec, userId)
+      });
+    }
+  }
+  if (userId != null) {
+    await send(userId, orderSummary(rec), clientOrderKeyboard(rec));
+    if (rec.payment === 'transfer') {
+      await send(userId, payDetailsText(rec), clientOrderKeyboard(rec));
+    }
+  }
+}
+
+async function handlePaymentProof(msg, chatId, from) {
+  const rec = awaitingOrderOf(from.id);
+  if (!rec) {
+    await send(chatId, 'Сейчас нет заказа, ожидающего оплату. Откройте магазин и оформите заказ.', backKeyboard());
+    return;
+  }
+  const fileId = (msg.photo && msg.photo.length ? msg.photo[msg.photo.length - 1].file_id : null)
+    || (msg.document && msg.document.file_id)
+    || null;
+  if (!fileId) {
+    await send(chatId, 'Пришлите скриншот картинкой или файлом.', clientOrderKeyboard(rec));
+    return;
+  }
+  orderUpdate(rec.id, {
+    status: 'payment_review',
+    proofFileId: fileId,
+    proofAt: Date.now()
+  });
+
+  await send(
+    chatId,
+    `<b>Скриншот получен</b>\n${LINE}\n\n🧾 Заказ <b>#${esc(rec.id)}</b>\n🔎 Статус: <b>проверяем оплату</b>\n\n<i>Обычно проверка занимает до 15 минут. Мы напишем, как только подтвердим.</i>`,
+    clientOrderKeyboard(rec)
+  );
+
+  if (ADMIN_CHAT_ID) {
+    const caption = `📸 <b>Скриншот оплаты</b>\n${LINE}\n\n🧾 Заказ <b>#${esc(rec.id)}</b> · <b>${money(rec.total)}</b>\n👤 ${esc(rec.userName)}\n🔗 ${rec.username ? '@' + esc(rec.username) : 'нет'}\n🆔 <code>${rec.userId}</code>`;
+    const sent = await call('sendPhoto', {
+      chat_id: ADMIN_CHAT_ID,
+      photo: fileId,
+      caption,
+      parse_mode: 'HTML',
+      reply_markup: adminOrderKeyboard(rec, rec.userId)
+    });
+    if (!sent.ok) {
+      await call('sendDocument', {
+        chat_id: ADMIN_CHAT_ID,
+        document: fileId,
+        caption,
+        parse_mode: 'HTML',
+        reply_markup: adminOrderKeyboard(rec, rec.userId)
+      });
+    }
+  }
+}
+
+async function handleMyOrders(chatId, from) {
+  const list = ordersLoad().filter((o) => String(o.userId) === String(from.id)).slice(-5).reverse();
+  if (!list.length) {
+    await send(chatId, 'У вас пока нет заказов. Откройте магазин кнопкой ниже 👇', mainMenuKeyboard());
+    return;
+  }
+  const rows = list.map((o) => [{
+    text: `#${o.id} · ${money(o.total)} · ${STATUS_LABEL[o.status] || o.status}`,
+    callback_data: 'orderinfo:' + o.id
+  }]);
+  rows.push([shopButton()]);
+  await send(chatId, `🧾 <b>Ваши заказы</b>\n${LINE}\n\nВыберите заказ, чтобы посмотреть детали или отменить.`, {
+    inline_keyboard: rows
+  });
 }
 
 async function handleUpdate(update) {
@@ -692,6 +1200,17 @@ async function handleUpdate(update) {
       await handleWebAppData(msg, chatId, from);
     } catch (e) {
       console.error('web_app_data error', e);
+    }
+    return;
+  }
+
+  if (msg.photo || msg.document) {
+    if (msg.chat.type === 'private') {
+      try {
+        await handlePaymentProof(msg, chatId, from);
+      } catch (e) {
+        console.error('payment proof error', e);
+      }
     }
     return;
   }
@@ -725,6 +1244,32 @@ async function handleUpdate(update) {
     }
     if (cmd === 'profile') {
       await send(chatId, profileText(from), mainMenuKeyboard());
+      return;
+    }
+    if (cmd === 'orders' || cmd === 'myorders') {
+      await handleMyOrders(chatId, from);
+      return;
+    }
+    if (cmd === 'cancel') {
+      const arg = text.split(/\s+/)[1] || '';
+      const rec = arg ? orderById(arg.replace(/^#/, '')) : null;
+      if (!rec) {
+        await handleMyOrders(chatId, from);
+        return;
+      }
+      if (!isAdmin(chatId) && String(rec.userId) !== String(from.id)) {
+        await send(chatId, 'Это не ваш заказ.', backKeyboard());
+        return;
+      }
+      const res = rec.status === 'cancelled' ? { ok: true, already: true, released: [] } : cancelOrder(rec, isAdmin(chatId) ? 'admin' : 'client');
+      if (!res.ok) {
+        await send(chatId, `Заказ #${esc(rec.id)} уже нельзя отменить (статус: ${esc(STATUS_LABEL[rec.status] || rec.status)}).`, backKeyboard());
+        return;
+      }
+      await send(chatId, `🚫 Заказ #${esc(rec.id)} отменён. Товары вернулись в каталог.`, backKeyboard());
+      if (String(rec.userId) !== String(chatId)) {
+        await send(rec.userId, `🚫 <b>Заказ #${esc(rec.id)} отменён</b>\n\nТовары вернулись в каталог.`, backKeyboard());
+      }
       return;
     }
     if (isPrivate) {
@@ -787,6 +1332,40 @@ function startApi() {
       return;
     }
 
+    if (req.method === 'GET' && url === '/api/pay') {
+      json(200, { ok: true, pay: PAY });
+      return;
+    }
+
+    if (req.method === 'GET' && url.startsWith('/api/orders/')) {
+      const rawPath = url.slice('/api/orders/'.length);
+      const qIndex = (req.url || '').indexOf('?');
+      const query = new URLSearchParams(qIndex === -1 ? '' : (req.url || '').slice(qIndex + 1));
+      const rec = orderById(decodeURIComponent(rawPath));
+      if (!rec) {
+        json(404, { ok: false, error: 'not found' });
+        return;
+      }
+      if (rec.cancelToken && query.get('token') !== String(rec.cancelToken)) {
+        json(403, { ok: false, error: 'forbidden' });
+        return;
+      }
+      json(200, {
+        ok: true,
+        order: {
+          id: rec.id,
+          status: rec.status,
+          statusLabel: STATUS_LABEL[rec.status] || rec.status,
+          total: rec.total,
+          payment: rec.payment,
+          createdAt: rec.createdAt,
+          updatedAt: rec.updatedAt || rec.createdAt,
+          hasProof: !!rec.proofFileId
+        }
+      });
+      return;
+    }
+
     if (req.method === 'POST' && url === '/api/order') {
       let body = '';
       let tooBig = false;
@@ -820,10 +1399,65 @@ function startApi() {
           return;
         }
         const sold = stockMarkSold(unique);
-        json(200, { ok: true, sold: sold.slice(), rejected: [] });
-        notifyAdminOrder(payload, orderUser(payload)).catch((e) =>
-          console.error('admin notify error:', e && e.message ? e.message : e)
-        );
+        const safe = safeItems(payload);
+        const numbers = orderNumbers(payload, safe);
+        const payment = payload.payment === 'transfer' ? 'transfer' : 'cash';
+        const rec = orderCreate({
+          source: 'api',
+          userId: (payload.user && payload.user.id) || null,
+          userName: (payload.user && payload.user.name) || 'гость',
+          username: (payload.user && payload.user.username) || '',
+          items: safe,
+          subtotal: numbers.subtotal,
+          discount: numbers.discount,
+          ship: numbers.ship,
+          total: numbers.total,
+          promo: payload.promo || null,
+          delivery: payload.delivery || null,
+          payment,
+          status: payment === 'transfer' ? 'awaiting_payment' : 'new'
+        });
+        json(200, { ok: true, sold: sold.slice(), rejected: [], orderId: rec.id, cancelToken: rec.cancelToken });
+        notifyOrder(rec).catch((e) => console.error('notifyOrder error', e && e.message ? e.message : e));
+      });
+      return;
+    }
+
+    if (req.method === 'POST' && url === '/api/cancel') {
+      let body = '';
+      req.on('data', (chunk) => {
+        body += chunk;
+        if (Buffer.byteLength(body, 'utf8') > 16 * 1024) req.destroy();
+      });
+      req.on('end', () => {
+        let payload = null;
+        try {
+          payload = JSON.parse(body || '{}');
+        } catch (e) {}
+        const rec = orderById(payload && payload.id);
+        if (!rec) {
+          json(404, { ok: false, error: 'not found' });
+          return;
+        }
+        if (rec.cancelToken && String(payload.token || '') !== String(rec.cancelToken)) {
+          json(403, { ok: false, error: 'forbidden' });
+          return;
+        }
+        if (rec.status === 'cancelled') {
+          json(200, { ok: true, already: true, orderId: rec.id, sold: stockLoad().slice() });
+          return;
+        }
+        if (rec.status === 'paid') {
+          json(200, { ok: false, error: 'paid', orderId: rec.id, sold: stockLoad().slice() });
+          return;
+        }
+        if (!orderIsActive(rec)) {
+          json(200, { ok: false, error: 'not active', orderId: rec.id, sold: stockLoad().slice() });
+          return;
+        }
+        cancelOrder(rec, 'client');
+        json(200, { ok: true, orderId: rec.id, sold: stockLoad().slice() });
+        notifyCancel(rec, 'client').catch((e) => console.error('notifyCancel error', e && e.message ? e.message : e));
       });
       return;
     }
@@ -905,6 +1539,7 @@ async function main() {
     commands: [
       { command: 'start', description: 'Главное меню' },
       { command: 'catalog', description: 'Каталог' },
+      { command: 'orders', description: 'Мои заказы и отмена' },
       { command: 'profile', description: 'Профиль и промокод' },
       { command: 'help', description: 'Помощь' },
       { command: 'id', description: 'Мой chat id' }
@@ -933,11 +1568,16 @@ module.exports = {
   orderSummary,
   adminOrder,
   notifyAdminOrder,
+  payDetailsText,
   mainMenuKeyboard,
   catalogKeyboard,
   itemKeyboard,
+  clientOrderKeyboard,
+  adminOrderKeyboard,
   findProduct,
   productCount,
+  orderById,
+  cancelOrder,
   webappUrl,
   startApi,
   stopApi: () => { if (httpServer) { try { httpServer.close(); } catch (e) {} } }

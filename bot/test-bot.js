@@ -3,8 +3,10 @@ process.env.WEBAPP_URL = 'https://lvl536311-afk.github.io/vape-classic/';
 process.env.API_URL = 'https://api.example.com';
 process.env.ADMIN_CHAT_ID = '999';
 process.env.STOCK_FILE = require('path').join(process.env.TEMP, 'kilo', 'stock-bot-test.json');
+process.env.ORDERS_FILE = require('path').join(process.env.TEMP, 'kilo', 'orders-bot-test.json');
 const fs = require('fs');
 try { fs.unlinkSync(process.env.STOCK_FILE); } catch (e) {}
+try { fs.unlinkSync(process.env.ORDERS_FILE); } catch (e) {}
 
 const calls = [];
 global.fetch = async (url, opts) => {
@@ -105,7 +107,7 @@ function reset() { calls.length = 0; }
   });
   const adminMsg = calls.find((c) => c.body.chat_id === '999');
   ok('order -> admin', !!adminMsg && adminMsg.body.text.includes('НОВЫЙ ЗАКАЗ'));
-  ok('order -> client summary', calls.some((c) => c.body.chat_id === 1 && c.body.text.includes('Ваш заказ')));
+  ok('order -> client summary', calls.some((c) => c.body.chat_id === 1 && c.body.text && c.body.text.includes('Заказ #')), calls.map((c) => c.body.text && c.body.text.slice(0, 40)));
   ok('order delivery 100 for <3000', calls.some((c) => c.body.text && c.body.text.includes('Доставка: <b>100 ₽</b>')));
   ok('order marks stock', JSON.parse(fs.readFileSync(process.env.STOCK_FILE, 'utf8')).sold.includes('p1'));
 
@@ -161,8 +163,57 @@ function reset() { calls.length = 0; }
       web_app_data: { data: JSON.stringify(apiOrder) }
     }
   });
-  ok('duplicate order notifies admin once', !calls.some((c) => c.body.chat_id === '999'));
-  ok('duplicate order still sends client summary', calls.some((c) => c.body.chat_id === 777 && c.body.text.includes('Ваш заказ')));
+  ok('duplicate order notifies admin once', !calls.some((c) => c.body.chat_id === '999'), JSON.stringify(calls.map((c) => c.method)));
+  ok('duplicate order still sends client summary', calls.some((c) => c.body.chat_id === 777 && c.body.text && c.body.text.includes('Заказ #')));
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, text: '/orders' } });
+  const ordersKb = last().body.reply_markup.inline_keyboard;
+  ok('/orders lists order', ordersKb[0][0].callback_data === 'orderinfo:1001', JSON.stringify(ordersKb[0][0]));
+
+  reset();
+  await bot.handleUpdate({
+    message: {
+      chat: { id: 1, type: 'private' },
+      from: { id: 1, first_name: 'Ann', username: 'ann' },
+      web_app_data: { data: JSON.stringify({ payment: 'transfer', subtotal: 900, discount: 0, ship: 0, total: 900, delivery: { mode: 'pickup', place: 'Vape Classic · Бабича, ул. Бабича, 17к2', dateLabel: '21 декабря, понедельник', time: '10:00' }, items: [{ id: 'p2', name: 'SQUIZ! 25000 · Blueberry', qty: 1, price: 900 }] }) }
+    }
+  });
+  const transferId = JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.slice(-1)[0].id;
+  ok('transfer order -> waiting payment', JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.slice(-1)[0].status === 'awaiting_payment');
+  ok('transfer order -> pay details', calls.some((c) => c.body.chat_id === 1 && c.body.text && c.body.text.includes('Оплата переводом')));
+  ok('transfer order -> payinfo button', calls.some((c) => c.body.chat_id === 1 && c.body.reply_markup && JSON.stringify(c.body.reply_markup).includes('payinfo:' + transferId)));
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1, first_name: 'Ann' }, photo: [{ file_id: 'small' }, { file_id: 'big-file-id' }] } });
+  const adminProof = calls.find((c) => c.method === 'sendPhoto' && c.body.chat_id === '999');
+  ok('proof -> admin photo', !!adminProof && adminProof.body.photo === 'big-file-id', JSON.stringify(calls.map((c) => c.method)));
+  ok('proof -> status payment_review', JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.slice(-1)[0].status === 'payment_review');
+  ok('proof -> client ack', calls.some((c) => c.body.chat_id === 1 && c.body.text && c.body.text.includes('Скриншот получен')));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c10', from: { id: 1 }, message: { message_id: 6, chat: { id: 1 } }, data: 'payok:' + transferId } });
+  ok('non-admin cannot payok', calls[0].body.show_alert === true && JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.find((o) => o.id === transferId).status === 'payment_review');
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c11', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'payok:' + transferId } });
+  ok('admin payok sets paid', JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.find((o) => o.id === transferId).status === 'paid');
+  ok('admin payok notifies client', calls.some((c) => c.body.chat_id === 1 && c.body.text && c.body.text.includes('оплачен')));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c12', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'cancelsure:1001' } });
+  ok('cancelsure asks confirm', last().method === 'sendMessage' && JSON.stringify(last().body.reply_markup).includes('cancel:1001'));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c13', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'cancel:1001' } });
+  const afterCancel = JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.find((o) => o.id === '1001');
+  ok('cancel sets cancelled', afterCancel.status === 'cancelled');
+  ok('cancel releases stock', !JSON.parse(fs.readFileSync(process.env.STOCK_FILE, 'utf8')).sold.includes('p1'));
+  ok('cancel notifies admin', calls.some((c) => c.body.chat_id === '999' && c.body.text && c.body.text.includes('Клиент отменил')));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c14', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'cancel:' + transferId } });
+  ok('paid order cannot be cancelled', calls[0].body.show_alert === true && calls[0].body.text.includes('менеджер'));
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

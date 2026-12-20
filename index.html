@@ -351,6 +351,17 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 .order-sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
 .order-sum span{font-size:10.5px;color:var(--muted);font-weight:700}
 .order-sum b{font-size:13.5px;font-weight:800}
+.order-status{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 8px;border-radius:99px;
+  font-size:10px;font-weight:800;letter-spacing:.02em;background:var(--bg);border:1px solid var(--line);color:var(--ink-soft)}
+.order-status.pay{background:rgba(201,244,90,.35);border-color:rgba(160,200,60,.55);color:var(--accent-ink)}
+.order-status.review{background:rgba(245,179,1,.18);border-color:rgba(245,179,1,.5);color:#6b4e00}
+.order-status.paid{background:rgba(63,143,29,.12);border-color:rgba(63,143,29,.4);color:#2f6e14}
+.order-status.cancel{background:rgba(244,85,58,.1);border-color:rgba(244,85,58,.35);color:#a3331f}
+.order-pay-note{font-size:10.5px;color:var(--muted);font-weight:600;margin-top:6px;line-height:1.45}
+.order-actions{display:flex;gap:6px;margin-top:8px}
+.order-actions .btn{padding:7px 12px;font-size:11px;border-radius:9px;flex:1}
+.order-card.cancelled{opacity:.62}
+.order-card.cancelled .order-sum b{text-decoration:line-through}
 .pf-empty{padding:18px;border-radius:12px;border:1px dashed var(--line-2);text-align:center;color:var(--muted);font-size:12.5px;font-weight:600}
 .pf-foot{padding:18px 22px calc(20px + env(safe-area-inset-bottom));display:flex;gap:8px}
 .pf-foot .btn{flex:1}
@@ -438,6 +449,19 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 .ck-foot{display:flex;gap:8px;padding:14px 22px calc(18px + env(safe-area-inset-bottom))}
 .ck-foot .btn{flex:1}
 .ck-note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:8px;text-align:center;font-weight:600}
+.ck-pay{margin-top:8px}
+.pay-opt{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-radius:12px;text-align:left;width:100%;
+  background:var(--surface-2);border:1px solid var(--line);transition:.18s var(--ease);margin-top:8px}
+.pay-opt:hover{border-color:var(--line-2)}
+.pay-opt.active{border-color:var(--ink);background:var(--surface);box-shadow:0 0 0 3px rgba(13,13,16,.06)}
+.pay-opt .ic{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line)}
+.pay-opt .ic svg{width:18px;height:18px;color:var(--ink)}
+.pay-opt.active .ic{background:var(--accent);border-color:rgba(160,200,60,.5)}
+.pay-opt b{display:block;font-size:13px;font-weight:800}
+.pay-opt span{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.4}
+.ck-transfer{margin-top:10px;padding:12px 13px;border-radius:12px;background:var(--accent);color:var(--accent-ink);
+  font-size:11.5px;font-weight:700;line-height:1.5}
+.ck-transfer b{font-weight:800}
 
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,20px);
@@ -711,22 +735,43 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 
   function applySold(list) {
     if (!Array.isArray(list)) return false;
-    var changed = false;
+    var next = [];
     for (var i = 0; i < list.length; i++) {
-      var id = list[i];
-      if (typeof id !== 'string') continue;
-      if (state.sold.indexOf(id) === -1) { state.sold.push(id); changed = true; }
+      if (typeof list[i] === 'string' && next.indexOf(list[i]) === -1) next.push(list[i]);
+    }
+    var changed = false;
+    for (var j = 0; j < next.length; j++) {
+      if (state.sold.indexOf(next[j]) === -1) { changed = true; break; }
+    }
+    for (var m = 0; m < state.sold.length && !changed; m++) {
+      if (next.indexOf(state.sold[m]) === -1) { changed = true; break; }
+    }
+    if (!changed) return false;
+    state.sold = next;
+    save('vapor.sold', state.sold);
+    var before = cartCount();
+    var cleaned = false;
+    for (var k in state.cart) {
+      if (isSold(k)) { delete state.cart[k]; cleaned = true; }
+    }
+    if (cleaned) save('vapor.cart', state.cart);
+    if (before !== cartCount()) updateCartUI();
+    renderGrid();
+    renderProfileSoon();
+    return true;
+  }
+
+  function releaseSold(ids) {
+    var changed = false;
+    for (var i = 0; i < ids.length; i++) {
+      var idx = state.sold.indexOf(ids[i]);
+      if (idx !== -1) { state.sold.splice(idx, 1); changed = true; }
     }
     if (changed) {
       save('vapor.sold', state.sold);
-      var before = cartCount();
-      var cleaned = false;
-      for (var k in state.cart) {
-        if (isSold(k)) { delete state.cart[k]; cleaned = true; }
-      }
-      if (cleaned) save('vapor.cart', state.cart);
-      if (before !== cartCount()) updateCartUI();
       renderGrid();
+      updateCartUI();
+      renderProfileSoon();
     }
     return changed;
   }
@@ -740,9 +785,36 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       .catch(function () {});
   }
 
+  var payDetails = null;
+  function syncPay() {
+    var url = apiUrl('/api/pay');
+    if (!url || !window.fetch) return;
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.pay) return;
+        payDetails = data.pay;
+        var box = $('#ckTransfer');
+        if (box) box.innerHTML = transferHtml();
+      })
+      .catch(function () {});
+  }
+
+  function transferHtml() {
+    var p = payDetails;
+    if (!p) {
+      return '<b>Оплата переводом</b><br>После оформления бот пришлёт реквизиты в чат. Скриншот перевода отправьте туда же.';
+    }
+    return '<b>Оплата переводом</b><br>' +
+      'Получатель: <b>' + esc(p.name || '') + '</b><br>' +
+      'Телефон: <b>' + esc(p.phone || '') + '</b> · <b>' + esc(p.bank || '') + '</b><br>' +
+      'В комментарии укажите номер заказа.<br>' +
+      'После перевода пришлите <b>скриншот в чат с ботом</b> — проверим и подтвердим.';
+  }
+
   function pushOrder(order, onDone) {
     var url = apiUrl('/api/order');
-    if (!url || !window.fetch) { onDone(true, []); return; }
+    if (!url || !window.fetch) { onDone(true, [], null, ''); return; }
     fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -752,9 +824,25 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       .then(function (data) {
         if (data && data.sold) applySold(data.sold);
         var rejected = (data && data.rejected) || [];
-        onDone(!data || data.ok !== false, rejected);
+        onDone(!data || data.ok !== false, rejected, (data && data.orderId) || null, (data && data.cancelToken) || '');
       })
-      .catch(function () { onDone(true, []); });
+      .catch(function () { onDone(true, [], null, ''); });
+  }
+
+  function cancelOrderRemote(order, onDone) {
+    var url = apiUrl('/api/cancel');
+    if (!url || !window.fetch || !order || !order.remoteId) { onDone(true); return; }
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: order.remoteId, token: order.cancelToken || '' })
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (data && data.sold) applySold(data.sold);
+        onDone(!data || data.ok !== false, data && data.error);
+      })
+      .catch(function () { onDone(true); });
   }
 
   /* ---------- data ---------- */
@@ -1796,6 +1884,79 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   function saveProfile() { save('vapor.profile', state.profile); }
   function saveOrders() { save('vapor.orders', state.orders); }
 
+  var ORDER_STATUS = {
+    new: { text: 'Ожидает подтверждения', cls: '' },
+    awaiting_payment: { text: 'Ожидает оплаты', cls: 'pay' },
+    payment_review: { text: 'Проверяем оплату', cls: 'review' },
+    paid: { text: 'Оплачен', cls: 'paid' },
+    cancelled: { text: 'Отменён', cls: 'cancel' },
+    rejected: { text: 'Оплата не подтверждена', cls: 'cancel' }
+  };
+  var openPayNo = null;
+  var cancelPendingNo = null;
+  var cancelBusy = false;
+
+  function orderStatusText(o) {
+    var s = ORDER_STATUS[o.status];
+    return s ? s.text : 'Отправлен';
+  }
+  function orderIsCancelled(o) {
+    return o.status === 'cancelled' || o.status === 'rejected';
+  }
+  function orderCanCancel(o) {
+    return !!o.remoteId && !orderIsCancelled(o) && o.status !== 'paid';
+  }
+  function orderNote(o, u) {
+    if (o.status === 'awaiting_payment' && o.payment === 'transfer') {
+      return 'Переведите сумму и пришлите скриншот в чат с ботом. После проверки статус обновится здесь.';
+    }
+    if (o.status === 'payment_review') return 'Скриншот получен, проверяем перевод. Обычно это занимает до 15 минут.';
+    if (o.status === 'paid') return 'Оплата подтверждена. Мы свяжемся с вами для уточнения доставки.';
+    if (o.status === 'cancelled') return 'Заказ отменён, товары вернулись в каталог.';
+    if (o.status === 'rejected') return 'Оплата не подтверждена. Пришлите скриншот ещё раз или оформите заказ заново.';
+    if (o.status === 'new') return 'Заказ получен. Мы свяжемся с вами для подтверждения.';
+    return '';
+  }
+
+  function orderCardHtml(o, u) {
+    var names = (o.items || []).map(function (it) { return esc(it.name) + ' ×' + it.qty; }).join(', ');
+    var dlv = o.delivery ? '<div class="order-dlv">' +
+      (o.delivery.mode === 'pickup' ? 'Самовывоз: ' : 'Доставка: ') + esc(o.delivery.place || '') +
+      '<br>' + esc(o.delivery.date || '') + ' в ' + esc(o.delivery.time || '') + '</div>' : '';
+    var st = o.remoteId ? (ORDER_STATUS[o.status] || ORDER_STATUS.new) : null;
+    var note = st ? orderNote(o, u) : '';
+    var statusHtml = st
+      ? '<div class="order-status ' + st.cls + '">' + esc(st.text) + '</div>' +
+        (note ? '<div class="order-pay-note">' + note + '</div>' : '')
+      : '';
+    var payHtml = '';
+    if (o.remoteId && o.payment === 'transfer' && o.status === 'awaiting_payment' && openPayNo === o.no) {
+      payHtml = '<div class="ck-transfer" style="margin-top:8px">' + transferHtml() + '<br><span style="opacity:.75">Заказ #' + esc(o.remoteId) + '</span></div>';
+    }
+    var actionsHtml = '';
+    if (o.remoteId && !orderIsCancelled(o)) {
+      var btns = [];
+      if (o.payment === 'transfer' && o.status === 'awaiting_payment') {
+        btns.push('<button type="button" class="btn ghost" data-action="' + (openPayNo === o.no ? 'order-hide-pay' : 'order-pay') + '" data-no="' + esc(o.no) + '">' + (openPayNo === o.no ? 'Скрыть реквизиты' : 'Реквизиты') + '</button>');
+      }
+      if (orderCanCancel(o)) {
+        if (cancelPendingNo === o.no) {
+          btns.push('<button type="button" class="btn primary" data-action="order-cancel-confirm" data-no="' + esc(o.no) + '"' + (cancelBusy ? ' disabled' : '') + '>' + (cancelBusy ? 'Отменяем…' : 'Да, отменить') + '</button>');
+          btns.push('<button type="button" class="btn ghost" data-action="order-cancel-back">Нет</button>');
+        } else {
+          btns.push('<button type="button" class="btn ghost" data-action="order-cancel" data-no="' + esc(o.no) + '">Отменить заказ</button>');
+        }
+      }
+      if (btns.length) actionsHtml = '<div class="order-actions">' + btns.join('') + '</div>';
+    }
+    return '<div class="order-card' + (orderIsCancelled(o) ? ' cancelled' : '') + '">' +
+      '<div class="order-top"><b>Заказ' + (o.remoteId ? ' #' + esc(o.remoteId) : ' #' + esc(o.no)) + '</b><span>' + esc(o.date) + '</span></div>' +
+      '<div class="order-items">' + names + '</div>' + dlv +
+      '<div class="order-sum"><span>' + (o.items || []).length + ' поз. · ' + (o.discount ? 'скидка −' + o.discount + ' ₽' : 'без скидки') + '</span><b>' + money(o.total) + '</b></div>' +
+      statusHtml + payHtml + actionsHtml +
+      '</div>';
+  }
+
   function renderProfile() {
     var u = tgUser();
     var promo = activePromo();
@@ -1810,16 +1971,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     } else {
       ordersHtml = '<div class="orders">';
       for (var i = 0; i < state.orders.length; i++) {
-        var o = state.orders[i];
-        var names = (o.items || []).map(function (it) { return esc(it.name) + ' ×' + it.qty; }).join(', ');
-        var dlv = o.delivery ? '<div class="order-dlv">' +
-          (o.delivery.mode === 'pickup' ? 'Самовывоз: ' : 'Доставка: ') + esc(o.delivery.place || '') +
-          '<br>' + esc(o.delivery.date || '') + ' в ' + esc(o.delivery.time || '') + '</div>' : '';
-        ordersHtml += '<div class="order-card">' +
-          '<div class="order-top"><b>Заказ #' + esc(o.no) + '</b><span>' + esc(o.date) + '</span></div>' +
-          '<div class="order-items">' + names + '</div>' + dlv +
-          '<div class="order-sum"><span>' + (o.items || []).length + ' поз. · ' + (o.discount ? 'скидка −' + o.discount + ' ₽' : 'без скидки') + '</span><b>' + money(o.total) + '</b></div>' +
-          '</div>';
+        ordersHtml += orderCardHtml(state.orders[i], u);
       }
       ordersHtml += '</div>';
     }
@@ -1865,6 +2017,8 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 
   function openProfile() {
     renderProfile();
+    refreshAllOrders();
+    if (!payDetails) syncPay();
     $('#profileModal').classList.add('show');
     $('#profileModal').setAttribute('aria-hidden', 'false');
     $('#overlay').classList.add('show');
@@ -1923,18 +2077,104 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     toast('Имя сохранено');
   }
 
-  function addOrder(order) {
+  function addOrder(order, remoteId, cancelToken) {
     var d = new Date();
     var no = String(1000 + state.orders.length + 1);
-    state.orders.unshift({
+    var rec = {
       no: no,
+      remoteId: remoteId ? String(remoteId) : null,
+      cancelToken: cancelToken || null,
+      status: remoteId ? (order.payment === 'transfer' ? 'awaiting_payment' : 'new') : null,
+      payment: order.payment || 'cash',
       date: d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
       total: order.total,
       discount: order.discount || 0,
       delivery: order.delivery || null,
       items: order.items
-    });
+    };
+    state.orders.unshift(rec);
     saveOrders();
+    return rec;
+  }
+
+  function findOrderByNo(no) {
+    for (var i = 0; i < state.orders.length; i++) {
+      if (state.orders[i].no === no) return state.orders[i];
+    }
+    return null;
+  }
+
+  function updateOrderStatus(remoteId, status) {
+    var changed = false;
+    for (var i = 0; i < state.orders.length; i++) {
+      var o = state.orders[i];
+      if (o.remoteId === String(remoteId) && o.status !== status) {
+        o.status = status;
+        changed = true;
+      }
+    }
+    if (changed) saveOrders();
+    return changed;
+  }
+
+  function refreshOrderStatus(remoteId, token) {
+    var url = apiUrl('/api/orders/' + encodeURIComponent(remoteId) + (token ? '?token=' + encodeURIComponent(token) : ''));
+    if (!url || !window.fetch) return;
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.order) return;
+        var changed = updateOrderStatus(data.order.id, data.order.status);
+        if (changed && $('#profileModal').classList.contains('show')) renderProfile();
+      })
+      .catch(function () {});
+  }
+
+  function refreshAllOrders() {
+    var seen = {};
+    for (var i = 0; i < state.orders.length; i++) {
+      var o = state.orders[i];
+      if (!o.remoteId || seen[o.remoteId] || !o.status) continue;
+      seen[o.remoteId] = true;
+      if (o.status === 'new' || o.status === 'awaiting_payment' || o.status === 'payment_review') {
+        refreshOrderStatus(o.remoteId, o.cancelToken);
+      }
+    }
+  }
+
+  function renderProfileSoon() {
+    if ($('#profileModal') && $('#profileModal').classList.contains('show')) renderProfile();
+  }
+
+  function cancelOrderFromProfile(no) {
+    if (cancelBusy) return;
+    var o = findOrderByNo(no);
+    if (!o || !o.remoteId) { cancelPendingNo = null; renderProfile(); return; }
+    cancelBusy = true;
+    renderProfile();
+    cancelOrderRemote(o, function (ok, error) {
+      cancelBusy = false;
+      if (!ok) {
+        cancelPendingNo = null;
+        if (error === 'paid') toast('Оплаченный заказ отменяет менеджер');
+        else if (error === 'not active') toast('Заказ уже нельзя отменить');
+        else toast('Не удалось отменить заказ');
+        refreshOrderStatus(o.remoteId, o.cancelToken);
+        renderProfile();
+        haptic('light');
+        return;
+      }
+      o.status = 'cancelled';
+      saveOrders();
+      cancelPendingNo = null;
+      openPayNo = null;
+      releaseSold(o.items ? o.items.map(function (it) { return it.id; }) : []);
+      toast('Заказ отменён');
+      haptic('medium');
+      syncStock();
+      renderProfile();
+      if (typeof tg !== 'undefined' && tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {} }
+    });
   }
 
   /* ---------- checkout: place + next-day time slot ---------- */
@@ -1955,7 +2195,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     }
     return arr;
   })();
-  var checkoutDraft = { mode: 'delivery', address: '', point: 'pp1', time: '12:30' };
+  var checkoutDraft = { mode: 'delivery', address: '', point: 'pp1', time: '12:30', payment: 'cash' };
 
   function nextDate() {
     var d = new Date();
@@ -2101,6 +2341,18 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       '</div>' +
       '<div class="ck-label" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>График времени</div>' +
       '<div class="schedule" id="schedule">' + slotsHtml + '</div>' +
+      '<div class="ck-label" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg>Оплата</div>' +
+      '<div class="ck-pay">' +
+      '<button type="button" class="pay-opt' + (checkoutDraft.payment === 'cash' ? ' active' : '') + '" data-pay="cash">' +
+      '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/></svg></span>' +
+      '<span><b>При получении</b><span>Наличными или картой курьеру / в магазине</span></span>' +
+      '</button>' +
+      '<button type="button" class="pay-opt' + (checkoutDraft.payment === 'transfer' ? ' active' : '') + '" data-pay="transfer">' +
+      '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></span>' +
+      '<span><b>Перевод</b><span>СБП по реквизитам, скриншот — в чат боту</span></span>' +
+      '</button>' +
+      (checkoutDraft.payment === 'transfer' ? '<div class="ck-transfer" id="ckTransfer">' + transferHtml() + '</div>' : '') +
+      '</div>' +
       '<div class="ck-total"><span>К оплате за заказ</span><b id="ckGrandTotal">' + money(cartTotal() + shipCost(mode)) + '</b></div>' +
       '<div class="ck-note" id="ckNote">Выбранный интервал: ' + (mode === 'delivery' ? 'доставка' : 'самовывоз') + ' · ' + nextDateShort() + ' в ' + esc(checkoutDraft.time) + '</div>' +
       '</div>' +
@@ -2158,6 +2410,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       placeName = checkoutDraft.address;
     }
 
+    var payment = checkoutDraft.payment === 'transfer' ? 'transfer' : 'cash';
     var order = {
       type: 'order',
       total: total,
@@ -2165,6 +2418,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       ship: ship,
       promo: promo ? promo.code : null,
       discount: discount,
+      payment: payment,
       delivery: {
         mode: checkoutDraft.mode,
         place: placeName,
@@ -2185,7 +2439,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     }
     save('vapor.sold', state.sold);
 
-    pushOrder(order, function (ok, rejected) {
+    pushOrder(order, function (ok, rejected, orderId, cancelToken) {
       if (rejected && rejected.length) {
         var names = rejected.map(function (id) { var p = findProduct(id); return p ? p.name : id; });
         toast('Уже продано: ' + names.join(', '));
@@ -2193,15 +2447,16 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         updateCartUI();
         return;
       }
-      if (tg && tg.sendData) {
+      if (!orderId && tg && tg.sendData) {
         try {
           tg.sendData(JSON.stringify(order));
-          toast('Заказ отправлен в Telegram');
-        } catch (e) { toast('Не удалось отправить заказ'); }
-      } else {
-        toast('Заказ оформлен! (демо-режим)');
+        } catch (e) { toast('Не удалось отправить заказ'); return; }
       }
-      addOrder(order);
+      if (orderId) refreshOrderStatus(orderId, cancelToken);
+      toast(payment === 'transfer'
+        ? 'Заказ оформлен — пришлите скриншот оплаты в чат с ботом'
+        : (orderId || (tg && tg.sendData) ? 'Заказ отправлен в Telegram' : 'Заказ оформлен! (демо-режим)'));
+      addOrder(order, orderId, cancelToken);
       haptic('heavy');
       var cb = $('#confirmOrderBtn') || $('#checkoutBtn');
       var cr = cb.getBoundingClientRect();
@@ -2437,6 +2692,16 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       haptic('light');
       return;
     }
+    var payBtn = t.closest('[data-pay]');
+    if (payBtn) {
+      var addrKeep = $('#ckAddress');
+      if (addrKeep) checkoutDraft.address = addrKeep.value;
+      checkoutDraft.payment = payBtn.getAttribute('data-pay') === 'transfer' ? 'transfer' : 'cash';
+      renderCheckout();
+      if (checkoutDraft.payment === 'transfer' && !payDetails) syncPay();
+      haptic('light');
+      return;
+    }
     if (t.closest('#confirmOrderBtn')) { confirmCheckout(); return; }
 
     var card = t.closest('.card');
@@ -2454,6 +2719,17 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       if (a === 'remove-promo') { removePromo(); return; }
       if (a === 'profile-edit') { editName(); return; }
       if (a === 'profile-shop') { closeAll(); setActiveNav('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (a === 'order-pay') {
+        var noPay = act.getAttribute('data-no');
+        openPayNo = openPayNo === noPay ? null : noPay;
+        if (openPayNo && !payDetails) { syncPay(); }
+        renderProfile();
+        return;
+      }
+      if (a === 'order-hide-pay') { openPayNo = null; renderProfile(); return; }
+      if (a === 'order-cancel') { cancelPendingNo = act.getAttribute('data-no'); renderProfile(); return; }
+      if (a === 'order-cancel-back') { cancelPendingNo = null; renderProfile(); return; }
+      if (a === 'order-cancel-confirm') { cancelOrderFromProfile(act.getAttribute('data-no')); return; }
       return;
     }
 
@@ -2531,11 +2807,12 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   renderGrid();
   updateCartUI();
   syncStock();
+  syncPay();
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) syncStock();
+    if (!document.hidden) { syncStock(); syncPay(); refreshAllOrders(); }
   });
-  window.addEventListener('focus', syncStock);
-  setInterval(function () { if (!document.hidden) syncStock(); }, 60000);
+  window.addEventListener('focus', function () { syncStock(); refreshAllOrders(); });
+  setInterval(function () { if (!document.hidden) { syncStock(); refreshAllOrders(); } }, 60000);
   (function initGreeting() {
     var u = tgUser();
     if (u && !state.profile.name) {
