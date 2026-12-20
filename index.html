@@ -229,9 +229,43 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 .age{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
   border:1.5px solid var(--line-2);color:var(--ink);font-weight:800;font-size:12px}
 
+/* ---------- support ---------- */
+.support-panel{width:min(480px,100%)}
+.sup-hero{position:relative;padding:22px 22px 16px;border-bottom:1px solid var(--line);
+  background:linear-gradient(150deg,rgba(201,244,90,.4),rgba(201,244,90,.1) 60%,transparent)}
+.sup-hero h2{font-size:20px;font-weight:800;letter-spacing:-.025em}
+.sup-hero p{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:4px}
+.sup-list{padding:14px 16px 0;display:flex;flex-direction:column;gap:9px}
+.sup-item{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);overflow:hidden;
+  transition:border-color .2s,background .2s}
+.sup-item.open{border-color:var(--line-2);background:var(--surface)}
+.sup-head{display:flex;align-items:center;gap:11px;width:100%;padding:12px 13px;text-align:left;transition:.18s}
+.sup-head:hover{background:var(--surface)}
+.sup-head .sup-tile{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:17px;line-height:1;
+  background:var(--accent);border:1px solid rgba(160,200,60,.5)}
+.sup-head b{flex:1;min-width:0;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+.sup-head .sup-chev{width:18px;height:18px;flex:none;color:var(--muted);transition:transform .26s var(--ease)}
+.sup-item.open .sup-chev{transform:rotate(180deg)}
+.sup-body{display:none;padding:0 13px 14px}
+.sup-item.open .sup-body{display:block;animation:rise .28s var(--ease) both}
+.sup-sticker{width:76px;height:76px;border-radius:18px;display:grid;place-items:center;margin:2px 0 10px;font-size:36px;line-height:1;
+  background:var(--accent);border:1px solid rgba(160,200,60,.55);
+  box-shadow:0 14px 26px -18px rgba(28,38,9,.8),inset 0 -3px 0 rgba(28,38,9,.08)}
+.sup-body p{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.68}
+.sup-body p + p{margin-top:7px}
+.sup-body p b,.sup-body li b{color:var(--ink);font-weight:800}
+.sup-body ul{list-style:none;display:flex;flex-direction:column;gap:5px}
+.sup-body li{position:relative;padding-left:15px;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.6}
+.sup-body li::before{content:'';position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 2px rgba(201,244,90,.35)}
+.sup-foot{padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+.sup-foot .btn{width:100%}
+.foot-links button{color:var(--muted);text-decoration:none;transition:.2s;font-weight:700;font-size:inherit;font-family:inherit}
+.foot-links button:hover{color:var(--ink)}
+
 /* ---------- bottom nav ---------- */
 .bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;
-  width:min(430px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:7px;border-radius:99px;
+  width:min(430px,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:7px;border-radius:99px;
   background:rgba(255,255,255,.92);border:1px solid var(--line);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
   box-shadow:0 20px 44px -20px rgba(16,16,20,.45)}
 .nav-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:99px;color:var(--muted);transition:.22s var(--ease)}
@@ -518,6 +552,11 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   .modal.show .modal-panel{transform:none}
   .modal-visual{height:240px}
   .drawer{width:100vw;border-left:none}
+  .bottomnav{width:calc(100% - 16px);padding:6px;gap:1px}
+  .nav-btn{padding:7px 2px}
+  .nav-btn span{font-size:8.5px;letter-spacing:0}
+  .sup-list{padding:12px 12px 0}
+  .sup-body{padding:0 12px 12px}
 }
 @media (max-width:760px),(pointer:coarse){
   .searchbar input,.promo-form input,.ck-address input{font-size:16px}
@@ -668,10 +707,10 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         <div>Одноразки · Жидкости · Снюс · Испарители · Устройства · Комплекты</div>
       </div>
       <div class="foot-links">
-        <a href="#">Доставка</a>
-        <a href="#">Оплата</a>
-        <a href="#">Возврат</a>
-        <a href="#">Контакты</a>
+        <button type="button" data-support="delivery">Доставка</button>
+        <button type="button" data-support="pay">Оплата</button>
+        <button type="button" data-support="refund">Возврат</button>
+        <button type="button" data-support="contacts">Контакты</button>
       </div>
       <div style="display:flex;align-items:center;gap:10px">
         <span class="age">18+</span>
@@ -698,6 +737,10 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   <button class="nav-btn" data-nav="profile">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg>
     <span>Профиль</span>
+  </button>
+  <button class="nav-btn" data-nav="support">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 17.5H9l-4.5 3.2V17.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5Z"/><path d="M7.5 10.2h9M7.5 13.4h5.5"/></svg>
+    <span>Поддержка</span>
   </button>
 </nav>
 
@@ -738,6 +781,10 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 
 <div class="modal" id="checkoutModal" aria-hidden="true">
   <div class="modal-panel checkout-panel" id="checkoutPanel"></div>
+</div>
+
+<div class="modal" id="supportModal" aria-hidden="true">
+  <div class="modal-panel support-panel" id="supportPanel"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -2015,6 +2062,8 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     $('#profileModal').setAttribute('aria-hidden', 'true');
     $('#checkoutModal').classList.remove('show');
     $('#checkoutModal').setAttribute('aria-hidden', 'true');
+    $('#supportModal').classList.remove('show');
+    $('#supportModal').setAttribute('aria-hidden', 'true');
     $('#overlay').classList.remove('show');
     document.body.style.overflow = '';
     if (tg && tg.BackButton) { tg.BackButton.hide(); tg.BackButton.offClick(closeAll); }
@@ -2331,6 +2380,124 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       renderProfile();
       if (typeof tg !== 'undefined' && tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {} }
     });
+  }
+
+  /* ---------- support ---------- */
+  var SUPPORT = {
+    delivery: {
+      sticker: '🚚',
+      title: 'Доставка',
+      html:
+        '<div class="sup-sticker">🚚</div>' +
+        '<p>Доставляем по <b>Ярославлю</b> ежедневно с <b>10:00 до 22:00</b>. Курьер привозит заказ в выбранный интервал — на следующий день после оформления.</p>' +
+        '<ul>' +
+        '<li>Бесплатно от <b>3 000 ₽</b>, иначе <b>100 ₽</b></li>' +
+        '<li>Оплата картой или наличными курьеру</li>' +
+        '<li>Курьер свяжется перед выездом</li>' +
+        '</ul>' +
+        '<p>Самовывоз: <b>ул. Бабича, 17к2</b>, ежедневно 10:00 — 22:00. Заберите сами — без комиссии за доставку.</p>' +
+        '<p>Адрес и время выбираются в корзине при оформлении заказа. Нужен другой город — напишите в поддержку.</p>'
+    },
+    pay: {
+      sticker: '💳',
+      title: 'Оплата',
+      html:
+        '<div class="sup-sticker">💳</div>' +
+        '<p>Оплатить заказ можно так:</p>' +
+        '<ul>' +
+        '<li><b>Наличными</b> курьеру или в магазине</li>' +
+        '<li><b>Картой</b> курьеру при получении</li>' +
+        '<li><b>Переводом по СБП</b> — реквизиты пришлёт бот</li>' +
+        '</ul>' +
+        '<p>При оплате переводом бот присылает реквизиты в чат. После перевода отправьте туда <b>скриншот</b> — мы проверим его и подтвердим заказ.</p>' +
+        '<p>Промокод <b>NewVAPE</b> даёт <b>−10%</b> на первый заказ.</p>'
+    },
+    refund: {
+      sticker: '↩️',
+      title: 'Возврат',
+      html:
+        '<div class="sup-sticker">↩️</div>' +
+        '<p>Товар можно вернуть или обменять, если он не подошёл или оказался с браком.</p>' +
+        '<ul>' +
+        '<li>Брак — обмен в день обращения</li>' +
+        '<li>Сохранены упаковка и чек</li>' +
+        '<li>Устройство не использовалось</li>' +
+        '</ul>' +
+        '<p>Напишите в поддержку, укажите <b>номер заказа</b> и опишите проблему — подскажем, как передать товар.</p>' +
+        '<p>Отменить заказ можно самому в профиле, пока он не оплачен.</p>'
+    },
+    contacts: {
+      sticker: '📍',
+      title: 'Контакты',
+      html:
+        '<div class="sup-sticker">📍</div>' +
+        '<p><b>Vape Classic</b> · ул. Бабича, 17к2, Ярославль</p>' +
+        '<ul>' +
+        '<li>Ежедневно <b>10:00 — 22:00</b></li>' +
+        '<li>Поддержка в Telegram: <b>@VapeClassicbot</b></li>' +
+        '<li>Доставка по городу на следующий день</li>' +
+        '</ul>' +
+        '<p>Самый быстрый способ связи — кнопка ниже: чат с ботом, где видна история ваших заказов.</p>' +
+        '<p>Продажа несовершеннолетним запрещена. 18+</p>'
+    }
+  };
+  var SUPPORT_ORDER = ['delivery', 'pay', 'refund', 'contacts'];
+  var supportOpenKey = 'delivery';
+
+  function supportItemHtml(key) {
+    var s = SUPPORT[key];
+    if (!s) return '';
+    var open = key === supportOpenKey;
+    return '<div class="sup-item' + (open ? ' open' : '') + '" data-support-item="' + key + '">' +
+      '<button type="button" class="sup-head" data-support="' + key + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      '<span class="sup-tile">' + s.sticker + '</span>' +
+      '<b>' + esc(s.title) + '</b>' +
+      '<svg class="sup-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' +
+      '</button>' +
+      '<div class="sup-body">' + s.html + '</div>' +
+      '</div>';
+  }
+
+  function renderSupport() {
+    var panel = $('#supportPanel');
+    if (!panel) return;
+    var items = '';
+    for (var i = 0; i < SUPPORT_ORDER.length; i++) items += supportItemHtml(SUPPORT_ORDER[i]);
+    panel.innerHTML =
+      '<div class="sup-hero">' +
+      '<button class="modal-close" data-close="support" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<h2>Поддержка</h2>' +
+      '<p>Доставка, оплата, возврат и контакты — всё в одном месте</p>' +
+      '</div>' +
+      '<div class="sup-list">' + items + '</div>' +
+      '<div class="sup-foot">' +
+      '<button type="button" class="btn primary" data-action="support-chat">Написать в поддержку</button>' +
+      '</div>';
+  }
+
+  function openSupport(key) {
+    if (key && SUPPORT[key]) supportOpenKey = key;
+    renderSupport();
+    $('#supportModal').classList.add('show');
+    $('#supportModal').setAttribute('aria-hidden', 'false');
+    $('#overlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+    if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(closeAll); }
+    haptic('light');
+  }
+
+  function toggleSupportItem(key) {
+    if (!SUPPORT[key]) return;
+    supportOpenKey = supportOpenKey === key ? '' : key;
+    renderSupport();
+    haptic('light');
+  }
+
+  function openSupportChat() {
+    var url = 'https://t.me/VapeClassicbot';
+    if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(url); return; } catch (e) {} }
+    if (tg && tg.openLink) { try { tg.openLink(url); return; } catch (e) {} }
+    try { window.open(url, '_blank'); } catch (e) {}
   }
 
   /* ---------- checkout: place + next-day time slot ---------- */
@@ -2867,6 +3034,19 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         openCart();
       } else if (v === 'profile') {
         openProfile();
+      } else if (v === 'support') {
+        openSupport();
+      }
+      return;
+    }
+
+    var supBtn = t.closest('[data-support]');
+    if (supBtn) {
+      var sk = supBtn.getAttribute('data-support');
+      if ($('#supportModal') && $('#supportModal').classList.contains('show')) {
+        toggleSupportItem(sk);
+      } else {
+        openSupport(sk);
       }
       return;
     }
@@ -2929,6 +3109,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       if (a === 'remove-promo') { removePromo(); return; }
       if (a === 'profile-edit') { editName(); return; }
       if (a === 'profile-shop') { closeAll(); setActiveNav('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (a === 'support-chat') { openSupportChat(); return; }
       if (a === 'order-pay') {
         var noPay = act.getAttribute('data-no');
         openPayNo = openPayNo === noPay ? null : noPay;
@@ -2955,6 +3136,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   $('#productModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
   $('#profileModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
   $('#checkoutModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
+  $('#supportModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
   document.addEventListener('input', function (e) {
     if (!e.target || e.target.id !== 'ckAddress') return;
     checkoutDraft.address = e.target.value;
