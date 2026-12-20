@@ -12,11 +12,29 @@ const API_URL = (process.env.API_URL || process.env.RENDER_EXTERNAL_URL || '').r
 const PORT = Number(process.env.PORT || 3000);
 const STOCK_FILE = process.env.STOCK_FILE || path.join(__dirname, 'data', 'stock.json');
 const ORDERS_FILE = process.env.ORDERS_FILE || path.join(__dirname, 'data', 'orders.json');
+const SCHEDULE_FILE = process.env.SCHEDULE_FILE || path.join(__dirname, 'data', 'schedule.json');
 
 const LINE = '━━━━━━━━━━━━━━━━━━';
 const FREE_SHIP = 3000;
 const SHIP_PRICE = 100;
 const MAX_ORDERS = 500;
+
+const ADMIN_COMMAND = 'vapeadm1';
+const TZ = 'Europe/Moscow';
+const SCHEDULE_DAYS = 7;
+const SLOT_TIMES = (() => {
+  const out = [];
+  for (let h = 9; h <= 21; h++) {
+    for (let m = 0; m < 60; m += 30) {
+      if (h === 21 && m > 0) continue;
+      out.push((h < 10 ? '0' : '') + h + ':' + (m === 0 ? '00' : '30'));
+    }
+  }
+  return out;
+})();
+const WEEKDAY_FULL = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+const WEEKDAY_SHORT = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
 const PAY = {
   phone: process.env.PAY_PHONE || '+7 (900) 000-00-00',
@@ -137,6 +155,26 @@ function isSold(id) {
   return stockLoad().indexOf(id) !== -1;
 }
 
+function stockReleaseIfUnused(ids) {
+  const held = new Set();
+  for (const o of ordersLoad()) {
+    if (!orderIsActive(o)) continue;
+    for (const it of o.items || []) if (it && it.id) held.add(it.id);
+  }
+  const sold = stockLoad();
+  let changed = false;
+  for (const id of ids || []) {
+    if (!id || held.has(id)) continue;
+    const i = sold.indexOf(id);
+    if (i !== -1) {
+      sold.splice(i, 1);
+      changed = true;
+    }
+  }
+  if (changed) stockSave();
+  return sold;
+}
+
 function stockLeftCount() {
   const sold = stockLoad();
   return productCount() - CATEGORIES.reduce(
@@ -240,6 +278,168 @@ function orderRelease(order) {
   }
   if (changed) stockSave();
   return released;
+}
+
+/* ---------- delivery schedule ---------- */
+
+let scheduleCache = null;
+
+function scheduleLoad() {
+  if (scheduleCache) return scheduleCache;
+  try {
+    const raw = JSON.parse(fs.readFileSync(SCHEDULE_FILE, 'utf8'));
+    scheduleCache = raw && typeof raw.days === 'object' && raw.days ? raw.days : {};
+  } catch (e) {
+    scheduleCache = {};
+  }
+  return scheduleCache;
+}
+
+function scheduleSave() {
+  const dir = path.dirname(SCHEDULE_FILE);
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    const tmp = SCHEDULE_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({ days: scheduleLoad(), updated: Date.now() }), 'utf8');
+    fs.renameSync(tmp, SCHEDULE_FILE);
+  } catch (e) {
+    console.error('schedule save failed:', e.message);
+  }
+}
+
+function moscowNow() {
+  const now = new Date();
+  const shifted = new Date(now.getTime() + 3 * 3600 * 1000);
+  return shifted;
+}
+
+function dateKey(d) {
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+}
+
+function parseDateKey(key) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+  if (!m) return null;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function dayAdd(base, days) {
+  const d = new Date(base.getTime());
+  d.setUTCDate(d.getUTCDate() + days);
+  return d;
+}
+
+function todayKey() {
+  return dateKey(moscowNow());
+}
+
+function tomorrowKey() {
+  return dateKey(dayAdd(moscowNow(), 1));
+}
+
+function dayLabel(key) {
+  const d = parseDateKey(key);
+  if (!d) return '';
+  return d.getUTCDate() + ' ' + MONTHS_GEN[d.getUTCMonth()] + ', ' + WEEKDAY_FULL[d.getUTCDay()];
+}
+
+function dayLabelShort(key) {
+  const d = parseDateKey(key);
+  if (!d) return '';
+  return String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0') + ', ' + WEEKDAY_SHORT[d.getUTCDay()];
+}
+
+function scheduleDays(count) {
+  const base = moscowNow();
+  const out = [];
+  for (let i = 1; i <= (count || SCHEDULE_DAYS); i++) out.push(dateKey(dayAdd(base, i)));
+  return out;
+}
+
+function scheduleDay(key) {
+  const days = scheduleLoad();
+  const day = days[key];
+  return day && typeof day === 'object' && day.slots ? day : null;
+}
+
+function scheduleEnsure(key) {
+  const days = scheduleLoad();
+  if (!days[key] || typeof days[key] !== 'object') days[key] = { slots: {} };
+  if (!days[key].slots || typeof days[key].slots !== 'object') days[key].slots = {};
+  return days[key];
+}
+
+function slotState(key, time) {
+  const day = scheduleDay(key);
+  const entry = day && day.slots ? day.slots[time] : null;
+  if (!entry) return 'free';
+  return entry.state === 'blocked' ? 'blocked' : 'taken';
+}
+
+function scheduleSet(key, time, state, meta) {
+  const day = scheduleEnsure(key);
+  if (state === 'free') {
+    delete day.slots[time];
+  } else {
+    day.slots[time] = Object.assign({ state, at: Date.now() }, meta || {});
+  }
+  day.updated = Date.now();
+  scheduleSave();
+  return day;
+}
+
+function scheduleOccupied(key) {
+  const day = scheduleDay(key);
+  if (!day) return {};
+  const out = {};
+  for (const t of Object.keys(day.slots)) out[t] = day.slots[t].state === 'blocked' ? 'blocked' : 'taken';
+  return out;
+}
+
+function schedulePublic(days) {
+  const out = {};
+  for (const key of days || scheduleDays()) out[key] = scheduleOccupied(key);
+  return out;
+}
+
+function scheduleFreeCount(key) {
+  const occ = scheduleOccupied(key);
+  return SLOT_TIMES.filter((t) => !occ[t]).length;
+}
+
+function isFutureDay(key) {
+  const today = todayKey();
+  return !!key && /^\d{4}-\d{2}-\d{2}$/.test(key) && key > today;
+}
+
+function scheduleOrderTime(delivery) {
+  if (!delivery || typeof delivery !== 'object') return null;
+  const key = typeof delivery.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(delivery.date)
+    ? delivery.date
+    : (/^\d{2}\.\d{2}\.\d{4}$/.test(String(delivery.date || '')) ? delivery.date.split('.').reverse().join('-') : null);
+  const time = typeof delivery.time === 'string' ? delivery.time : null;
+  if (!key || !time) return null;
+  return { key, time };
+}
+
+function scheduleTakeForOrder(order) {
+  const when = scheduleOrderTime(order && order.delivery);
+  if (!when) return null;
+  scheduleSet(when.key, when.time, 'taken', { orderId: order.id });
+  return when;
+}
+
+function scheduleReleaseForOrder(order) {
+  const when = scheduleOrderTime(order && order.delivery);
+  if (!when) return null;
+  const day = scheduleDay(when.key);
+  const entry = day && day.slots ? day.slots[when.time] : null;
+  if (!entry) return null;
+  if (entry.state === 'blocked') return null;
+  if (entry.orderId && String(entry.orderId) !== String(order.id)) return null;
+  scheduleSet(when.key, when.time, 'free');
+  return when;
 }
 
 /* ---------- telegram api ---------- */
@@ -776,6 +976,106 @@ function isAdmin(chatId) {
   return !!ADMIN_CHAT_ID && String(chatId) === String(ADMIN_CHAT_ID);
 }
 
+/* ---------- admin panel: delivery schedule ---------- */
+
+function adminScheduleText() {
+  const days = scheduleDays();
+  const lines = [
+    '🛠 <b>Админ-панель · график развозки</b>',
+    LINE,
+    '',
+    'Выберите день, чтобы закрыть или открыть интервалы:',
+    ''
+  ];
+  for (const key of days) {
+    const free = scheduleFreeCount(key);
+    const total = SLOT_TIMES.length;
+    const mark = free === 0 ? '⛔' : free < total ? '🟡' : '🟢';
+    lines.push(`${mark} <b>${esc(dayLabel(key))}</b> — свободно <b>${free}</b> из ${total}`);
+  }
+  lines.push('', '<i>Занятые заказами интервалы закрываются автоматически. Клиенты видят график в оформлении заказа.</i>');
+  return lines.join('\n');
+}
+
+function adminScheduleKeyboard() {
+  const rows = [];
+  for (const key of scheduleDays()) {
+    const free = scheduleFreeCount(key);
+    const mark = free === 0 ? '⛔' : free < SLOT_TIMES.length ? '🟡' : '🟢';
+    rows.push([{ text: `${mark} ${dayLabelShort(key)} · свободно ${free}`, callback_data: 'adm:day:' + key }]);
+  }
+  rows.push([{ text: '🔄 Обновить', callback_data: 'adm:refresh' }]);
+  return { inline_keyboard: rows };
+}
+
+function adminDayText(key) {
+  const free = scheduleFreeCount(key);
+  const occ = scheduleOccupied(key);
+  const blocked = SLOT_TIMES.filter((t) => occ[t] === 'blocked').length;
+  const taken = SLOT_TIMES.filter((t) => occ[t] === 'taken').length;
+  return [
+    `🗓 <b>${esc(dayLabel(key))}</b>`,
+    LINE,
+    '',
+    `🟢 Свободно: <b>${free}</b>`,
+    `🔒 Закрыто вручную: <b>${blocked}</b>`,
+    `📦 Занято заказами: <b>${taken}</b>`,
+    '',
+    '<i>Нажмите на интервал, чтобы закрыть или открыть его.</i>'
+  ].join('\n');
+}
+
+function adminDayKeyboard(key) {
+  const occ = scheduleOccupied(key);
+  const rows = [];
+  let row = [];
+  for (const t of SLOT_TIMES) {
+    const state = occ[t];
+    const label = (state === 'taken' ? '📦 ' : state === 'blocked' ? '🔒 ' : '') + t;
+    row.push({ text: label, callback_data: 'adm:slot:' + key + ':' + t });
+    if (row.length === 4) {
+      rows.push(row);
+      row = [];
+    }
+  }
+  if (row.length) rows.push(row);
+  rows.push([
+    { text: '🔒 Закрыть весь день', callback_data: 'adm:close:' + key },
+    { text: '🟢 Открыть весь день', callback_data: 'adm:open:' + key }
+  ]);
+  rows.push([{ text: '⬅️ К дням', callback_data: 'adm:days' }]);
+  return { inline_keyboard: rows };
+}
+
+function adminSlotToggle(key, time) {
+  if (!isFutureDay(key)) return { ok: false, error: 'past' };
+  if (SLOT_TIMES.indexOf(time) === -1) return { ok: false, error: 'slot' };
+  const state = slotState(key, time);
+  if (state === 'taken') return { ok: false, error: 'taken' };
+  scheduleSet(key, time, state === 'blocked' ? 'free' : 'blocked');
+  return { ok: true, state: slotState(key, time) };
+}
+
+function adminDayBulk(key, mode) {
+  if (!isFutureDay(key)) return { ok: false, error: 'past' };
+  const occ = scheduleOccupied(key);
+  for (const t of SLOT_TIMES) {
+    if (occ[t] === 'taken') continue;
+    if (mode === 'close') scheduleSet(key, t, 'blocked');
+    else scheduleSet(key, t, 'free');
+  }
+  return { ok: true };
+}
+
+function adminNotifyScheduleChange(text) {
+  if (!ADMIN_CHAT_ID) return Promise.resolve(null);
+  return send(ADMIN_CHAT_ID, text);
+}
+
+async function openAdminPanel(chatId, messageId) {
+  await editOrSend(chatId, messageId, adminScheduleText(), adminScheduleKeyboard());
+}
+
 function cancelOrder(rec, by) {
   if (!rec) return { ok: false, error: 'not found' };
   if (rec.status === 'cancelled') return { ok: true, already: true, released: [] };
@@ -783,6 +1083,7 @@ function cancelOrder(rec, by) {
   if (!orderIsActive(rec)) return { ok: false, error: 'not active' };
   orderUpdate(rec.id, { status: 'cancelled', cancelledAt: Date.now(), cancelledBy: by || 'client' });
   const released = orderRelease(rec);
+  scheduleReleaseForOrder(rec);
   return { ok: true, released };
 }
 
@@ -807,6 +1108,66 @@ async function handleCallback(q) {
   }
   if (!data || data === 'noop') {
     await answerCallback(q);
+    return;
+  }
+
+  if (data.startsWith('adm:')) {
+    if (!isAdmin(chatId)) {
+      await answerCallback(q, 'Только для администратора', true);
+      return;
+    }
+    const parts = data.split(':');
+    const action = parts[1] || '';
+
+    if (action === 'refresh' || action === 'days') {
+      await answerCallback(q);
+      await openAdminPanel(chatId, messageId);
+      return;
+    }
+
+    if (action === 'day') {
+      const key = parts[2] || '';
+      if (!isFutureDay(key)) {
+        await answerCallback(q, 'День уже прошёл', true);
+        await openAdminPanel(chatId, messageId);
+        return;
+      }
+      await answerCallback(q);
+      await editOrSend(chatId, messageId, adminDayText(key), adminDayKeyboard(key));
+      return;
+    }
+
+    if (action === 'slot') {
+      const key = parts[2] || '';
+      const time = parts.slice(3).join(':');
+      const res = adminSlotToggle(key, time);
+      if (!res.ok) {
+        const why = res.error === 'taken' ? 'Интервал занят заказом — сначала отмените заказ'
+          : res.error === 'past' ? 'День уже прошёл'
+            : 'Интервал не найден';
+        await answerCallback(q, why, true);
+      } else {
+        await answerCallback(q, res.state === 'blocked' ? 'Закрыто: ' + time : 'Открыто: ' + time);
+      }
+      await editOrSend(chatId, messageId, adminDayText(key), adminDayKeyboard(key));
+      return;
+    }
+
+    if (action === 'close' || action === 'open') {
+      const key = parts[2] || '';
+      const res = adminDayBulk(key, action);
+      if (!res.ok) {
+        await answerCallback(q, 'День уже прошёл', true);
+        await openAdminPanel(chatId, messageId);
+        return;
+      }
+      await answerCallback(q, action === 'close' ? 'День закрыт' : 'День открыт');
+      await editOrSend(chatId, messageId, adminDayText(key), adminDayKeyboard(key));
+      return;
+    }
+
+    await answerCallback(q);
+    await openAdminPanel(chatId, messageId);
     return;
   }
 
@@ -1072,7 +1433,7 @@ function createOrderFromPayload(order, items, from) {
 
   const numbers = orderNumbers(order, items);
   const payment = order.payment === 'transfer' ? 'transfer' : 'cash';
-  return orderCreate({
+  const rec = orderCreate({
     userId: from && from.id != null ? from.id : null,
     userName: from ? ([from.first_name, from.last_name].filter(Boolean).join(' ') || 'без имени') : 'гость',
     username: from ? (from.username || '') : '',
@@ -1086,6 +1447,8 @@ function createOrderFromPayload(order, items, from) {
     payment,
     status: payment === 'transfer' ? 'awaiting_payment' : 'new'
   });
+  scheduleTakeForOrder(rec);
+  return rec;
 }
 
 async function notifyOrder(rec, from) {
@@ -1230,6 +1593,14 @@ async function handleUpdate(update) {
 
   if (cmdMatch) {
     const cmd = cmdMatch[1].toLowerCase();
+    if (cmd === ADMIN_COMMAND) {
+      if (!isAdmin(chatId)) {
+        if (isPrivate) await send(chatId, 'Команда доступна только администратору магазина.', backKeyboard());
+        return;
+      }
+      await openAdminPanel(chatId, null);
+      return;
+    }
     if (cmd === 'start' || cmd === 'menu') {
       await send(chatId, welcomeText(from), mainMenuKeyboard());
       return;
@@ -1332,7 +1703,12 @@ function startApi() {
     }
 
     if (req.method === 'GET' && url === '/api/stock') {
-      json(200, { sold: stockLoad() });
+      json(200, { sold: stockLoad(), schedule: schedulePublic(), today: todayKey() });
+      return;
+    }
+
+    if (req.method === 'GET' && url === '/api/schedule') {
+      json(200, { ok: true, schedule: schedulePublic(), today: todayKey(), days: scheduleDays() });
       return;
     }
 
@@ -1406,6 +1782,12 @@ function startApi() {
         const safe = safeItems(payload);
         const numbers = orderNumbers(payload, safe);
         const payment = payload.payment === 'transfer' ? 'transfer' : 'cash';
+        const when = scheduleOrderTime(payload.delivery);
+        if (when && scheduleOccupied(when.key)[when.time]) {
+          stockReleaseIfUnused(unique);
+          json(200, { ok: false, sold: stockLoad().slice(), rejected: [], slotBusy: true, slot: when.time, date: when.key, schedule: schedulePublic() });
+          return;
+        }
         const rec = orderCreate({
           source: 'api',
           userId: (payload.user && payload.user.id) || null,
@@ -1421,7 +1803,8 @@ function startApi() {
           payment,
           status: payment === 'transfer' ? 'awaiting_payment' : 'new'
         });
-        json(200, { ok: true, sold: sold.slice(), rejected: [], orderId: rec.id, cancelToken: rec.cancelToken });
+        scheduleTakeForOrder(rec);
+        json(200, { ok: true, sold: sold.slice(), rejected: [], orderId: rec.id, cancelToken: rec.cancelToken, schedule: schedulePublic() });
         notifyOrder(rec).catch((e) => console.error('notifyOrder error', e && e.message ? e.message : e));
       });
       return;

@@ -487,6 +487,20 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 .ck-date .badge-next{margin-left:auto;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
   color:var(--accent-ink);background:var(--accent);padding:5px 9px;border-radius:99px;white-space:nowrap}
 
+/* day chips */
+.day-chips{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}
+.day-chips::-webkit-scrollbar{display:none}
+.day-chip{flex:none;min-width:68px;padding:9px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);
+  text-align:center;transition:.18s var(--ease)}
+.day-chip b{display:block;font-size:11.5px;font-weight:800;white-space:nowrap}
+.day-chip span{display:block;font-size:9.5px;color:var(--muted);font-weight:700;margin-top:2px;white-space:nowrap}
+.day-chip:hover{border-color:var(--line-2)}
+.day-chip.active{border-color:var(--ink);background:var(--ink);color:#fff}
+.day-chip.active span{color:rgba(255,255,255,.65)}
+.day-chip.full{opacity:.55}
+.slot-empty{grid-column:1/-1;padding:18px;border-radius:12px;border:1px dashed var(--line-2);text-align:center;
+  color:var(--muted);font-size:12px;font-weight:600}
+
 /* schedule */
 .schedule{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .slot{position:relative;padding:11px 8px 13px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);
@@ -877,7 +891,20 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     if (!url || !window.fetch) return;
     fetch(url, { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) { if (data && data.sold) applySold(data.sold); })
+      .then(function (data) {
+        if (!data) return;
+        if (data.sold) applySold(data.sold);
+        if (data.schedule) applySchedule(data.schedule, data.today);
+      })
+      .catch(function () {});
+  }
+
+  function syncSchedule() {
+    var url = apiUrl('/api/schedule');
+    if (!url || !window.fetch) return;
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) { if (data && data.schedule) applySchedule(data.schedule, data.today); })
       .catch(function () {});
   }
 
@@ -922,6 +949,8 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (data && data.sold) applySold(data.sold);
+        if (data && data.schedule) applySchedule(data.schedule);
+        if (data && data.slotBusy) { onDone(false, [], null, '', 'slot'); return; }
         var rejected = (data && data.rejected) || [];
         onDone(!data || data.ok !== false, rejected, (data && data.orderId) || null, (data && data.cancelToken) || '');
       })
@@ -2123,11 +2152,19 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     return '';
   }
 
+  function deliveryWhen(d) {
+    if (!d) return '';
+    var label = d.dateLabel || '';
+    if (!label && /^\d{4}-\d{2}-\d{2}$/.test(String(d.date || ''))) label = dayLabel(d.date);
+    if (!label) label = String(d.date || '');
+    return label + (d.time ? ' в ' + d.time : '');
+  }
+
   function orderCardHtml(o, u) {
     var names = (o.items || []).map(function (it) { return esc(it.name) + ' ×' + it.qty; }).join(', ');
     var dlv = o.delivery ? '<div class="order-dlv">' +
       (o.delivery.mode === 'pickup' ? 'Самовывоз: ' : 'Доставка: ') + esc(o.delivery.place || '') +
-      '<br>' + esc(o.delivery.date || '') + ' в ' + esc(o.delivery.time || '') + '</div>' : '';
+      '<br>' + esc(deliveryWhen(o.delivery)) + '</div>' : '';
     var st = o.remoteId ? (ORDER_STATUS[o.status] || ORDER_STATUS.new) : null;
     var note = st ? orderNote(o, u) : '';
     var statusHtml = st
@@ -2500,52 +2537,124 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     try { window.open(url, '_blank'); } catch (e) {}
   }
 
-  /* ---------- checkout: place + next-day time slot ---------- */
+  /* ---------- checkout: place + time slot ---------- */
   var SHOP_CITY = 'Ярославль';
   var CITY_BBOX = '39.6,57.45~40.2,57.8';
   var PICKUP_POINTS = [
     { id: 'pp1', name: 'Vape Classic · Бабича', addr: 'ул. Бабича, 17к2', hours: '10:00 — 22:00' }
   ];
-  // 9:00 — 21:00, шаг 30 минут; часть слотов «занята» для графика загрузки
-  var TIME_SLOTS = (function () {
+  // 9:00 — 21:00, шаг 30 минут
+  var SLOT_TIMES = (function () {
     var arr = [];
-    var busy = { '10:30': 1, '12:00': 1, '13:30': 1, '15:00': 1, '16:30': 1, '18:00': 1, '19:30': 1 };
-    var load = { '10:00': 28, '11:00': 45, '11:30': 62, '12:30': 78, '13:00': 55, '14:00': 40, '14:30': 35, '15:30': 68, '16:00': 50, '17:00': 72, '17:30': 85, '18:30': 64, '19:00': 48, '20:00': 36, '20:30': 22, '21:00': 14 };
     for (var h = 9; h <= 21; h++) {
       for (var m = 0; m < 60; m += 30) {
         if (h === 21 && m > 0) continue;
-        var t = (h < 10 ? '0' : '') + h + ':' + (m === 0 ? '00' : '30');
-        arr.push({ time: t, busy: !!busy[t], load: load[t] || 0 });
+        arr.push((h < 10 ? '0' : '') + h + ':' + (m === 0 ? '00' : '30'));
       }
     }
     return arr;
   })();
-  var checkoutDraft = { mode: 'delivery', address: '', point: 'pp1', time: '12:30', payment: 'cash' };
+  var SLOT_LOAD = { '10:00': 28, '11:00': 45, '11:30': 62, '12:30': 78, '13:00': 55, '14:00': 40, '14:30': 35, '15:30': 68, '16:00': 50, '17:00': 72, '17:30': 85, '18:30': 64, '19:00': 48, '20:00': 36, '20:30': 22, '21:00': 14 };
+  // schedule: { 'YYYY-MM-DD': { 'HH:MM': 'taken' | 'blocked' } }
+  var scheduleDays = [];
+  var scheduleMap = {};
+  var checkoutDraft = { mode: 'delivery', address: '', point: 'pp1', date: '', time: '12:30', payment: 'cash' };
 
-  function nextDate() {
-    var d = new Date();
-    d.setDate(d.getDate() + 1);
-    return d;
+  var MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  var WEEKDAY_FULL = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+  var WEEKDAY_SHORT = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+
+  function dateKeyOf(d) {
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
-  function nextDateLabel() {
-    var d = nextDate();
-    var days = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
-    var months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-    return d.getDate() + ' ' + months[d.getMonth()] + ', ' + days[d.getDay()];
+  function parseKey(key) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+    if (!m) return null;
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return isNaN(d.getTime()) ? null : d;
   }
-  function nextDateShort() {
-    var d = nextDate();
-    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  function defaultDays() {
+    var out = [];
+    var base = new Date();
+    for (var i = 1; i <= 7; i++) {
+      var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+      out.push(dateKeyOf(d));
+    }
+    return out;
+  }
+  function ensureDays() {
+    if (!scheduleDays.length) scheduleDays = defaultDays();
+    if (!checkoutDraft.date || scheduleDays.indexOf(checkoutDraft.date) === -1) {
+      checkoutDraft.date = scheduleDays[0];
+    }
+  }
+  function applySchedule(map, today) {
+    var changed = false;
+    if (map && typeof map === 'object') {
+      var keys = Object.keys(map).sort();
+      if (keys.length) {
+        var first = scheduleDays.length ? scheduleDays.join(',') : '';
+        scheduleDays = keys;
+        if (first !== keys.join(',')) changed = true;
+      }
+      scheduleMap = {};
+      for (var i = 0; i < keys.length; i++) {
+        scheduleMap[keys[i]] = map[keys[i]] && typeof map[keys[i]] === 'object' ? map[keys[i]] : {};
+      }
+    }
+    var before = checkoutDraft.date;
+    ensureDays();
+    if (before !== checkoutDraft.date) changed = true;
+    if (changed) ensureCheckoutDraft();
+    var box = $('#checkoutModal');
+    if (box && box.classList.contains('show')) renderCheckout();
+  }
+  function dayLabel(key) {
+    var d = parseKey(key);
+    if (!d) return '';
+    return d.getDate() + ' ' + MONTHS_GEN[d.getMonth()] + ', ' + WEEKDAY_FULL[d.getDay()];
+  }
+  function dayLabelShort(key) {
+    var d = parseKey(key);
+    if (!d) return '';
+    return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + ', ' + WEEKDAY_SHORT[d.getDay()];
+  }
+  function dateShort(key) {
+    var d = parseKey(key);
+    return d ? d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+  }
+  function slotTaken(key, time) {
+    var day = scheduleMap[key];
+    return !!(day && day[time]);
+  }
+  function slotBlocked(key, time) {
+    var day = scheduleMap[key];
+    return !!(day && day[time] === 'blocked');
+  }
+  function slotsOfDay(key) {
+    var out = [];
+    for (var i = 0; i < SLOT_TIMES.length; i++) {
+      var t = SLOT_TIMES[i];
+      out.push({ time: t, busy: slotTaken(key, t), blocked: slotBlocked(key, t), load: SLOT_LOAD[t] || 0 });
+    }
+    return out;
   }
   function availableSlots() {
-    return TIME_SLOTS.filter(function (s) { return !s.busy; });
+    ensureDays();
+    return slotsOfDay(checkoutDraft.date).filter(function (s) { return !s.busy; });
   }
   function ensureCheckoutDraft() {
+    ensureDays();
     var slots = availableSlots();
-    if (!slots.length) return;
+    if (!slots.length) { checkoutDraft.time = ''; return; }
     var ok = false;
     for (var i = 0; i < slots.length; i++) if (slots[i].time === checkoutDraft.time) { ok = true; break; }
     if (!ok) checkoutDraft.time = slots[0].time;
+  }
+  function markSlotLocal(key, time, state) {
+    if (!scheduleMap[key]) scheduleMap[key] = {};
+    if (state) scheduleMap[key][time] = state;
+    else delete scheduleMap[key][time];
   }
 
   function mapHtml(address) {
@@ -2630,14 +2739,28 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   function renderCheckout() {
     ensureCheckoutDraft();
     var mode = checkoutDraft.mode;
+    var slots = slotsOfDay(checkoutDraft.date);
+    var freeSlots = 0;
     var slotsHtml = '';
-    for (var i = 0; i < TIME_SLOTS.length; i++) {
-      var s = TIME_SLOTS[i];
+    for (var i = 0; i < slots.length; i++) {
+      var s = slots[i];
+      if (!s.busy) freeSlots++;
       var active = s.time === checkoutDraft.time && !s.busy;
+      var tag = s.blocked ? 'недоступно' : (s.busy ? 'занято' : 'свободно');
       slotsHtml += '<button type="button" class="slot' + (s.busy ? ' busy' : '') + (active ? ' active' : '') + '" data-slot="' + s.time + '"' + (s.busy ? ' disabled' : '') + '>' +
-        '<b>' + s.time + '</b><span>' + (s.busy ? 'занято' : 'свободно') + '</span>' +
+        '<b>' + s.time + '</b><span>' + tag + '</span>' +
         '<i class="load" style="width:' + s.load + '%"></i>' +
         '<i class="bar"></i>' +
+        '</button>';
+    }
+    if (!freeSlots) slotsHtml = '<div class="slot-empty">На этот день интервалов нет</div>';
+
+    var daysHtml = '';
+    for (var di = 0; di < scheduleDays.length; di++) {
+      var dk = scheduleDays[di];
+      var freeCount = slotsOfDay(dk).filter(function (x) { return !x.busy; }).length;
+      daysHtml += '<button type="button" class="day-chip' + (dk === checkoutDraft.date ? ' active' : '') + (freeCount ? '' : ' full') + '" data-day="' + dk + '">' +
+        '<b>' + dayLabelShort(dk) + '</b><span>' + (freeCount ? freeCount + ' свободно' : 'закрыто') + '</span>' +
         '</button>';
     }
 
@@ -2665,7 +2788,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       '<div class="ck-head">' +
       '<button class="modal-close" data-close="checkout" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '<h2>Оформление заказа</h2>' +
-      '<p>Заказ оформляется на следующее число</p>' +
+      '<p>Выберите день и удобное время доставки</p>' +
       '</div>' +
       '<div class="ck-body">' +
       '<div class="ck-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Способ получения</div>' +
@@ -2676,9 +2799,9 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       '<div class="ck-label" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Дата</div>' +
       '<div class="ck-date">' +
       '<span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>' +
-      '<div><b>' + nextDateLabel() + '</b><span>' + nextDateShort() + ' · ближайший день доставки</span></div>' +
-      '<span class="badge-next">следующий день</span>' +
+      '<div><b>' + dayLabel(checkoutDraft.date) + '</b><span>' + dateShort(checkoutDraft.date) + ' · выберите день доставки</span></div>' +
       '</div>' +
+      '<div class="day-chips" id="dayChips">' + daysHtml + '</div>' +
       '<div class="ck-label" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>График времени</div>' +
       '<div class="schedule" id="schedule">' + slotsHtml + '</div>' +
       '<div class="ck-label" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg>Оплата</div>' +
@@ -2694,7 +2817,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       (checkoutDraft.payment === 'transfer' ? '<div class="ck-transfer" id="ckTransfer">' + transferHtml() + '</div>' : '') +
       '</div>' +
       '<div class="ck-total"><span>К оплате за заказ</span><b id="ckGrandTotal">' + money(cartTotal() + shipCost(mode)) + '</b></div>' +
-      '<div class="ck-note" id="ckNote">Выбранный интервал: ' + (mode === 'delivery' ? 'доставка' : 'самовывоз') + ' · ' + nextDateShort() + ' в ' + esc(checkoutDraft.time) + '</div>' +
+      '<div class="ck-note" id="ckNote">Выбранный интервал: ' + (mode === 'delivery' ? 'доставка' : 'самовывоз') + ' · ' + dateShort(checkoutDraft.date) + ' в ' + esc(checkoutDraft.time || '—') + '</div>' +
       '</div>' +
       '<div class="ck-foot">' +
       '<button type="button" class="btn ghost" data-close="checkout">Назад</button>' +
@@ -2729,7 +2852,8 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       }
     }
     var slot = null;
-    for (var i = 0; i < TIME_SLOTS.length; i++) if (TIME_SLOTS[i].time === checkoutDraft.time) slot = TIME_SLOTS[i];
+    var daySlots = slotsOfDay(checkoutDraft.date);
+    for (var i = 0; i < daySlots.length; i++) if (daySlots[i].time === checkoutDraft.time) slot = daySlots[i];
     if (!slot || slot.busy) { toast('Выберите свободное время'); return; }
 
     var items = cartItems();
@@ -2762,8 +2886,8 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       delivery: {
         mode: checkoutDraft.mode,
         place: placeName,
-        date: nextDateShort(),
-        dateLabel: nextDateLabel(),
+        date: checkoutDraft.date,
+        dateLabel: dayLabel(checkoutDraft.date),
         time: checkoutDraft.time
       },
       items: items.map(function (it) {
@@ -2779,7 +2903,14 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     }
     save('vapor.sold', state.sold);
 
-    pushOrder(order, function (ok, rejected, orderId, cancelToken) {
+    pushOrder(order, function (ok, rejected, orderId, cancelToken, slotError) {
+      if (slotError === 'slot') {
+        toast('Это время только что заняли — выберите другое');
+        ensureCheckoutDraft();
+        renderCheckout();
+        haptic('light');
+        return;
+      }
       if (rejected && rejected.length) {
         var names = rejected.map(function (id) { var p = findProduct(id); return p ? p.name : id; });
         toast('Уже продано: ' + names.join(', '));
@@ -2793,6 +2924,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         } catch (e) { toast('Не удалось отправить заказ'); return; }
       }
       if (orderId) refreshOrderStatus(orderId, cancelToken);
+      markSlotLocal(checkoutDraft.date, checkoutDraft.time, 'taken');
       toast(payment === 'transfer'
         ? 'Заказ оформлен — пришлите скриншот оплаты в чат с ботом'
         : (orderId || (tg && tg.sendData) ? 'Заказ отправлен в Telegram' : 'Заказ оформлен! (демо-режим)'));
@@ -3070,6 +3202,14 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       haptic('light');
       return;
     }
+    var dayBtn = t.closest('[data-day]');
+    if (dayBtn) {
+      checkoutDraft.date = dayBtn.getAttribute('data-day');
+      ensureCheckoutDraft();
+      renderCheckout();
+      haptic('light');
+      return;
+    }
     var slotBtn = t.closest('[data-slot]');
     if (slotBtn) {
       checkoutDraft.time = slotBtn.getAttribute('data-slot');
@@ -3078,7 +3218,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         all[si].classList.toggle('active', all[si] === slotBtn);
       }
       var note = $('#ckNote');
-      if (note) note.textContent = 'Выбранный интервал: ' + (checkoutDraft.mode === 'delivery' ? 'доставка' : 'самовывоз') + ' · ' + nextDateShort() + ' в ' + checkoutDraft.time;
+      if (note) note.textContent = 'Выбранный интервал: ' + (checkoutDraft.mode === 'delivery' ? 'доставка' : 'самовывоз') + ' · ' + dateShort(checkoutDraft.date) + ' в ' + checkoutDraft.time;
       haptic('light');
       return;
     }
@@ -3200,11 +3340,12 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   updateCartUI();
   syncStock();
   syncPay();
+  syncSchedule();
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) { syncStock(); syncPay(); refreshAllOrders(); }
+    if (!document.hidden) { syncStock(); syncPay(); syncSchedule(); refreshAllOrders(); }
   });
-  window.addEventListener('focus', function () { syncStock(); refreshAllOrders(); });
-  setInterval(function () { if (!document.hidden) { syncStock(); refreshAllOrders(); } }, 60000);
+  window.addEventListener('focus', function () { syncStock(); syncSchedule(); refreshAllOrders(); });
+  setInterval(function () { if (!document.hidden) { syncStock(); syncSchedule(); refreshAllOrders(); } }, 60000);
   (function initGreeting() {
     var u = tgUser();
     if (u && !state.profile.name) {

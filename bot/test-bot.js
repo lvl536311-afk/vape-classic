@@ -4,9 +4,11 @@ process.env.API_URL = 'https://api.example.com';
 process.env.ADMIN_CHAT_ID = '999';
 process.env.STOCK_FILE = require('path').join(process.env.TEMP, 'kilo', 'stock-bot-test.json');
 process.env.ORDERS_FILE = require('path').join(process.env.TEMP, 'kilo', 'orders-bot-test.json');
+process.env.SCHEDULE_FILE = require('path').join(process.env.TEMP, 'kilo', 'schedule-bot-test.json');
 const fs = require('fs');
 try { fs.unlinkSync(process.env.STOCK_FILE); } catch (e) {}
 try { fs.unlinkSync(process.env.ORDERS_FILE); } catch (e) {}
+try { fs.unlinkSync(process.env.SCHEDULE_FILE); } catch (e) {}
 
 const calls = [];
 global.fetch = async (url, opts) => {
@@ -229,6 +231,73 @@ function reset() { calls.length = 0; }
   reset();
   await bot.handleUpdate({ callback_query: { id: 'c15', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'payno:' + retryId } });
   ok('payno -> client gets details again', calls.some((c) => c.body.chat_id === 1 && c.body.text && c.body.text.includes('оплата не подтверждена') && c.body.text.includes('Оплата переводом')));
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, text: '/vapeadm1' } });
+  ok('non-admin admin command denied', last().body.text.includes('только администратору'));
+
+  reset();
+  await bot.handleUpdate({ message: { chat: { id: 999, type: 'private' }, from: { id: 999 }, text: '/vapeadm1' } });
+  const admPanel = last();
+  const admRows = admPanel.body.reply_markup.inline_keyboard;
+  ok('admin panel opened', admPanel.body.text.includes('Админ-панель') && admRows.length === 8, admRows.length);
+  const dayCb = admRows[0][0].callback_data;
+  const dayKey = dayCb.slice('adm:day:'.length);
+  ok('admin panel lists 7 days', /^adm:day:\d{4}-\d{2}-\d{2}$/.test(dayCb) && admRows.filter((r) => r[0].callback_data.startsWith('adm:day:')).length === 7);
+  ok('admin panel refresh button', admRows[7][0].callback_data === 'adm:refresh');
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'a1', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'adm:refresh' } });
+  ok('non-admin adm callback denied', calls[0].body.show_alert === true && calls[0].body.text.includes('Только для администратора'));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'a2', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: dayCb } });
+  ok('admin day view opens', last().method === 'editMessageText' && last().body.text.includes('Свободно: <b>25</b>'));
+  const dayKb = last().body.reply_markup.inline_keyboard;
+  ok('admin day keyboard has 25 slots', dayKb.flat().filter((b) => b.callback_data.startsWith('adm:slot:')).length === 25);
+  ok('admin day keyboard bulk buttons', dayKb.some((r) => r.some((b) => b.callback_data === 'adm:close:' + dayKey)) && dayKb.some((r) => r.some((b) => b.callback_data === 'adm:open:' + dayKey)));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'a3', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'adm:slot:' + dayKey + ':10:00' } });
+  ok('admin closes slot', calls[0].body.text.includes('Закрыто: 10:00') && last().body.text.includes('Закрыто вручную: <b>1</b>'));
+  ok('closed slot saved', JSON.parse(fs.readFileSync(process.env.SCHEDULE_FILE, 'utf8')).days[dayKey].slots['10:00'].state === 'blocked');
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'a4', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'adm:slot:' + dayKey + ':10:00' } });
+  ok('admin reopens slot', calls[0].body.text.includes('Открыто: 10:00') && last().body.text.includes('Закрыто вручную: <b>0</b>'));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'a5', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'adm:close:' + dayKey } });
+  ok('admin closes whole day', calls[0].body.text.includes('День закрыт') && last().body.text.includes('Свободно: <b>0</b>') && last().body.text.includes('Закрыто вручную: <b>25</b>'));
+
+  reset();
+  await bot.handleUpdate({
+    message: {
+      chat: { id: 1, type: 'private' },
+      from: { id: 1, first_name: 'Ann' },
+      web_app_data: { data: JSON.stringify({ total: 900, subtotal: 900, discount: 0, ship: 0, delivery: { mode: 'pickup', place: 'Vape Classic', date: dayKey, dateLabel: 'day', time: '12:30' }, items: [{ id: 'p3', name: 'Slot item', qty: 1, price: 900 }] }) }
+    }
+  });
+  const slotOrders = JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders;
+  const slotOrder = slotOrders[slotOrders.length - 1];
+  const schedAfterOrder = JSON.parse(fs.readFileSync(process.env.SCHEDULE_FILE, 'utf8')).days[dayKey].slots['12:30'];
+  ok('order takes slot even on closed day', schedAfterOrder && schedAfterOrder.state === 'taken' && schedAfterOrder.orderId === slotOrder.id);
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'a6', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'adm:slot:' + dayKey + ':12:30' } });
+  ok('taken slot not toggled by admin', calls[0].body.show_alert === true && calls[0].body.text.includes('занят заказом') && JSON.parse(fs.readFileSync(process.env.SCHEDULE_FILE, 'utf8')).days[dayKey].slots['12:30'].state === 'taken');
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'a7', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'adm:open:' + dayKey } });
+  ok('reopen day keeps taken slot', last().body.text.includes('Свободно: <b>24</b>') && last().body.text.includes('Занято заказами: <b>1</b>'));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'a8', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'cancel:' + slotOrder.id } });
+  ok('cancel releases taken slot', JSON.parse(fs.readFileSync(process.env.SCHEDULE_FILE, 'utf8')).days[dayKey].slots['12:30'] === undefined, JSON.stringify(JSON.parse(fs.readFileSync(process.env.SCHEDULE_FILE, 'utf8')).days[dayKey].slots));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'a9', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'adm:day:2000-01-01' } });
+  ok('past day rejected', calls[0].body.show_alert === true && calls[0].body.text.includes('День уже прошёл'));
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
