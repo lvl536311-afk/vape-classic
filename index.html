@@ -542,7 +542,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       <p>Одноразки, POD-системы и жидкости. Более 500 вкусов, быстрая доставка по городу.</p>
       <div class="hero-actions">
         <button class="btn primary" data-action="scroll-catalog">Смотреть каталог</button>
-        <button class="btn ghost" data-action="copy-promo">Промокод −20%</button>
+        <button class="btn ghost" data-action="copy-promo">Промокод −10%</button>
       </div>
       <div class="hero-stats">
         <div><b>500+</b><span>вкусов</span></div>
@@ -582,7 +582,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       <div>
         <span class="promo-tag">Промокод</span>
         <h3>NewVAPE</h3>
-        <p>−20% на первый заказ в мини-приложении</p>
+        <p>−10% на первый заказ в мини-приложении</p>
       </div>
       <button class="btn primary" data-action="copy-promo">Скопировать</button>
     </div>
@@ -644,7 +644,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       <span id="shipText"></span>
     </div>
     <div class="cart-promo" id="cartPromo" hidden>
-      <span>Промокод <b id="cartPromoCode"></b> · −20%</span>
+      <span>Промокод <b id="cartPromoCode"></b> · −10%</span>
       <button id="removePromo" type="button">убрать</button>
     </div>
     <div class="total-row small"><span>Товары</span><b id="cartSubtotal">0 ₽</b></div>
@@ -1374,7 +1374,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   var SHIP_PRICE = 300;
 
   var PROMOS = {
-    'NewVAPE': { pct: 20, once: true, title: 'Первый заказ' },
+    'NewVAPE': { pct: 10, once: true, title: 'Первый заказ' },
     'VAPE10': { pct: 10, once: false, title: 'Постоянная скидка' }
   };
 
@@ -1806,7 +1806,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 
     var ordersHtml = '';
     if (!state.orders.length) {
-      ordersHtml = '<div class="pf-empty">Пока нет заказов — оформите первый и получите −20% по промокоду</div>';
+      ordersHtml = '<div class="pf-empty">Пока нет заказов — оформите первый и получите −10% по промокоду</div>';
     } else {
       ordersHtml = '<div class="orders">';
       for (var i = 0; i < state.orders.length; i++) {
@@ -1838,7 +1838,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         '<button class="btn primary" data-action="apply-promo">Активировать</button>' +
         '</div>' +
         '<div class="promo-msg" id="promoMsg"></div>' +
-        '<div class="promo-hint">Попробуйте <b>NewVAPE</b> — −20% на первый заказ</div>' +
+        '<div class="promo-hint">Попробуйте <b>NewVAPE</b> — −10% на первый заказ</div>' +
         '</div>';
     }
 
