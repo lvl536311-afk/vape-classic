@@ -16,3 +16,11 @@ services:
         sync: false
       - key: SHOP_NAME
         value: Vape Classic
+      - key: PAY_PHONE
+        sync: false
+      - key: PAY_BANK
+        sync: false
+      - key: PAY_NAME
+        sync: false
+      - key: PAY_NOTE
+        sync: false

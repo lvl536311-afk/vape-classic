@@ -24,6 +24,7 @@ const PAY = {
   name: process.env.PAY_NAME || SHOP_NAME,
   note: process.env.PAY_NOTE || 'СБП или перевод по номеру телефона'
 };
+const PAY_PLACEHOLDER = !process.env.PAY_PHONE;
 
 let API = '';
 let offset = 0;
@@ -726,6 +727,9 @@ function payDetailsText(rec) {
     '',
     '📸 После оплаты <b>отправьте скриншот</b> прямо в этот чат — проверим и подтвердим заказ.'
   ];
+  if (PAY_PLACEHOLDER) {
+    lines.splice(4, 0, '', '⚠️ <i>Реквизиты не настроены владельцем магазина — уточните номер у менеджера.</i>');
+  }
   return lines.join('\n');
 }
 
@@ -1013,11 +1017,10 @@ async function handleCallback(q) {
         adminOrderKeyboard(rec, rec.userId)
       );
       if (rec.userId) {
-        await send(
-          rec.userId,
-          `<b>Заказ #${esc(rec.id)}: оплата не подтверждена</b>\n${LINE}\n\n❌ Скриншот не подошёл или перевод не найден. Пришлите другой скриншот или отмените заказ.`,
-          clientOrderKeyboard(rec)
-        );
+        const retry = rec.payment === 'transfer'
+          ? `<b>Заказ #${esc(rec.id)}: оплата не подтверждена</b>\n${LINE}\n\n❌ Скриншот не подошёл или перевод не найден.\n\n` + payDetailsText(rec)
+          : `<b>Заказ #${esc(rec.id)}: оплата не подтверждена</b>\n${LINE}\n\n❌ Скриншот не подошёл или перевод не найден. Пришлите другой скриншот или отмените заказ.`;
+        await send(rec.userId, retry, clientOrderKeyboard(rec));
       }
     }
     return;
@@ -1110,9 +1113,10 @@ async function notifyOrder(rec, from) {
     }
   }
   if (userId != null) {
-    await send(userId, orderSummary(rec), clientOrderKeyboard(rec));
     if (rec.payment === 'transfer') {
-      await send(userId, payDetailsText(rec), clientOrderKeyboard(rec));
+      await send(userId, orderSummary(rec) + '\n\n' + payDetailsText(rec), clientOrderKeyboard(rec));
+    } else {
+      await send(userId, orderSummary(rec), clientOrderKeyboard(rec));
     }
   }
 }

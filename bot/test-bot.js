@@ -181,7 +181,9 @@ function reset() { calls.length = 0; }
   });
   const transferId = JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.slice(-1)[0].id;
   ok('transfer order -> waiting payment', JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.slice(-1)[0].status === 'awaiting_payment');
-  ok('transfer order -> pay details', calls.some((c) => c.body.chat_id === 1 && c.body.text && c.body.text.includes('Оплата переводом')));
+  const clientTransfer = calls.filter((c) => c.body.chat_id === 1 && c.body.text && c.body.text.includes('Заказ #'));
+  ok('transfer order -> single client message', clientTransfer.length === 1, clientTransfer.length);
+  ok('transfer order -> message has pay details', clientTransfer.length === 1 && clientTransfer[0].body.text.includes('Оплата переводом') && clientTransfer[0].body.text.includes('Получатель') && clientTransfer[0].body.text.includes('Телефон'), clientTransfer[0] && clientTransfer[0].body.text);
   ok('transfer order -> payinfo button', calls.some((c) => c.body.chat_id === 1 && c.body.reply_markup && JSON.stringify(c.body.reply_markup).includes('payinfo:' + transferId)));
 
   reset();
@@ -214,6 +216,19 @@ function reset() { calls.length = 0; }
   reset();
   await bot.handleUpdate({ callback_query: { id: 'c14', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'cancel:' + transferId } });
   ok('paid order cannot be cancelled', calls[0].body.show_alert === true && calls[0].body.text.includes('менеджер'));
+
+  reset();
+  await bot.handleUpdate({
+    message: {
+      chat: { id: 1, type: 'private' },
+      from: { id: 1, first_name: 'Ann', username: 'ann' },
+      web_app_data: { data: JSON.stringify({ payment: 'transfer', subtotal: 900, discount: 0, ship: 0, total: 900, delivery: { mode: 'pickup', place: 'Vape Classic · Бабича, ул. Бабича, 17к2', dateLabel: '21 декабря, понедельник', time: '10:00' }, items: [{ id: 'p5', name: 'Тест · вкус', qty: 1, price: 900 }] }) }
+    }
+  });
+  const retryId = JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.slice(-1)[0].id;
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'c15', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'payno:' + retryId } });
+  ok('payno -> client gets details again', calls.some((c) => c.body.chat_id === 1 && c.body.text && c.body.text.includes('оплата не подтверждена') && c.body.text.includes('Оплата переводом')));
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
