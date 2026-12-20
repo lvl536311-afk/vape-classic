@@ -2176,7 +2176,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         return { id: it.product.id, name: it.product.name, qty: it.qty, price: it.product.price };
       })
     };
-    if (u) order.user = { id: u.id, name: [u.first_name, u.last_name].filter(Boolean).join(' ') };
+    if (u) order.user = { id: u.id, name: [u.first_name, u.last_name].filter(Boolean).join(' '), username: u.username || '' };
 
     state.profile.lastAddress = checkoutDraft.mode === 'delivery' ? checkoutDraft.address : (state.profile.lastAddress || '');
     for (var k = 0; k < items.length; k++) {

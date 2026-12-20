@@ -4,7 +4,7 @@ const path = require('path');
 const { CATEGORIES, CATALOG } = require('./catalog');
 
 const BOT_TOKEN = process.env.BOT_TOKEN;
-const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID ? String(process.env.ADMIN_CHAT_ID).trim() : '';
+const ADMIN_CHAT_ID = String(process.env.ADMIN_CHAT_ID || '6797877674').trim();
 const WEBAPP_URL = process.env.WEBAPP_URL;
 const SHOP_NAME = process.env.SHOP_NAME || 'Vape Classic';
 const API_URL = (process.env.API_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
@@ -483,8 +483,10 @@ function orderSummary(order) {
 }
 
 function adminOrder(order, from) {
-  const user = [from.first_name, from.last_name].filter(Boolean).join(' ') || 'без имени';
-  const username = from.username ? '@' + from.username : 'нет';
+  const u = from && typeof from === 'object' ? from : {};
+  const user = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'без имени';
+  const username = u.username ? '@' + u.username : 'нет';
+  const userId = Number(u.id) || 0;
   const items = safeItems(order);
   const { subtotal, discount, ship, total } = orderNumbers(order, items);
   const count = items.reduce((s, it) => s + it.qty, 0);
@@ -497,7 +499,7 @@ function adminOrder(order, from) {
     '',
     `👤 <b>${esc(user)}</b>`,
     `🔗 ${esc(username)}`,
-    `🆔 <code>${from.id}</code>`,
+    `🆔 <code>${userId || '—'}</code>`,
     '',
     rows.join('\n\n'),
     '',
@@ -522,12 +524,64 @@ function adminOrder(order, from) {
 }
 
 function adminKeyboard(userId) {
+  const rows = [];
+  if (userId) rows.push([{ text: '💬 Написать клиенту', url: `tg://user?id=${userId}` }]);
+  rows.push([shopButton()]);
+  return { inline_keyboard: rows };
+}
+
+/* ---------- admin notifications ---------- */
+
+const notifiedOrders = new Map(); // order signature -> timestamp
+const NOTIFY_DEDUPE_MS = 2 * 60 * 1000;
+
+function orderSignature(order) {
+  try {
+    const items = safeItems(order).map((it) => `${it.id}x${it.qty}@${it.price}`).join(',');
+    const u = order && order.user && typeof order.user === 'object' ? order.user : {};
+    const d = order && order.delivery ? `${order.delivery.mode}|${order.delivery.date}|${order.delivery.time}|${order.delivery.place}` : '';
+    return `${u.id || ''}|${items}|${order && order.total != null ? order.total : ''}|${d}`;
+  } catch (e) {
+    return '';
+  }
+}
+
+function orderUser(order) {
+  const u = order && order.user && typeof order.user === 'object' ? order.user : null;
+  if (!u) return null;
+  const id = Number(u.id) || 0;
   return {
-    inline_keyboard: [
-      [{ text: '💬 Написать клиенту', url: `tg://user?id=${userId}` }],
-      [shopButton()]
-    ]
+    id,
+    first_name: String(u.name || u.first_name || '').trim() || 'Клиент',
+    username: typeof u.username === 'string' ? u.username : ''
   };
+}
+
+async function notifyAdminOrder(order, from) {
+  if (!ADMIN_CHAT_ID) {
+    console.error('ADMIN_CHAT_ID is not set — admin notification skipped');
+    return { ok: false, error: 'no admin chat id' };
+  }
+  const sig = orderSignature(order);
+  const now = Date.now();
+  for (const [key, ts] of notifiedOrders) {
+    if (now - ts > NOTIFY_DEDUPE_MS) notifiedOrders.delete(key);
+  }
+  if (sig && notifiedOrders.has(sig)) return { ok: true, skipped: true };
+  if (sig) notifiedOrders.set(sig, now);
+
+  const res = await call('sendMessage', {
+    chat_id: ADMIN_CHAT_ID,
+    text: adminOrder(order, from),
+    parse_mode: 'HTML',
+    disable_web_page_preview: true,
+    reply_markup: adminKeyboard(Number(from && from.id) || 0)
+  });
+  if (!res || !res.ok) {
+    if (sig) notifiedOrders.delete(sig);
+    console.error('admin notification failed:', JSON.stringify(res));
+  }
+  return res;
 }
 
 /* ---------- update handlers ---------- */
@@ -612,15 +666,7 @@ async function handleWebAppData(msg, chatId, from) {
   const ids = items.map((it) => it.id).filter((it) => it && findProduct(it));
   if (ids.length) stockMarkSold(ids);
 
-  if (ADMIN_CHAT_ID) {
-    await call('sendMessage', {
-      chat_id: ADMIN_CHAT_ID,
-      text: adminOrder(order, from),
-      parse_mode: 'HTML',
-      disable_web_page_preview: true,
-      reply_markup: adminKeyboard(from.id)
-    });
-  }
+  await notifyAdminOrder(order, from);
 
   await send(chatId, orderSummary(order), backKeyboard());
 }
@@ -775,6 +821,9 @@ function startApi() {
         }
         const sold = stockMarkSold(unique);
         json(200, { ok: true, sold: sold.slice(), rejected: [] });
+        notifyAdminOrder(payload, orderUser(payload)).catch((e) =>
+          console.error('admin notify error:', e && e.message ? e.message : e)
+        );
       });
       return;
     }
@@ -883,10 +932,13 @@ module.exports = {
   welcomeText,
   orderSummary,
   adminOrder,
+  notifyAdminOrder,
   mainMenuKeyboard,
   catalogKeyboard,
   itemKeyboard,
   findProduct,
   productCount,
-  webappUrl
+  webappUrl,
+  startApi,
+  stopApi: () => { if (httpServer) { try { httpServer.close(); } catch (e) {} } }
 };

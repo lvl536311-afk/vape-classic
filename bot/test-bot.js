@@ -137,6 +137,33 @@ function reset() { calls.length = 0; }
   await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, text: '/catalog' } });
   ok('/catalog', last().body.text.includes('Одноразки'));
 
+  const apiOrder = {
+    type: 'order',
+    total: 1200,
+    subtotal: 1200,
+    discount: 0,
+    ship: 0,
+    delivery: { mode: 'pickup', place: 'Самовывоз', date: '21 декабря', time: '18:00' },
+    items: [{ id: 'p2', name: 'API order item', qty: 1, price: 1200 }],
+    user: { id: 777, name: 'Bob Buyer', username: 'bob' }
+  };
+  reset();
+  await bot.notifyAdminOrder(apiOrder, { id: 777, first_name: 'Bob Buyer', username: 'bob' });
+  const apiAdminMsg = calls.find((c) => c.body.chat_id === '999');
+  ok('api order -> admin', !!apiAdminMsg && apiAdminMsg.body.text.includes('API order item'));
+  ok('api order admin keyboard has client link', apiAdminMsg.body.reply_markup.inline_keyboard[0][0].url === 'tg://user?id=777');
+
+  reset();
+  await bot.handleUpdate({
+    message: {
+      chat: { id: 777, type: 'private' },
+      from: { id: 777, first_name: 'Bob Buyer', username: 'bob' },
+      web_app_data: { data: JSON.stringify(apiOrder) }
+    }
+  });
+  ok('duplicate order notifies admin once', !calls.some((c) => c.body.chat_id === '999'));
+  ok('duplicate order still sends client summary', calls.some((c) => c.body.chat_id === 777 && c.body.text.includes('Ваш заказ')));
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
