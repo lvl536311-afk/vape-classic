@@ -519,6 +519,9 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   .modal-visual{height:240px}
   .drawer{width:100vw;border-left:none}
 }
+@media (max-width:760px),(pointer:coarse){
+  .searchbar input,.promo-form input,.ck-address input{font-size:16px}
+}
 @media (max-width:400px){
   .grid{grid-template-columns:1fr 1fr;gap:10px}
   .logo small{display:none}
@@ -2331,6 +2334,8 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   }
 
   /* ---------- checkout: place + next-day time slot ---------- */
+  var SHOP_CITY = 'Ярославль';
+  var CITY_BBOX = '39.6,57.45~40.2,57.8';
   var PICKUP_POINTS = [
     { id: 'pp1', name: 'Vape Classic · Бабича', addr: 'ул. Бабича, 17к2', hours: '10:00 — 22:00' }
   ];
@@ -2394,15 +2399,29 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     var box = $('#ckSuggest');
     if (box) box.innerHTML = '';
   }
-  function renderSuggest(items) {
+  function suggestText(it) {
+    var title = it.title && it.title.text ? it.title.text : (it.text || '');
+    var sub = it.subtitle && it.subtitle.text ? it.subtitle.text : '';
+    return { title: title, sub: sub };
+  }
+  function inShopCity(it) {
+    var t = suggestText(it);
+    var hay = (t.title + ', ' + t.sub).toLowerCase();
+    return hay.indexOf(SHOP_CITY.toLowerCase()) >= 0;
+  }
+  function renderSuggest(items, outOfCity) {
     var box = $('#ckSuggest');
     if (!box) return;
-    if (!items.length) { box.innerHTML = '<div class="hint">Ничего не найдено — уточните адрес</div>'; return; }
+    if (!items.length) {
+      box.innerHTML = '<div class="hint">' + (outOfCity ? 'Доставляем только по Ярославлю' : 'Ничего не найдено — уточните адрес') + '</div>';
+      return;
+    }
     var html = '';
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
-      var title = it.title && it.title.text ? it.title.text : (it.text || '');
-      var sub = it.subtitle && it.subtitle.text ? it.subtitle.text : '';
+      var tt = suggestText(it);
+      var title = tt.title;
+      var sub = tt.sub;
       html += '<button type="button" data-suggest="' + esc(title + (sub ? ', ' + sub : '')) + '">' +
         '<b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</button>';
     }
@@ -2413,7 +2432,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     if (!box) return;
     if (!query || query.trim().length < 3) { clearSuggest(); return; }
     var seq = ++suggestSeq;
-    var url = 'https://suggest-maps.yandex.ru/suggest-geo?v=9&search_type=all&lang=ru_RU&part=' + encodeURIComponent(query.trim());
+    var url = 'https://suggest-maps.yandex.ru/suggest-geo?v=9&search_type=all&lang=ru_RU&bbox=' + CITY_BBOX + '&part=' + encodeURIComponent(query.trim());
     fetch(url, { mode: 'cors' })
       .then(function (r) { return r.text(); })
       .then(function (text) {
@@ -2422,8 +2441,9 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         var end = text.lastIndexOf(')');
         var json = start >= 0 && end > start ? text.slice(start + 1, end) : text;
         var data = JSON.parse(json);
-        var items = (data.results || []).filter(function (r) { return r.type === 'toponym' || r.type === 'business'; }).slice(0, 6);
-        renderSuggest(items);
+        var all = (data.results || []).filter(function (r) { return r.type === 'toponym' || r.type === 'business'; });
+        var items = all.filter(inShopCity).slice(0, 6);
+        renderSuggest(items, !items.length && all.length > 0);
       })
       .catch(function () {
         if (seq !== suggestSeq) return;
@@ -2458,7 +2478,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     if (mode === 'delivery') {
       placeHtml =
         '<div class="ck-address">' +
-        '<input id="ckAddress" type="text" placeholder="Город, улица, дом, квартира" value="' + esc(checkoutDraft.address) + '" autocomplete="off">' +
+        '<input id="ckAddress" type="text" placeholder="Ярославль: улица, дом, квартира" value="' + esc(checkoutDraft.address) + '" autocomplete="off">' +
         '<div class="ck-suggest" id="ckSuggest"></div>' +
         '</div>' +
         '<div class="ck-map" id="ckMap">' + mapHtml(checkoutDraft.address) + '</div>';
