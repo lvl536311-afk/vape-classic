@@ -1034,10 +1034,12 @@ function isAdmin(chatId) {
 function adminScheduleText() {
   const days = scheduleDays();
   const lines = [
-    '🛠 <b>Админ-панель · график развозки</b>',
+    '🛠 <b>Админ-панель</b>',
     LINE,
     '',
-    'Выберите день, чтобы закрыть или открыть интервалы:',
+    '🧾 <b>Заказы</b> — отметить доставку, отменить или вернуть в работу.',
+    '',
+    '🗓 <b>График развозки</b> — выберите день, чтобы закрыть или открыть интервалы:',
     ''
   ];
   for (const key of days) {
@@ -1057,6 +1059,7 @@ function adminScheduleKeyboard() {
     const mark = free === 0 ? '⛔' : free < SLOT_TIMES.length ? '🟡' : '🟢';
     rows.push([{ text: `${mark} ${dayLabelShort(key)} · свободно ${free}`, callback_data: 'adm:day:' + key }]);
   }
+  rows.push([{ text: '🧾 Заказы', callback_data: 'adm:orders' }]);
   rows.push([{ text: '🔄 Обновить', callback_data: 'adm:refresh' }]);
   return { inline_keyboard: rows };
 }
@@ -1120,6 +1123,81 @@ function adminDayBulk(key, mode) {
   return { ok: true };
 }
 
+/* ---------- admin panel: orders ---------- */
+
+function statusMark(rec) {
+  switch (rec && rec.status) {
+    case 'new': return '🆕';
+    case 'awaiting_payment': return '⏳';
+    case 'payment_review': return '🔎';
+    case 'paid': return '✅';
+    case 'delivered': return '📦';
+    case 'cancelled': return '🚫';
+    case 'rejected': return '❌';
+    default: return '•';
+  }
+}
+
+function adminOrdersList() {
+  const all = ordersLoad().slice().reverse();
+  const active = all.filter((o) => orderIsActive(o));
+  const delivered = all.filter((o) => o.status === 'delivered').slice(0, 10);
+  return { active, delivered, shown: active.concat(delivered) };
+}
+
+function adminOrdersText() {
+  const { active, delivered } = adminOrdersList();
+  return [
+    '🧾 <b>Заказы</b>',
+    LINE,
+    '',
+    `В работе: <b>${active.length}</b> · доставлено: <b>${delivered.length}</b>`,
+    '',
+    '<i>Нажмите на заказ, чтобы отметить доставку, отменить или вернуть в работу.</i>'
+  ].join('\n');
+}
+
+function adminOrdersKeyboard() {
+  const { shown } = adminOrdersList();
+  const rows = shown.slice(0, 20).map((o) => [{
+    text: `${statusMark(o)} #${o.id} · ${money(o.total)} · ${STATUS_LABEL[o.status] || o.status}`,
+    callback_data: 'adm:order:' + o.id
+  }]);
+  if (!rows.length) rows.push([{ text: 'Заказов пока нет', callback_data: 'adm:orders' }]);
+  rows.push([{ text: '⬅️ В админ-панель', callback_data: 'adm:refresh' }]);
+  return { inline_keyboard: rows };
+}
+
+function adminOrderViewText(rec) {
+  const lines = [orderSummary(rec)];
+  const who = [];
+  if (rec.userName) who.push('👤 ' + esc(rec.userName));
+  if (rec.username) who.push('🔗 @' + esc(rec.username));
+  if (rec.userId != null) who.push('🆔 <code>' + esc(rec.userId) + '</code>');
+  if (who.length) lines.push('', who.join(' · '));
+  const earn = bonusEarnOf(rec);
+  if (rec.status === 'delivered') {
+    lines.push('', `📦 Доставлен. Бонусы клиенту: <b>${money(earn)}</b>.`);
+    lines.push('<i>Если бонусы уже получены клиентом, возврат в работу их не отзывает.</i>');
+  } else if (earn > 0) {
+    lines.push('', `🎁 После доставки клиенту: <b>${money(earn)}</b> бонусов.`);
+  }
+  return lines.join('\n');
+}
+
+function adminOrderViewKeyboard(rec) {
+  const rows = [];
+  if (orderIsActive(rec)) {
+    rows.push([{ text: '📦 Доставлен', callback_data: 'deliver:' + rec.id }]);
+    rows.push([{ text: '🚫 Отменить заказ', callback_data: 'cancelsure:' + rec.id }]);
+  } else if (rec.status === 'delivered') {
+    rows.push([{ text: '↩️ Вернуть в работу', callback_data: 'undeliver:' + rec.id }]);
+  }
+  if (rec.userId) rows.push([{ text: '💬 Написать клиенту', url: `tg://user?id=${rec.userId}` }]);
+  rows.push([{ text: '⬅️ К заказам', callback_data: 'adm:orders' }]);
+  return { inline_keyboard: rows };
+}
+
 function adminNotifyScheduleChange(text) {
   if (!ADMIN_CHAT_ID) return Promise.resolve(null);
   return send(ADMIN_CHAT_ID, text);
@@ -1175,6 +1253,24 @@ async function handleCallback(q) {
     if (action === 'refresh' || action === 'days') {
       await answerCallback(q);
       await openAdminPanel(chatId, messageId);
+      return;
+    }
+
+    if (action === 'orders') {
+      await answerCallback(q);
+      await editOrSend(chatId, messageId, adminOrdersText(), adminOrdersKeyboard());
+      return;
+    }
+
+    if (action === 'order') {
+      const rec = orderById(parts[2] || '');
+      if (!rec) {
+        await answerCallback(q, 'Заказ не найден', true);
+        await editOrSend(chatId, messageId, adminOrdersText(), adminOrdersKeyboard());
+        return;
+      }
+      await answerCallback(q);
+      await editOrSend(chatId, messageId, adminOrderViewText(rec), adminOrderViewKeyboard(rec));
       return;
     }
 
@@ -1461,12 +1557,7 @@ async function handleCallback(q) {
     orderUpdate(rec.id, { status: 'delivered', deliveredAt: Date.now() });
     const earn = bonusEarnOf(rec);
     await answerCallback(q, earn > 0 ? `Доставлен · бонусы ${earn} ₽` : 'Заказ доставлен');
-    await editOrSend(
-      chatId,
-      messageId,
-      `📦 <b>Заказ #${esc(rec.id)} доставлен</b>\n${LINE}\n\n🎁 Бонусы клиенту: <b>${money(earn)}</b>`,
-      adminOrderKeyboard(rec, rec.userId)
-    );
+    await editOrSend(chatId, messageId, adminOrderViewText(rec), adminOrderViewKeyboard(rec));
     if (rec.userId) {
       const kb = earn > 0
         ? { inline_keyboard: [[{ text: `🎁 Получить ${earn} бонусов`, web_app: { url: bonusLink(rec, earn) } }]] }
@@ -1478,6 +1569,26 @@ async function handleCallback(q) {
         kb
       );
     }
+    return;
+  }
+
+  if (data.startsWith('undeliver:')) {
+    const rec = orderById(data.slice(10));
+    if (!rec) {
+      await answerCallback(q, 'Заказ не найден', true);
+      return;
+    }
+    if (!isAdmin(chatId)) {
+      await answerCallback(q, 'Только для администратора', true);
+      return;
+    }
+    if (rec.status !== 'delivered') {
+      await answerCallback(q, 'Заказ ещё не доставлен', true);
+      return;
+    }
+    orderUpdate(rec.id, { status: 'paid', deliveredAt: null });
+    await answerCallback(q, 'Заказ возвращён в работу');
+    await editOrSend(chatId, messageId, adminOrderViewText(rec), adminOrderViewKeyboard(rec));
     return;
   }
 
