@@ -39,11 +39,14 @@ function reset() { calls.length = 0; }
 
   reset();
   await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1, first_name: 'Ann' }, text: '/start' } });
-  ok('/start sends message', last().method === 'sendMessage' && last().body.text.includes('VAPE CLASSIC'));
-  const kb = last().body.reply_markup.inline_keyboard;
+  const welcome = calls.find((c) => c.body.text && c.body.text.includes('VAPE CLASSIC'));
+  ok('/start sends message', !!welcome);
+  const kb = welcome.body.reply_markup.inline_keyboard;
   ok('/start has shop button', kb[0][0].web_app.url.includes('api=https'));
   const catBtns = kb.flat().filter((b) => b.callback_data && b.callback_data.startsWith('cat:'));
   ok('/start has 7 categories', catBtns.length === 7, catBtns.length);
+  const replyKb = calls.find((c) => c.body.reply_markup && c.body.reply_markup.keyboard);
+  ok('/start sends shop reply keyboard', !!replyKb && replyKb.body.reply_markup.keyboard[0][0].web_app.url.includes('api=https'), JSON.stringify(replyKb && replyKb.body.reply_markup));
 
   reset();
   await bot.handleUpdate({ message: { chat: { id: 1, type: 'private' }, from: { id: 1 }, text: '/start@OtherBot' } });
@@ -98,6 +101,7 @@ function reset() { calls.length = 0; }
   reset();
   await bot.handleUpdate({ message: { chat: { id: -100, type: 'group' }, from: { id: 3 }, text: '/start@VapeClassicbot' } });
   ok('group /start@bot handled', last().method === 'sendMessage');
+  ok('group /start has no reply keyboard', !calls.some((c) => c.body.reply_markup && c.body.reply_markup.keyboard));
 
   reset();
   await bot.handleUpdate({

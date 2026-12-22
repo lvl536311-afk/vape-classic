@@ -940,21 +940,24 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 
   function pushOrder(order, onDone) {
     var url = apiUrl('/api/order');
-    if (!url || !window.fetch) { onDone(true, [], null, ''); return; }
+    if (!url || !window.fetch) { onDone(false, [], null, '', 'offline'); return; }
     fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(order)
     })
-      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
       .then(function (data) {
         if (data && data.sold) applySold(data.sold);
         if (data && data.schedule) applySchedule(data.schedule);
         if (data && data.slotBusy) { onDone(false, [], null, '', 'slot'); return; }
         var rejected = (data && data.rejected) || [];
-        onDone(!data || data.ok !== false, rejected, (data && data.orderId) || null, (data && data.cancelToken) || '');
+        if (rejected.length) { onDone(false, rejected, null, ''); return; }
+        if (data && data.ok && data.orderId) { onDone(true, [], data.orderId, data.cancelToken || ''); return; }
+        // Сервер недоступен или ответил ошибкой — заказ ещё не принят.
+        onDone(false, [], null, '', 'offline');
       })
-      .catch(function () { onDone(true, [], null, ''); });
+      .catch(function () { onDone(false, [], null, '', 'offline'); });
   }
 
   function cancelOrderRemote(order, onDone) {
@@ -2897,14 +2900,17 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     if (u) order.user = { id: u.id, name: [u.first_name, u.last_name].filter(Boolean).join(' '), username: u.username || '' };
 
     state.profile.lastAddress = checkoutDraft.mode === 'delivery' ? checkoutDraft.address : (state.profile.lastAddress || '');
-    for (var k = 0; k < items.length; k++) {
-      var soldId = items[k].product.id;
-      if (state.sold.indexOf(soldId) === -1) state.sold.push(soldId);
-    }
-    save('vapor.sold', state.sold);
 
-    pushOrder(order, function (ok, rejected, orderId, cancelToken, slotError) {
-      if (slotError === 'slot') {
+    var orderIds = items.map(function (it) { return it.product.id; });
+    function markOrderedSold() {
+      for (var k = 0; k < orderIds.length; k++) {
+        if (state.sold.indexOf(orderIds[k]) === -1) state.sold.push(orderIds[k]);
+      }
+      save('vapor.sold', state.sold);
+    }
+
+    pushOrder(order, function (ok, rejected, orderId, cancelToken, reason) {
+      if (reason === 'slot') {
         toast('Это время только что заняли — выберите другое');
         ensureCheckoutDraft();
         renderCheckout();
@@ -2918,16 +2924,23 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         updateCartUI();
         return;
       }
-      if (!orderId && tg && tg.sendData) {
-        try {
-          tg.sendData(JSON.stringify(order));
-        } catch (e) { toast('Не удалось отправить заказ'); return; }
+      var delivered = !!orderId;
+      if (!delivered && tg && tg.sendData) {
+        try { tg.sendData(JSON.stringify(order)); delivered = true; } catch (e) { delivered = false; }
       }
+      // Внутри Telegram заказ обязан уйти либо в API, либо через sendData.
+      // Если не вышло — не притворяемся, что всё оформлено, и не чистим корзину.
+      if (!delivered && tg) {
+        toast('Заказ не отправлен. Откройте магазин кнопкой «Открыть магазин» внизу чата с ботом и оформите заказ ещё раз.');
+        haptic('light');
+        return;
+      }
+      markOrderedSold();
       if (orderId) refreshOrderStatus(orderId, cancelToken);
       markSlotLocal(checkoutDraft.date, checkoutDraft.time, 'taken');
       toast(payment === 'transfer'
         ? 'Заказ оформлен — пришлите скриншот оплаты в чат с ботом'
-        : (orderId || (tg && tg.sendData) ? 'Заказ отправлен в Telegram' : 'Заказ оформлен! (демо-режим)'));
+        : (delivered ? 'Заказ отправлен в Telegram' : 'Заказ оформлен! (демо-режим)'));
       addOrder(order, orderId, cancelToken);
       haptic('heavy');
       var cb = $('#confirmOrderBtn') || $('#checkoutBtn');

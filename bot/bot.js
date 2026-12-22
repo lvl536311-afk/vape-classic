@@ -504,6 +504,17 @@ function shopButton() {
   return { text: '🛍  Открыть магазин', web_app: { url: webappUrl() } };
 }
 
+// Кнопка магазина на нижней клавиатуре чата: мини-апп, открытый из неё,
+// может отправить заказ боту через Telegram.WebApp.sendData (web_app_data).
+// Из inline-кнопок и кнопки меню это невозможно.
+function shopReplyKeyboard() {
+  return {
+    keyboard: [[{ text: '🛍 Открыть магазин', web_app: { url: webappUrl() } }]],
+    resize_keyboard: true,
+    is_persistent: true
+  };
+}
+
 function menuButton() {
   return { text: '⬅️  В меню', callback_data: 'menu' };
 }
@@ -1603,6 +1614,7 @@ async function handleUpdate(update) {
     }
     if (cmd === 'start' || cmd === 'menu') {
       await send(chatId, welcomeText(from), mainMenuKeyboard());
+      if (isPrivate) await send(chatId, '🛍 Магазин всегда под рукой — кнопка внизу чата:', shopReplyKeyboard());
       return;
     }
     if (cmd === 'catalog' || cmd === 'shop') {
@@ -1934,8 +1946,20 @@ async function main() {
   });
 
   await call('setChatMenuButton', {
-    menu_button: { type: 'web_app', text: 'Магазин', web_app: { url: webappUrl() } }
+    menu_button: API_URL
+      ? { type: 'web_app', text: 'Магазин', web_app: { url: webappUrl() } }
+      // Без публичного API заказ из мини-аппа может уйти только через
+      // sendData, а он доступен лишь при запуске с кнопки клавиатуры.
+      : { type: 'commands' }
   });
+
+  const admin = await call('getChat', { chat_id: ADMIN_CHAT_ID }, true);
+  if (!admin.ok) {
+    console.error('ADMIN_CHAT_ID недоступен: заказы не будут приходить администратору. Проверьте секрет ADMIN_CHAT_ID (узнать id: команда /id в боте).');
+  }
+  if (!API_URL) {
+    console.log('API_URL не задан: мини-апп принимает заказы только через кнопку «Открыть магазин» на нижней клавиатуре чата.');
+  }
 
   await poll();
 }
@@ -1957,6 +1981,7 @@ module.exports = {
   notifyAdminOrder,
   payDetailsText,
   mainMenuKeyboard,
+  shopReplyKeyboard,
   catalogKeyboard,
   itemKeyboard,
   clientOrderKeyboard,
