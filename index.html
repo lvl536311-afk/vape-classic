@@ -298,6 +298,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 .ci-info span{font-size:12px;color:var(--muted);font-weight:700}
 .qty{display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px}
 .qty button{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--ink);transition:.18s;font-size:15px;font-weight:700}
+.qty button[disabled]{opacity:.3;pointer-events:none}
 .qty button:hover{background:var(--bg)}
 .qty span{min-width:20px;text-align:center;font-size:13px;font-weight:800}
 .cart-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:var(--muted);padding:40px 0;font-weight:600}
@@ -2127,16 +2128,22 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     if (isSold(id)) return null;
     return findProduct(id);
   }
+  function stockOf(p) {
+    var n = Number(p && p.stock);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 1;
+  }
 
   /* ---------- cart ---------- */
   function addToCart(id, silent) {
     if (isSold(id)) { toast('Товар уже продан'); return; }
+    var p = findProduct(id);
+    var max = stockOf(p);
+    if ((state.cart[id] || 0) >= max) { toast(max > 1 ? 'Больше нет в наличии' : 'Это последняя штука — уже в корзине'); return; }
     state.cart[id] = (state.cart[id] || 0) + 1;
     save('vapor.cart', state.cart);
     updateCartUI();
     haptic('medium');
     if (!silent) {
-      var p = findProduct(id);
       toast((p ? p.name : 'Товар') + ' — в корзине');
     }
   }
@@ -2198,7 +2205,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       html += '<div class="cart-item" style="animation-delay:' + i * 30 + 'ms">' +
         '<div class="thumb" style="--c1:' + p.colors[0] + ';--c2:' + p.colors[1] + '">' + productSVG(p) + photoTag(p) + '</div>' +
         '<div class="ci-info"><b>' + esc(p.name) + '</b><span>' + money(p.price) + '</span></div>' +
-        '<div class="qty"><button data-dec="' + p.id + '" aria-label="Меньше">−</button><span>' + it.qty + '</span><button data-inc="' + p.id + '" aria-label="Больше">+</button></div>' +
+        '<div class="qty"><button data-dec="' + p.id + '" aria-label="Меньше">−</button><span>' + it.qty + '</span><button data-inc="' + p.id + '" aria-label="Больше"' + (it.qty >= stockOf(p) ? ' disabled' : '') + '>+</button></div>' +
         '</div>';
     }
     $('#cartList').innerHTML = html;
@@ -3358,7 +3365,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       (flavorHtml ? '<div class="flavors">' + flavorHtml + '</div>' : '') +
       modalVariantsHtml(p) +
       '<div class="modal-foot"><div class="modal-price"><b>' + money(p.price) + '</b>' + (p.old ? '<s>' + money(p.old) + '</s>' : '') + '</div>' +
-      '<button class="btn primary" data-add="' + p.id + '">' + (qty ? 'В корзине: ' + qty + ' · ещё' : 'В корзину') + '</button></div>' +
+      '<button class="btn primary" data-add="' + p.id + '">' + (qty ? 'В корзине: ' + qty + (qty < stockOf(p) ? ' · ещё' : '') : 'В корзину') + '</button></div>' +
       '</div>';
 
     $('#productModal').classList.add('show');
@@ -3483,7 +3490,8 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       if ($('#productModal').classList.contains('show')) {
         var pid = addBtn.getAttribute('data-add');
         var qtyNow = state.cart[pid] || 0;
-        addBtn.textContent = 'В корзине: ' + qtyNow + ' · ещё';
+        var pNow = findProduct(pid);
+        addBtn.textContent = 'В корзине: ' + qtyNow + (pNow && qtyNow < stockOf(pNow) ? ' · ещё' : '');
       }
       return;
     }
