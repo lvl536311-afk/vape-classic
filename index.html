@@ -2552,6 +2552,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       openPayNo = null;
       releaseSold(o.items ? o.items.map(function (it) { return it.id; }) : []);
       if (o.bonusUsed) bonusAdd(o.bonusUsed, 'refund-' + o.no);
+      if (o.delivery && o.delivery.date && o.delivery.time) markSlotLocal(o.delivery.date, o.delivery.time, null);
       toast('Заказ отменён');
       haptic('medium');
       syncStock();
@@ -2853,6 +2854,10 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   // schedule: { 'YYYY-MM-DD': { 'HH:MM': 'taken' | 'blocked' } }
   var scheduleDays = [];
   var scheduleMap = {};
+  // интервалы, занятые заказами этого устройства (когда API недоступен)
+  var localTaken = load('vapor.slots', {});
+  if (!localTaken || typeof localTaken !== 'object') localTaken = {};
+  var scheduleSynced = false;
   var checkoutDraft = { mode: 'delivery', address: '', phone: '', point: 'pp1', date: '', time: '12:30', payment: 'cash' };
 
   var MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -2886,6 +2891,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   function applySchedule(map, today) {
     var changed = false;
     if (map && typeof map === 'object') {
+      scheduleSynced = true;
       var keys = Object.keys(map).sort();
       if (keys.length) {
         var first = scheduleDays.length ? scheduleDays.join(',') : '';
@@ -2920,7 +2926,9 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   }
   function slotTaken(key, time) {
     var day = scheduleMap[key];
-    return !!(day && day[time]);
+    if (day && day[time]) return true;
+    if (scheduleSynced) return false; // сервер уже знает про занятые интервалы
+    return !!(localTaken[key] && localTaken[key][time]);
   }
   function slotBlocked(key, time) {
     var day = scheduleMap[key];
@@ -2950,6 +2958,18 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     if (!scheduleMap[key]) scheduleMap[key] = {};
     if (state) scheduleMap[key][time] = state;
     else delete scheduleMap[key][time];
+    if (!localTaken[key]) localTaken[key] = {};
+    if (state === 'taken') localTaken[key][time] = 1;
+    else delete localTaken[key][time];
+    save('vapor.slots', localTaken);
+  }
+  function pruneLocalTaken() {
+    var today = dateKeyOf(new Date());
+    var changed = false;
+    for (var k in localTaken) {
+      if (k < today) { delete localTaken[k]; changed = true; }
+    }
+    if (changed) save('vapor.slots', localTaken);
   }
 
   function mapHtml(address) {
@@ -3725,6 +3745,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   }
 
   /* ---------- init ---------- */
+  pruneLocalTaken();
   (function initBonusLink() {
     try {
       var url = new URL(window.location.href);
