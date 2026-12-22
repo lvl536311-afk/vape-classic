@@ -548,6 +548,23 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 .bonus-rules ul{list-style:none}
 .bonus-rules li{position:relative;padding-left:15px;font-size:12px;color:var(--muted);font-weight:600;line-height:1.55;margin-top:6px}
 .bonus-rules li::before{content:'';position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px rgba(201,244,90,.35)}
+.bonus-tabs{display:flex;gap:6px;padding:12px 16px 0}
+.bonus-tab{flex:1;padding:10px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);
+  font-size:12.5px;font-weight:800;color:var(--ink-soft);transition:.18s var(--ease)}
+.bonus-tab:hover{border-color:var(--line-2)}
+.bonus-tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 16px 8px}
+.wheel{position:relative;width:260px;height:260px;max-width:72vw;max-height:72vw}
+.wheel-disc{position:absolute;inset:0;border-radius:50%;border:6px solid var(--ink);
+  box-shadow:0 18px 40px -22px rgba(16,16,20,.6),inset 0 0 0 4px #fff;
+  transition:transform 4.4s cubic-bezier(.16,.75,.2,1)}
+.wheel-label{position:absolute;left:50%;top:50%;width:64px;margin-left:-32px;margin-top:-8px;
+  text-align:center;font-size:12px;font-weight:800;line-height:16px;pointer-events:none;white-space:nowrap}
+.wheel-pointer{position:absolute;left:50%;top:-7px;transform:translateX(-50%);width:0;height:0;z-index:3;
+  border-left:11px solid transparent;border-right:11px solid transparent;border-top:16px solid var(--ink);
+  filter:drop-shadow(0 3px 4px rgba(16,16,20,.35))}
+.wheel-hub{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;
+  background:var(--ink);border:4px solid #fff;z-index:2;box-shadow:0 4px 10px rgba(16,16,20,.3)}
 
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,20px);
@@ -2677,12 +2694,6 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     if (!panel) return;
     var bal = bonusBalance();
     var exp = bonusNearestExpiry();
-    var rows = '';
-    for (var i = 0; i < PRODUCTS.length; i++) {
-      if (isSold(PRODUCTS[i].id)) continue;
-      rows += bonusProductRow(PRODUCTS[i]);
-    }
-    if (!rows) rows = '<div class="pf-empty">Все товары проданы — загляните позже</div>';
     panel.innerHTML =
       '<div class="sup-hero">' +
       '<button class="modal-close" data-close="bonus" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
@@ -2694,7 +2705,21 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       '<b>' + money(bal) + '</b>' +
       '<i>1 бонус = 1 ₽ · оплатить можно до 50% заказа' + (exp ? ' · ближайшие сгорят ' + fmtDate(exp) : '') + '</i>' +
       '</div>' +
-      '<div class="sup-list">' +
+      '<div class="bonus-tabs">' +
+      '<button type="button" class="bonus-tab' + (bonusTab === 'bonus' ? ' active' : '') + '" data-bonus-tab="bonus">Бонусы</button>' +
+      '<button type="button" class="bonus-tab' + (bonusTab === 'wheel' ? ' active' : '') + '" data-bonus-tab="wheel">Колесо фортуны</button>' +
+      '</div>' +
+      (bonusTab === 'wheel' ? wheelHtml() : bonusProductsHtml());
+  }
+
+  function bonusProductsHtml() {
+    var rows = '';
+    for (var i = 0; i < PRODUCTS.length; i++) {
+      if (isSold(PRODUCTS[i].id)) continue;
+      rows += bonusProductRow(PRODUCTS[i]);
+    }
+    if (!rows) rows = '<div class="pf-empty">Все товары проданы — загляните позже</div>';
+    return '<div class="sup-list">' +
       '<div class="pf-section"><h4>Товары за бонусы · в наличии</h4>' + rows + '</div>' +
       '</div>' +
       '<div class="pf-section"><h4>Промокод</h4><div class="promo-box"><div class="promo-active">' +
@@ -2707,6 +2732,98 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       '<li>Бонусы действуют 30 дней с момента начисления.</li>' +
       '<li>За отменённый или невыполненный заказ бонусы не начисляются.</li>' +
       '</ul></div></div>';
+  }
+
+  /* ---------- bonuses: daily wheel ---------- */
+  var bonusTab = 'bonus';
+  var wheelBusy = false;
+  var WHEEL_PRIZES = [
+    { label: '5 ₽', amount: 5, weight: 30 },
+    { label: 'пусто', amount: 0, weight: 26 },
+    { label: '10 ₽', amount: 10, weight: 16 },
+    { label: '5 ₽', amount: 5, weight: 12 },
+    { label: '25 ₽', amount: 25, weight: 8 },
+    { label: 'пусто', amount: 0, weight: 5 },
+    { label: '50 ₽', amount: 50, weight: 2.5 },
+    { label: '100 ₽', amount: 100, weight: 0.5 }
+  ];
+  var WHEEL_COLORS = [
+    { bg: 'var(--accent)', fg: 'var(--accent-ink)' },
+    { bg: '#ffffff', fg: 'var(--ink)' },
+    { bg: 'var(--accent)', fg: 'var(--accent-ink)' },
+    { bg: '#ffffff', fg: 'var(--ink)' },
+    { bg: 'var(--ink)', fg: '#ffffff' },
+    { bg: '#ffffff', fg: 'var(--ink)' },
+    { bg: 'var(--accent)', fg: 'var(--accent-ink)' },
+    { bg: '#ffffff', fg: 'var(--ink)' }
+  ];
+
+  function todayStamp() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function wheelLastKey() { return 'vapor.wheel.' + bonusOwner(); }
+  function wheelLastSpin() { return load(wheelLastKey(), ''); }
+
+  function pickWheelPrize() {
+    var total = 0;
+    var i;
+    for (i = 0; i < WHEEL_PRIZES.length; i++) total += WHEEL_PRIZES[i].weight;
+    var r = Math.random() * total;
+    for (i = 0; i < WHEEL_PRIZES.length; i++) {
+      r -= WHEEL_PRIZES[i].weight;
+      if (r < 0) return i;
+    }
+    return 0;
+  }
+
+  function wheelHtml() {
+    var spun = wheelLastSpin() === todayStamp();
+    var stops = [];
+    var labels = '';
+    for (var i = 0; i < WHEEL_PRIZES.length; i++) {
+      var c = WHEEL_COLORS[i % WHEEL_COLORS.length];
+      stops.push(c.bg + ' ' + (i * 45) + 'deg ' + ((i + 1) * 45) + 'deg');
+      var a = i * 45 + 22.5;
+      labels += '<span class="wheel-label" style="color:' + c.fg + ';transform:rotate(' + a + 'deg) translateY(-82px) rotate(' + (-a) + 'deg)">' + esc(WHEEL_PRIZES[i].label) + '</span>';
+    }
+    return '<div class="wheel-wrap">' +
+      '<div class="wheel">' +
+      '<span class="wheel-pointer"></span>' +
+      '<div class="wheel-disc" id="wheelDisc" style="background:conic-gradient(' + stops.join(',') + ')">' + labels + '</div>' +
+      '<span class="wheel-hub"></span>' +
+      '</div>' +
+      '<button type="button" class="btn primary wide" data-wheel-spin="1"' + (spun ? ' disabled' : '') + '>' + (spun ? 'Приходите завтра' : 'Крутить колесо') + '</button>' +
+      '<div class="ck-note">Один прокрут в день · шансы маленькие, чисто для азарта</div>' +
+      '</div>';
+  }
+
+  function spinWheel() {
+    if (wheelBusy) return;
+    if (wheelLastSpin() === todayStamp()) { toast('Колесо уже крутили — приходите завтра'); return; }
+    var disc = $('#wheelDisc');
+    if (!disc) return;
+    wheelBusy = true;
+    var idx = pickWheelPrize();
+    var prize = WHEEL_PRIZES[idx];
+    var angle = idx * 45 + 22.5;
+    var extra = Math.random() * 24 - 12;
+    var rot = 360 * 5 + (360 - angle) + extra;
+    disc.style.transform = 'rotate(' + rot + 'deg)';
+    save(wheelLastKey(), todayStamp());
+    haptic('medium');
+    setTimeout(function () {
+      wheelBusy = false;
+      if (prize.amount > 0) {
+        bonusAdd(prize.amount, 'wheel-' + todayStamp());
+        toast('🎉 Выиграли ' + prize.amount + ' бонусов!');
+        haptic('heavy');
+      } else {
+        toast('В этот раз пусто — попробуете завтра');
+        haptic('light');
+      }
+      renderBonus();
+    }, 4600);
   }
 
   function openBonus() {
@@ -3392,6 +3509,17 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 
     var close = t.closest('[data-close]');
     if (close) { closeAll(); return; }
+
+    var bonusTabBtn = t.closest('[data-bonus-tab]');
+    if (bonusTabBtn) {
+      bonusTab = bonusTabBtn.getAttribute('data-bonus-tab') === 'wheel' ? 'wheel' : 'bonus';
+      renderBonus();
+      haptic('light');
+      return;
+    }
+
+    var wheelBtn = t.closest('[data-wheel-spin]');
+    if (wheelBtn) { spinWheel(); return; }
 
     var bonusBtn = t.closest('[data-bonus]');
     if (bonusBtn) {
