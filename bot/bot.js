@@ -18,6 +18,8 @@ const LINE = '━━━━━━━━━━━━━━━━━━';
 const FREE_SHIP = 3000;
 const SHIP_PRICE = 100;
 const MAX_ORDERS = 500;
+const BONUS_EARN_PCT = 5;  // % от суммы заказа возвращается бонусами после доставки
+const BONUS_MAX_PCT = 50;  // максимум, сколько заказа можно оплатить бонусами
 
 const ADMIN_COMMAND = 'vapeadm1';
 const TZ = 'Europe/Moscow';
@@ -190,6 +192,7 @@ const STATUS_LABEL = {
   awaiting_payment: 'ожидает оплаты',
   payment_review: 'проверяем оплату',
   paid: 'оплачен',
+  delivered: 'доставлен',
   cancelled: 'отменён',
   rejected: 'оплата не подтверждена'
 };
@@ -769,6 +772,32 @@ function orderNumbers(order, items) {
   return { subtotal: goods, discount, ship, total };
 }
 
+/* ---------- bonuses ---------- */
+
+function bonusUsedOf(order, numbers) {
+  const raw = Math.floor(Number(order && order.bonusUsed) || 0);
+  if (raw <= 0) return 0;
+  const cap = Math.floor(Math.max(0, numbers.subtotal - numbers.discount) * BONUS_MAX_PCT / 100);
+  return Math.min(raw, cap);
+}
+
+function bonusEarnOf(rec) {
+  if (!rec) return 0;
+  const base = Math.max(0, Number(rec.subtotal || 0) - Number(rec.discount || 0) - Number(rec.bonusUsed || 0));
+  return Math.round(base * BONUS_EARN_PCT / 100);
+}
+
+function bonusLink(rec, earn) {
+  try {
+    const u = new URL(webappUrl());
+    u.searchParams.set('bonus', String(rec.id));
+    u.searchParams.set('b', String(earn));
+    return u.toString();
+  } catch (e) {
+    return webappUrl();
+  }
+}
+
 function shipLabel(ship, order) {
   if (order && order.delivery && order.delivery.mode === 'pickup') return 'бесплатно (самовывоз)';
   return ship ? money(ship) : 'бесплатно';
@@ -795,6 +824,11 @@ function orderSummary(order) {
   ];
   if (discount > 0) {
     lines.push(`Скидка${order.promo ? ' (' + esc(order.promo) + ')' : ''}: <b>−${money(discount)}</b>`);
+  }
+  if (Number(order.bonusUsed) > 0) {
+    lines.push(`Бонусами: <b>−${money(Number(order.bonusUsed))}</b>`);
+    const earn = bonusEarnOf(order);
+    if (earn > 0) lines.push(`<i>После доставки вернём ${money(earn)} бонусами.</i>`);
   }
   lines.push(`Доставка: <b>${shipLabel(ship, order)}</b>`);
   const d = order.delivery || null;
@@ -844,6 +878,10 @@ function adminOrder(order, from) {
   if (discount > 0) {
     lines.push(`🎁 Промокод: <b>${esc(order.promo || '—')}</b> (−${money(discount)})`);
   }
+  const bonusUsed = Number(order.bonusUsed) || 0;
+  const bonusEarn = bonusEarnOf(order);
+  if (bonusUsed > 0) lines.push(`🎟 Бонусами: <b>−${money(bonusUsed)}</b>`);
+  if (bonusEarn > 0) lines.push(`✨ После доставки начислим бонусами: <b>${money(bonusEarn)}</b>`);
   lines.push(`💵 Товары: <b>${money(subtotal)}</b>`);
   lines.push(`💰 <b>Итого: ${money(total)}</b> · ${count} ${plural(count, 'товар', 'товара', 'товаров')}`);
   lines.push(`🚚 Доставка: ${shipLabel(ship, order)}`);
@@ -948,10 +986,11 @@ function statusLine(rec) {
   if (!rec) return '';
   const label = STATUS_LABEL[rec.status] || rec.status;
   const emoji = rec.status === 'paid' ? '✅'
-    : rec.status === 'cancelled' ? '🚫'
-      : rec.status === 'rejected' ? '❌'
-        : rec.status === 'payment_review' ? '🔎'
-          : '⏳';
+    : rec.status === 'delivered' ? '📦'
+      : rec.status === 'cancelled' ? '🚫'
+        : rec.status === 'rejected' ? '❌'
+          : rec.status === 'payment_review' ? '🔎'
+            : '⏳';
   return `${emoji} Статус: <b>${esc(label)}</b>`;
 }
 
@@ -976,6 +1015,9 @@ function adminOrderKeyboard(rec, userId) {
       review.push({ text: '❌ Не оплачено', callback_data: 'payno:' + rec.id });
     }
     if (review.length) rows.push(review);
+    if (orderIsActive(rec) && (rec.status === 'paid' || rec.payment !== 'transfer')) {
+      rows.push([{ text: '📦 Заказ доставлен', callback_data: 'deliver:' + rec.id }]);
+    }
     if (orderIsActive(rec)) rows.push([{ text: '🚫 Отменить заказ', callback_data: 'cancelsure:' + rec.id }]);
   }
   rows.push([{ text: '💬 Написать клиенту', url: `tg://user?id=${userId}` }]);
@@ -1398,6 +1440,47 @@ async function handleCallback(q) {
     return;
   }
 
+  if (data.startsWith('deliver:')) {
+    const rec = orderById(data.slice(8));
+    if (!rec) {
+      await answerCallback(q, 'Заказ не найден', true);
+      return;
+    }
+    if (!isAdmin(chatId)) {
+      await answerCallback(q, 'Только для администратора', true);
+      return;
+    }
+    if (rec.status === 'delivered') {
+      await answerCallback(q, 'Заказ уже доставлен', true);
+      return;
+    }
+    if (!orderIsActive(rec)) {
+      await answerCallback(q, 'Заказ отменён — бонусы не начисляются', true);
+      return;
+    }
+    orderUpdate(rec.id, { status: 'delivered', deliveredAt: Date.now() });
+    const earn = bonusEarnOf(rec);
+    await answerCallback(q, earn > 0 ? `Доставлен · бонусы ${earn} ₽` : 'Заказ доставлен');
+    await editOrSend(
+      chatId,
+      messageId,
+      `📦 <b>Заказ #${esc(rec.id)} доставлен</b>\n${LINE}\n\n🎁 Бонусы клиенту: <b>${money(earn)}</b>`,
+      adminOrderKeyboard(rec, rec.userId)
+    );
+    if (rec.userId) {
+      const kb = earn > 0
+        ? { inline_keyboard: [[{ text: `🎁 Получить ${earn} бонусов`, web_app: { url: bonusLink(rec, earn) } }]] }
+        : backKeyboard();
+      await send(
+        rec.userId,
+        `<b>Заказ #${esc(rec.id)} доставлен</b>\n${LINE}\n\n📦 Спасибо за покупку!` +
+          (earn > 0 ? `\n🎁 Вам начислено <b>${earn} бонусов</b> — заберите их кнопкой ниже и оплачивайте до 50% следующих заказов.` : ''),
+        kb
+      );
+    }
+    return;
+  }
+
   await answerCallback(q, 'Кнопка устарела — откройте меню заново');
 }
 
@@ -1455,6 +1538,7 @@ function createOrderFromPayload(order, items, from) {
     total: numbers.total,
     promo: order.promo || null,
     delivery: order.delivery || null,
+    bonusUsed: bonusUsedOf(order, numbers),
     payment,
     status: payment === 'transfer' ? 'awaiting_payment' : 'new'
   });
@@ -1812,6 +1896,7 @@ function startApi() {
           total: numbers.total,
           promo: payload.promo || null,
           delivery: payload.delivery || null,
+          bonusUsed: bonusUsedOf(payload, numbers),
           payment,
           status: payment === 'transfer' ? 'awaiting_payment' : 'new'
         });
@@ -1980,6 +2065,7 @@ module.exports = {
   adminOrder,
   notifyAdminOrder,
   payDetailsText,
+  bonusEarnOf,
   mainMenuKeyboard,
   shopReplyKeyboard,
   catalogKeyboard,

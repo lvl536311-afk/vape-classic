@@ -224,6 +224,29 @@ function reset() { calls.length = 0; }
   ok('paid order cannot be cancelled', calls[0].body.show_alert === true && calls[0].body.text.includes('менеджер'));
 
   reset();
+  await bot.handleUpdate({ callback_query: { id: 'b1', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'deliver:' + transferId } });
+  ok('non-admin cannot deliver', calls[0].body.show_alert === true && JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.find((o) => o.id === transferId).status === 'paid');
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'b2', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'deliver:' + transferId } });
+  const deliveredRec = JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.find((o) => o.id === transferId);
+  ok('admin marks delivered', deliveredRec.status === 'delivered');
+  const bonusMsg = calls.find((c) => c.body.chat_id === 1 && c.body.reply_markup && JSON.stringify(c.body.reply_markup).includes('bonus=' + transferId));
+  ok('delivery sends bonus link', !!bonusMsg && JSON.stringify(bonusMsg.body.reply_markup).includes('b=45'), bonusMsg && JSON.stringify(bonusMsg.body.reply_markup));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'b3', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'deliver:1001' } });
+  ok('cancelled order cannot be delivered', calls[0].body.show_alert === true && calls[0].body.text.includes('отменён'));
+
+  reset();
+  await bot.notifyAdminOrder(
+    { total: 850, subtotal: 900, discount: 0, ship: 0, bonusUsed: 100, delivery: { mode: 'pickup' }, items: [{ id: 'p4', name: 'Bonus item', qty: 1, price: 900 }], user: { id: 778, name: 'Bonus Buyer' } },
+    { id: 778, first_name: 'Bonus Buyer' }
+  );
+  const bonusAdmin = calls.find((c) => c.body.chat_id === '999');
+  ok('admin card shows bonuses', !!bonusAdmin && bonusAdmin.body.text.includes('Бонусами') && bonusAdmin.body.text.includes('40 ₽'), bonusAdmin && bonusAdmin.body.text);
+
+  reset();
   await bot.handleUpdate({
     message: {
       chat: { id: 1, type: 'private' },

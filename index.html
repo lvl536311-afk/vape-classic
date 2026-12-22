@@ -265,7 +265,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 
 /* ---------- bottom nav ---------- */
 .bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;
-  width:min(430px,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:7px;border-radius:99px;
+  width:min(430px,calc(100% - 24px));display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:7px;border-radius:99px;
   background:rgba(255,255,255,.92);border:1px solid var(--line);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
   box-shadow:0 20px 44px -20px rgba(16,16,20,.45)}
 .nav-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:99px;color:var(--muted);transition:.22s var(--ease)}
@@ -534,6 +534,21 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   font-size:11.5px;font-weight:700;line-height:1.5}
 .ck-transfer b{font-weight:800}
 
+/* ---------- bonuses ---------- */
+.bonus-balance{padding:18px 22px 16px;display:flex;flex-direction:column;gap:2px;
+  background:linear-gradient(150deg,rgba(201,244,90,.55),rgba(201,244,90,.14) 62%,transparent);border-bottom:1px solid var(--line)}
+.bonus-balance span{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(28,38,9,.6)}
+.bonus-balance b{font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--accent-ink);line-height:1.15}
+.bonus-balance i{font-style:normal;font-size:11.5px;font-weight:700;color:rgba(28,38,9,.62)}
+.bonus-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2)}
+.bonus-row .bi{flex:1;min-width:0}
+.bonus-row .bi b{display:block;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bonus-row .bi span{font-size:11px;color:var(--muted);font-weight:700}
+.bonus-row .btn{padding:8px 14px;font-size:12px;flex:none}
+.bonus-rules ul{list-style:none}
+.bonus-rules li{position:relative;padding-left:15px;font-size:12px;color:var(--muted);font-weight:600;line-height:1.55;margin-top:6px}
+.bonus-rules li::before{content:'';position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px rgba(201,244,90,.35)}
+
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,20px);
   padding:12px 20px;border-radius:99px;background:var(--ink);border:1px solid var(--ink);
@@ -743,6 +758,10 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5s-7.2-4.4-9.4-8.3C1.2 9 2.8 5.2 6.3 5.2c2 0 3.4 1.1 4.2 2.3.3.5 1 .5 1.3 0 .8-1.2 2.2-2.3 4.2-2.3 3.5 0 5.1 3.8 3.7 7-2.2 3.9-9.4 8.3-9.4 8.3Z"/></svg>
     <span>Избранное</span>
   </button>
+  <button class="nav-btn" data-nav="bonus">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+    <span>Акции</span>
+  </button>
   <button class="nav-btn" data-nav="cart">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1.2 13.2a1 1 0 0 1-1 1.1H5.8a1 1 0 0 1-1-1.1L6 7Z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>
     <span>Корзина</span>
@@ -799,6 +818,10 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 
 <div class="modal" id="supportModal" aria-hidden="true">
   <div class="modal-panel support-panel" id="supportPanel"></div>
+</div>
+
+<div class="modal" id="bonusModal" aria-hidden="true">
+  <div class="modal-panel support-panel" id="bonusPanel"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -884,6 +907,93 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       renderProfileSoon();
     }
     return changed;
+  }
+
+  /* ---------- bonuses ----------
+     5% от заказа возвращается бонусами после доставки.
+     1 бонус = 1 ₽, бонусами можно оплатить до 50% заказа.
+     Бонусы живут 30 дней и хранятся на устройстве пользователя. */
+  var BONUS_EARN_PCT = 5;
+  var BONUS_MAX_PCT = 50;
+  var BONUS_LIFE_MS = 30 * 24 * 60 * 60 * 1000;
+
+  function bonusOwner() {
+    var u = tgUser();
+    return u && u.id != null ? String(u.id) : 'guest';
+  }
+  function bonusKey() { return 'vapor.bonus.' + bonusOwner(); }
+  function bonusDoneKey() { return 'vapor.bonus.done.' + bonusOwner(); }
+
+  function bonusLots() {
+    var raw = load(bonusKey(), []);
+    if (!Array.isArray(raw)) return [];
+    var now = Date.now();
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var l = raw[i];
+      if (!l || typeof l !== 'object') continue;
+      var left = Math.floor(Number(l.left) || 0);
+      var at = Number(l.at) || 0;
+      if (left <= 0 || !at || now - at >= BONUS_LIFE_MS) continue;
+      out.push({ id: String(l.id || ''), left: left, at: at });
+    }
+    return out;
+  }
+  function bonusSaveLots(lots) { save(bonusKey(), lots); }
+  function bonusBalance() {
+    var lots = bonusLots();
+    var sum = 0;
+    for (var i = 0; i < lots.length; i++) sum += lots[i].left;
+    return sum;
+  }
+  function bonusNearestExpiry() {
+    var lots = bonusLots();
+    if (!lots.length) return null;
+    var min = Infinity;
+    for (var i = 0; i < lots.length; i++) min = Math.min(min, lots[i].at + BONUS_LIFE_MS);
+    return min === Infinity ? null : min;
+  }
+  function bonusAdd(amount, id) {
+    amount = Math.floor(Number(amount) || 0);
+    if (amount <= 0) return false;
+    if (id != null) {
+      var done = load(bonusDoneKey(), []);
+      if (Array.isArray(done) && done.indexOf(String(id)) !== -1) return false;
+    }
+    var lots = bonusLots();
+    lots.push({ id: id != null ? String(id) : 'lot-' + Date.now(), left: amount, at: Date.now() });
+    bonusSaveLots(lots);
+    if (id != null) {
+      var list = load(bonusDoneKey(), []);
+      if (!Array.isArray(list)) list = [];
+      list.push(String(id));
+      save(bonusDoneKey(), list);
+    }
+    return true;
+  }
+  function bonusSpend(amount) {
+    amount = Math.floor(Number(amount) || 0);
+    if (amount <= 0) return 0;
+    var lots = bonusLots().sort(function (a, b) { return a.at - b.at; });
+    var left = amount;
+    for (var i = 0; i < lots.length && left > 0; i++) {
+      var take = Math.min(lots[i].left, left);
+      lots[i].left -= take;
+      left -= take;
+    }
+    bonusSaveLots(lots.filter(function (l) { return l.left > 0; }));
+    return amount - left;
+  }
+  function bonusMaxForOrder() {
+    var cap = Math.floor(Math.max(0, cartTotal()) * BONUS_MAX_PCT / 100);
+    return Math.min(bonusBalance(), cap);
+  }
+  function bonusEarnFor(goodsPaid) {
+    return Math.round(Math.max(0, goodsPaid) * BONUS_EARN_PCT / 100);
+  }
+  function fmtDate(ts) {
+    var d = new Date(ts);
+    return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear();
   }
 
   function syncStock() {
@@ -2096,6 +2206,8 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     $('#checkoutModal').setAttribute('aria-hidden', 'true');
     $('#supportModal').classList.remove('show');
     $('#supportModal').setAttribute('aria-hidden', 'true');
+    $('#bonusModal').classList.remove('show');
+    $('#bonusModal').setAttribute('aria-hidden', 'true');
     $('#overlay').classList.remove('show');
     document.body.style.overflow = '';
     if (tg && tg.BackButton) { tg.BackButton.hide(); tg.BackButton.offClick(closeAll); }
@@ -2126,6 +2238,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     awaiting_payment: { text: 'Ожидает оплаты', cls: 'pay' },
     payment_review: { text: 'Проверяем оплату', cls: 'review' },
     paid: { text: 'Оплачен', cls: 'paid' },
+    delivered: { text: 'Доставлен', cls: 'paid' },
     cancelled: { text: 'Отменён', cls: 'cancel' },
     rejected: { text: 'Оплата не подтверждена', cls: 'cancel' }
   };
@@ -2141,7 +2254,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     return o.status === 'cancelled' || o.status === 'rejected';
   }
   function orderCanCancel(o) {
-    return !!o.remoteId && !orderIsCancelled(o) && o.status !== 'paid';
+    return !!o.remoteId && !orderIsCancelled(o) && o.status !== 'paid' && o.status !== 'delivered';
   }
   function orderNote(o, u) {
     if (o.status === 'awaiting_payment' && o.payment === 'transfer') {
@@ -2149,6 +2262,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     }
     if (o.status === 'payment_review') return 'Скриншот получен, проверяем перевод. Обычно это занимает до 15 минут.';
     if (o.status === 'paid') return 'Оплата подтверждена. Мы свяжемся с вами для уточнения доставки.';
+    if (o.status === 'delivered') return 'Заказ доставлен. Бонусы начисляются кнопкой «Получить бонусы» в чате с ботом.';
     if (o.status === 'cancelled') return 'Заказ отменён, товары вернулись в каталог.';
     if (o.status === 'rejected') return 'Оплата не подтверждена. Пришлите скриншот ещё раз или оформите заказ заново.';
     if (o.status === 'new') return 'Заказ получен. Мы свяжемся с вами для подтверждения.';
@@ -2197,7 +2311,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     return '<div class="order-card' + (orderIsCancelled(o) ? ' cancelled' : '') + '">' +
       '<div class="order-top"><b>Заказ' + (o.remoteId ? ' #' + esc(o.remoteId) : ' #' + esc(o.no)) + '</b><span>' + esc(o.date) + '</span></div>' +
       '<div class="order-items">' + names + '</div>' + dlv +
-      '<div class="order-sum"><span>' + (o.items || []).length + ' поз. · ' + (o.discount ? 'скидка −' + o.discount + ' ₽' : 'без скидки') + '</span><b>' + money(o.total) + '</b></div>' +
+      '<div class="order-sum"><span>' + (o.items || []).length + ' поз. · ' + (o.discount ? 'скидка −' + o.discount + ' ₽' : 'без скидки') + (o.bonusUsed ? ' · бонусы −' + o.bonusUsed + ' ₽' : '') + '</span><b>' + money(o.total) + '</b></div>' +
       statusHtml + payHtml + actionsHtml +
       '</div>';
   }
@@ -2252,6 +2366,11 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       '<div class="pf-stat"><b>' + money(ordersSpent()) + '</b><span>потрачено</span></div>' +
       '<div class="pf-stat"><b>' + state.favs.length + '</b><span>в избранном</span></div>' +
       '</div>' +
+      '<div class="pf-section"><h4>Бонусы</h4>' +
+      '<div class="promo-box"><div class="promo-active">' +
+      '<div><div class="code">' + money(bonusBalance()) + '</div><div class="lbl">бонусный баланс · 5% с покупок</div></div>' +
+      '<button class="btn ghost" data-action="open-bonus">Акции</button>' +
+      '</div></div></div>' +
       '<div class="pf-section"><h4>Промокод</h4>' + promoHtml + '</div>' +
       '<div class="pf-section"><h4>История заказов</h4>' + ordersHtml + '</div>' +
       '<div class="pf-foot">' +
@@ -2334,6 +2453,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       date: d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
       total: order.total,
       discount: order.discount || 0,
+      bonusUsed: Number(order.bonusUsed) || 0,
       delivery: order.delivery || null,
       items: order.items
     };
@@ -2381,7 +2501,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       var o = state.orders[i];
       if (!o.remoteId || seen[o.remoteId] || !o.status) continue;
       seen[o.remoteId] = true;
-      if (o.status === 'new' || o.status === 'awaiting_payment' || o.status === 'payment_review') {
+      if (o.status === 'new' || o.status === 'awaiting_payment' || o.status === 'payment_review' || o.status === 'paid') {
         refreshOrderStatus(o.remoteId, o.cancelToken);
       }
     }
@@ -2414,6 +2534,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       cancelPendingNo = null;
       openPayNo = null;
       releaseSold(o.items ? o.items.map(function (it) { return it.id; }) : []);
+      if (o.bonusUsed) bonusAdd(o.bonusUsed, 'refund-' + o.no);
       toast('Заказ отменён');
       haptic('medium');
       syncStock();
@@ -2538,6 +2659,64 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     if (tg && tg.openTelegramLink) { try { tg.openTelegramLink(url); return; } catch (e) {} }
     if (tg && tg.openLink) { try { tg.openLink(url); return; } catch (e) {} }
     try { window.open(url, '_blank'); } catch (e) {}
+  }
+
+  /* ---------- bonuses: «Акции» tab ---------- */
+  function bonusProductRow(p) {
+    var price = Number(p.price) || 0;
+    var maxB = Math.min(bonusBalance(), Math.floor(price * BONUS_MAX_PCT / 100));
+    return '<div class="bonus-row">' +
+      '<span style="width:10px;height:10px;border-radius:50%;flex:none;background:' + esc(p.colors[0]) + '"></span>' +
+      '<span class="bi"><b>' + esc(p.name) + '</b><span>' + money(price) + (maxB > 0 ? ' · бонусами до −' + money(maxB) : '') + '</span></span>' +
+      '<button type="button" class="btn primary" data-bonus-buy="' + esc(p.id) + '">Купить</button>' +
+      '</div>';
+  }
+
+  function renderBonus() {
+    var panel = $('#bonusPanel');
+    if (!panel) return;
+    var bal = bonusBalance();
+    var exp = bonusNearestExpiry();
+    var rows = '';
+    for (var i = 0; i < PRODUCTS.length; i++) {
+      if (isSold(PRODUCTS[i].id)) continue;
+      rows += bonusProductRow(PRODUCTS[i]);
+    }
+    if (!rows) rows = '<div class="pf-empty">Все товары проданы — загляните позже</div>';
+    panel.innerHTML =
+      '<div class="sup-hero">' +
+      '<button class="modal-close" data-close="bonus" aria-label="Закрыть"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<h2>Акции и бонусы</h2>' +
+      '<p>5% с каждой покупки возвращаем бонусами</p>' +
+      '</div>' +
+      '<div class="bonus-balance">' +
+      '<span>Ваш бонусный баланс</span>' +
+      '<b>' + money(bal) + '</b>' +
+      '<i>1 бонус = 1 ₽ · оплатить можно до 50% заказа' + (exp ? ' · ближайшие сгорят ' + fmtDate(exp) : '') + '</i>' +
+      '</div>' +
+      '<div class="sup-list">' +
+      '<div class="pf-section"><h4>Товары за бонусы · в наличии</h4>' + rows + '</div>' +
+      '</div>' +
+      '<div class="pf-section"><h4>Промокод</h4><div class="promo-box"><div class="promo-active">' +
+      '<div><div class="code">NewVAPE</div><div class="lbl">−10% на первый заказ</div></div>' +
+      '<button class="btn ghost" data-action="copy-promo">Активировать</button>' +
+      '</div></div></div>' +
+      '<div class="pf-section"><h4>Правила</h4><div class="bonus-rules"><ul>' +
+      '<li>5% от суммы заказа возвращается бонусами после доставки.</li>' +
+      '<li>1 бонус = 1 ₽. Бонусами можно оплатить до 50% заказа.</li>' +
+      '<li>Бонусы действуют 30 дней с момента начисления.</li>' +
+      '<li>За отменённый или невыполненный заказ бонусы не начисляются.</li>' +
+      '</ul></div></div>';
+  }
+
+  function openBonus() {
+    renderBonus();
+    $('#bonusModal').classList.add('show');
+    $('#bonusModal').setAttribute('aria-hidden', 'false');
+    $('#overlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+    if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(closeAll); }
+    haptic('light');
   }
 
   /* ---------- checkout: place + time slot ---------- */
@@ -2742,6 +2921,9 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   function renderCheckout() {
     ensureCheckoutDraft();
     var mode = checkoutDraft.mode;
+    var bonusMax = bonusMaxForOrder();
+    var bonusOn = !!checkoutDraft.bonus && bonusMax > 0;
+    var bonusUsed = bonusOn ? bonusMax : 0;
     var slots = slotsOfDay(checkoutDraft.date);
     var freeSlots = 0;
     var slotsHtml = '';
@@ -2818,8 +3000,12 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       '<span><b>Перевод</b><span>СБП по реквизитам, скриншот — в чат боту</span></span>' +
       '</button>' +
       (checkoutDraft.payment === 'transfer' ? '<div class="ck-transfer" id="ckTransfer">' + transferHtml() + '</div>' : '') +
+      (bonusMax > 0 ? '<button type="button" class="pay-opt' + (bonusOn ? ' active' : '') + '" data-bonus="1">' +
+        '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span>' +
+        '<span><b>' + (bonusOn ? 'Бонусы списаны' : 'Списать бонусы') + '</b><span>−' + money(bonusMax) + ' · баланс ' + money(bonusBalance()) + ' · до 50% заказа</span></span>' +
+        '</button>' : '') +
       '</div>' +
-      '<div class="ck-total"><span>К оплате за заказ</span><b id="ckGrandTotal">' + money(cartTotal() + shipCost(mode)) + '</b></div>' +
+      '<div class="ck-total"><span>К оплате за заказ' + (bonusUsed ? ' · бонусами −' + money(bonusUsed) : '') + '</span><b id="ckGrandTotal">' + money(cartTotal() + shipCost(mode) - bonusUsed) + '</b></div>' +
       '<div class="ck-note" id="ckNote">Выбранный интервал: ' + (mode === 'delivery' ? 'доставка' : 'самовывоз') + ' · ' + dateShort(checkoutDraft.date) + ' в ' + esc(checkoutDraft.time || '—') + '</div>' +
       '</div>' +
       '<div class="ck-foot">' +
@@ -2865,7 +3051,9 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     var promo = activePromo();
     var discount = cartDiscount();
     var ship = shipCost(checkoutDraft.mode, goods);
-    var total = goods + ship;
+    var bonusUsed = checkoutDraft.bonus ? bonusMaxForOrder() : 0;
+    var total = goods + ship - bonusUsed;
+    var bonusEarn = bonusEarnFor(goods - bonusUsed);
     var u = tgUser();
 
     var placeName = '';
@@ -2885,6 +3073,8 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       ship: ship,
       promo: promo ? promo.code : null,
       discount: discount,
+      bonusUsed: bonusUsed,
+      bonusEarn: bonusEarn,
       payment: payment,
       delivery: {
         mode: checkoutDraft.mode,
@@ -2936,6 +3126,8 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         return;
       }
       markOrderedSold();
+      if (bonusUsed > 0) bonusSpend(bonusUsed);
+      checkoutDraft.bonus = false;
       if (orderId) refreshOrderStatus(orderId, cancelToken);
       markSlotLocal(checkoutDraft.date, checkoutDraft.time, 'taken');
       toast(payment === 'transfer'
@@ -3181,6 +3373,8 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         openProfile();
       } else if (v === 'support') {
         openSupport();
+      } else if (v === 'bonus') {
+        openBonus();
       }
       return;
     }
@@ -3198,6 +3392,24 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 
     var close = t.closest('[data-close]');
     if (close) { closeAll(); return; }
+
+    var bonusBtn = t.closest('[data-bonus]');
+    if (bonusBtn) {
+      checkoutDraft.bonus = !checkoutDraft.bonus;
+      renderCheckout();
+      haptic('light');
+      return;
+    }
+
+    var bonusBuy = t.closest('[data-bonus-buy]');
+    if (bonusBuy) {
+      addToCart(bonusBuy.getAttribute('data-bonus-buy'));
+      checkoutDraft.bonus = true;
+      closeAll();
+      openCheckout();
+      haptic('medium');
+      return;
+    }
 
     var modeBtn = t.closest('[data-mode]');
     if (modeBtn) {
@@ -3263,6 +3475,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       if (a === 'profile-edit') { editName(); return; }
       if (a === 'profile-shop') { closeAll(); setActiveNav('catalog'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       if (a === 'support-chat') { openSupportChat(); return; }
+      if (a === 'open-bonus') { closeAll(); openBonus(); return; }
       if (a === 'order-pay') {
         var noPay = act.getAttribute('data-no');
         openPayNo = openPayNo === noPay ? null : noPay;
@@ -3290,6 +3503,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   $('#profileModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
   $('#checkoutModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
   $('#supportModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
+  $('#bonusModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
   document.addEventListener('input', function (e) {
     if (!e.target || e.target.id !== 'ckAddress') return;
     checkoutDraft.address = e.target.value;
@@ -3348,6 +3562,21 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   }
 
   /* ---------- init ---------- */
+  (function initBonusLink() {
+    try {
+      var url = new URL(window.location.href);
+      var orderId = url.searchParams.get('bonus');
+      var amount = parseInt(url.searchParams.get('b'), 10) || 0;
+      if (!orderId || amount <= 0) return;
+      if (bonusAdd(amount, 'order-' + orderId)) {
+        toast('🎁 Начислено ' + amount + ' бонусов');
+        haptic('heavy');
+      }
+      url.searchParams.delete('bonus');
+      url.searchParams.delete('b');
+      if (window.history && history.replaceState) history.replaceState(null, '', url.toString());
+    } catch (e) {}
+  })();
   renderChips();
   renderGrid();
   updateCartUI();
