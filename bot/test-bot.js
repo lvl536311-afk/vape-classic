@@ -240,11 +240,12 @@ function reset() { calls.length = 0; }
 
   reset();
   await bot.notifyAdminOrder(
-    { total: 850, subtotal: 900, discount: 0, ship: 0, bonusUsed: 100, delivery: { mode: 'pickup' }, items: [{ id: 'p4', name: 'Bonus item', qty: 1, price: 900 }], user: { id: 778, name: 'Bonus Buyer' } },
+    { total: 850, subtotal: 900, discount: 0, ship: 0, bonusUsed: 100, phone: '+79092799943', delivery: { mode: 'pickup' }, items: [{ id: 'p4', name: 'Bonus item', qty: 1, price: 900 }], user: { id: 778, name: 'Bonus Buyer' } },
     { id: 778, first_name: 'Bonus Buyer' }
   );
   const bonusAdmin = calls.find((c) => c.body.chat_id === '999');
   ok('admin card shows bonuses', !!bonusAdmin && bonusAdmin.body.text.includes('Бонусами') && bonusAdmin.body.text.includes('40 ₽'), bonusAdmin && bonusAdmin.body.text);
+  ok('admin card shows phone', !!bonusAdmin && bonusAdmin.body.text.includes('+7 (909) 279-99-43'), bonusAdmin && bonusAdmin.body.text);
 
   reset();
   await bot.handleUpdate({
@@ -267,12 +268,13 @@ function reset() { calls.length = 0; }
   await bot.handleUpdate({ message: { chat: { id: 999, type: 'private' }, from: { id: 999 }, text: '/vapeadm1' } });
   const admPanel = last();
   const admRows = admPanel.body.reply_markup.inline_keyboard;
-  ok('admin panel opened', admPanel.body.text.includes('Админ-панель') && admRows.length === 9, admRows.length);
+  ok('admin panel opened', admPanel.body.text.includes('Админ-панель') && admRows.length === 10, admRows.length);
   const dayCb = admRows[0][0].callback_data;
   const dayKey = dayCb.slice('adm:day:'.length);
   ok('admin panel lists 7 days', /^adm:day:\d{4}-\d{2}-\d{2}$/.test(dayCb) && admRows.filter((r) => r[0].callback_data.startsWith('adm:day:')).length === 7);
   ok('admin panel orders button', admRows[7][0].callback_data === 'adm:orders');
-  ok('admin panel refresh button', admRows[8][0].callback_data === 'adm:refresh');
+  ok('admin panel courier button', admRows[8][0].callback_data === 'adm:courier');
+  ok('admin panel refresh button', admRows[9][0].callback_data === 'adm:refresh');
 
   reset();
   await bot.handleUpdate({ callback_query: { id: 'a1', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'adm:refresh' } });
@@ -341,6 +343,27 @@ function reset() { calls.length = 0; }
   reset();
   await bot.handleUpdate({ callback_query: { id: 'o3', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'undeliver:' + transferId } });
   ok('admin can undo delivery', JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.find((o) => o.id === transferId).status === 'paid');
+
+  reset();
+  await bot.handleUpdate({
+    message: {
+      chat: { id: 1, type: 'private' },
+      from: { id: 1, first_name: 'Ann', username: 'ann' },
+      web_app_data: { data: JSON.stringify({ subtotal: 900, discount: 0, ship: 0, total: 900, phone: '89092799943', delivery: { mode: 'delivery', place: 'Ярославль, ул. Лескова, 14', date: dayKey, dateLabel: 'day', time: '14:30' }, items: [{ id: 'p6', name: 'COURIER ITEM', qty: 1, price: 900 }] }) }
+    }
+  });
+  const courierText = bot.courierScheduleText(dayKey);
+  ok('courier route has order', courierText.includes('COURIER ITEM') && courierText.includes('@ann'), courierText);
+  ok('courier route has phone', courierText.includes('+7 (909) 279-99-43'), courierText);
+  ok('courier route has address and time', courierText.includes('Лескова') && courierText.includes('14:30'), courierText);
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'cr1', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'adm:courier' } });
+  ok('courier day picker', JSON.stringify(last().body.reply_markup).includes('adm:courier:' + dayKey));
+
+  reset();
+  await bot.handleUpdate({ callback_query: { id: 'cr2', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'adm:courier:' + dayKey } });
+  ok('courier route sent', last().method === 'sendMessage' && last().body.text.includes('заказы на') && last().body.text.includes('COURIER ITEM'), JSON.stringify(last().body).slice(0, 300));
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

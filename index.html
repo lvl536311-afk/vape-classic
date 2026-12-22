@@ -2853,7 +2853,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   // schedule: { 'YYYY-MM-DD': { 'HH:MM': 'taken' | 'blocked' } }
   var scheduleDays = [];
   var scheduleMap = {};
-  var checkoutDraft = { mode: 'delivery', address: '', point: 'pp1', date: '', time: '12:30', payment: 'cash' };
+  var checkoutDraft = { mode: 'delivery', address: '', phone: '', point: 'pp1', date: '', time: '12:30', payment: 'cash' };
 
   var MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
   var WEEKDAY_FULL = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
@@ -3031,6 +3031,27 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     haptic('light');
   }
 
+  /* телефон: всегда +7, маска при вводе */
+  function normPhone(raw) {
+    var d = String(raw || '').replace(/\D/g, '');
+    if (d.length === 11 && d.charAt(0) === '8') d = '7' + d.slice(1);
+    if (d.length === 10) d = '7' + d;
+    if (d.length !== 11 || d.charAt(0) !== '7') return '';
+    return '+' + d;
+  }
+  function formatPhoneInput(v) {
+    var d = String(v || '').replace(/\D/g, '');
+    if (d.charAt(0) === '8') d = '7' + d.slice(1);
+    if (d.charAt(0) !== '7') d = '7' + d;
+    d = d.slice(0, 11);
+    var out = '+7';
+    if (d.length > 1) out += ' (' + d.slice(1, 4);
+    if (d.length >= 5) out += ') ' + d.slice(4, 7);
+    if (d.length >= 8) out += '-' + d.slice(7, 9);
+    if (d.length >= 10) out += '-' + d.slice(9, 11);
+    return out;
+  }
+
   function renderCheckout() {
     ensureCheckoutDraft();
     var mode = checkoutDraft.mode;
@@ -3094,6 +3115,8 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       '<button type="button" class="place-opt' + (mode === 'delivery' ? ' active' : '') + '" data-mode="delivery"><b>Доставка</b><span>курьером до двери</span></button>' +
       '<button type="button" class="place-opt' + (mode === 'pickup' ? ' active' : '') + '" data-mode="pickup"><b>Самовывоз</b><span>из магазина</span></button>' +
       '</div>' + placeHtml +
+      '<div class="ck-label" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg>Телефон</div>' +
+      '<div class="ck-address"><input id="ckPhone" type="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" value="' + esc(checkoutDraft.phone) + '" autocomplete="tel"></div>' +
       '<div class="ck-label" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Дата</div>' +
       '<div class="ck-date">' +
       '<span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>' +
@@ -3134,6 +3157,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     checkoutDraft.mode = 'delivery';
     checkoutDraft.point = 'pp1';
     if (state.profile.lastAddress) checkoutDraft.address = state.profile.lastAddress;
+    if (!checkoutDraft.phone && state.profile.lastPhone) checkoutDraft.phone = state.profile.lastPhone;
     renderCheckout();
     $('#checkoutModal').classList.add('show');
     $('#checkoutModal').setAttribute('aria-hidden', 'false');
@@ -3152,6 +3176,12 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         if ($('#ckAddress')) $('#ckAddress').focus();
         return;
       }
+    }
+    var phone = normPhone(checkoutDraft.phone);
+    if (!phone) {
+      toast('Укажите номер телефона');
+      if ($('#ckPhone')) $('#ckPhone').focus();
+      return;
     }
     var slot = null;
     var daySlots = slotsOfDay(checkoutDraft.date);
@@ -3201,8 +3231,10 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       })
     };
     if (u) order.user = { id: u.id, name: [u.first_name, u.last_name].filter(Boolean).join(' '), username: u.username || '' };
+    order.phone = phone;
 
     state.profile.lastAddress = checkoutDraft.mode === 'delivery' ? checkoutDraft.address : (state.profile.lastAddress || '');
+    state.profile.lastPhone = phone;
 
     var orderIds = items.map(function (it) { return it.product.id; });
     function markOrderedSold() {
@@ -3629,7 +3661,14 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   $('#supportModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
   $('#bonusModal').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
   document.addEventListener('input', function (e) {
-    if (!e.target || e.target.id !== 'ckAddress') return;
+    if (!e.target) return;
+    if (e.target.id === 'ckPhone') {
+      var pv = formatPhoneInput(e.target.value);
+      e.target.value = pv;
+      checkoutDraft.phone = pv;
+      return;
+    }
+    if (e.target.id !== 'ckAddress') return;
     checkoutDraft.address = e.target.value;
     clearTimeout(suggestTimer);
     suggestTimer = setTimeout(function () { requestSuggest(e.target.value); }, 300);

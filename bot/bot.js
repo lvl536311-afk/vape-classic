@@ -79,6 +79,20 @@ function money(n) {
   return Number(n || 0).toLocaleString('ru-RU') + ' ₽';
 }
 
+function normPhone(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+  if (d.length === 10) d = '7' + d;
+  if (d.length !== 11 || d[0] !== '7') return '';
+  return '+' + d;
+}
+
+function phonePretty(raw) {
+  const n = normPhone(raw);
+  if (!n) return '';
+  return `+7 (${n.slice(2, 5)}) ${n.slice(5, 8)}-${n.slice(8, 10)}-${n.slice(10, 12)}`;
+}
+
 function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;')
@@ -838,6 +852,7 @@ function orderSummary(order) {
     lines.push(`🗓 Дата и время: <b>${esc(d.dateLabel || d.date || '—')}</b> в <b>${esc(d.time || '—')}</b>`);
   }
   lines.push(`Оплата: <b>${paymentLabel(order)}</b>`);
+  if (phonePretty(order.phone)) lines.push(`📞 Телефон: <b>${esc(phonePretty(order.phone))}</b>`);
   lines.push(`Итого: <b>${money(total)}</b>`);
   if (order.status) {
     lines.push('');
@@ -870,6 +885,7 @@ function adminOrder(order, from) {
     `👤 <b>${esc(user)}</b>`,
     `🔗 ${esc(username)}`,
     `🆔 <code>${userId || '—'}</code>`,
+    `📞 <b>${esc(phonePretty(order.phone) || 'не указан')}</b>`,
     '',
     rows.join('\n\n'),
     '',
@@ -1060,6 +1076,7 @@ function adminScheduleKeyboard() {
     rows.push([{ text: `${mark} ${dayLabelShort(key)} · свободно ${free}`, callback_data: 'adm:day:' + key }]);
   }
   rows.push([{ text: '🧾 Заказы', callback_data: 'adm:orders' }]);
+  rows.push([{ text: '📋 График курьеру', callback_data: 'adm:courier' }]);
   rows.push([{ text: '🔄 Обновить', callback_data: 'adm:refresh' }]);
   return { inline_keyboard: rows };
 }
@@ -1198,6 +1215,74 @@ function adminOrderViewKeyboard(rec) {
   return { inline_keyboard: rows };
 }
 
+/* ---------- admin panel: courier route ---------- */
+
+function courierOrders(key) {
+  return ordersLoad()
+    .filter((o) => o.delivery && String(o.delivery.date || '') === key && orderIsActive(o))
+    .sort((a, b) => {
+      const t = String(a.delivery.time || '').localeCompare(String(b.delivery.time || ''));
+      if (t) return t;
+      return String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
+    });
+}
+
+function courierMark(o) {
+  if (o.status === 'paid') return '✅ оплачен';
+  if (o.status === 'payment_review') return '🔎 проверяем оплату';
+  if (o.status === 'awaiting_payment') return '❌ не оплачен';
+  return '❌ не подтверждён';
+}
+
+function courierScheduleText(key) {
+  const d = parseDateKey(key);
+  const title = d
+    ? `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')} (${WEEKDAY_FULL[d.getUTCDay()]})`
+    : key;
+  const list = courierOrders(key);
+  const lines = [`заказы на ${title}`, ''];
+  if (!list.length) {
+    lines.push('Заказов на этот день нет.');
+    return lines.join('\n');
+  }
+  let sum = 0;
+  list.forEach((o, i) => {
+    sum += Number(o.total) || 0;
+    lines.push(`${i + 1}. ${o.username ? '@' + o.username : (o.userName || 'гость')}`);
+    for (const it of o.items || []) lines.push(`${it.name}${it.qty > 1 ? ' ×' + it.qty : ''}`);
+    const dlv = o.delivery || {};
+    lines.push(`${dlv.place || 'адрес не указан'} · ${dlv.time || '—'}`);
+    lines.push(phonePretty(o.phone) || 'телефон не указан');
+    lines.push(courierMark(o));
+    lines.push('');
+  });
+  lines.push(`Итого: ${list.length} ${plural(list.length, 'заказ', 'заказа', 'заказов')} · ${money(sum)}`);
+  return lines.join('\n');
+}
+
+function adminCourierText() {
+  return [
+    '🚚 <b>График курьеру</b>',
+    LINE,
+    '',
+    'Выберите день — бот пришлёт готовый список заказов для курьера.',
+    '',
+    '<i>Заказ оформляется минимум на следующий день, поэтому сегодняшний день не показывается.</i>'
+  ].join('\n');
+}
+
+function adminCourierKeyboard() {
+  const rows = scheduleDays().map((key) => {
+    const n = courierOrders(key).length;
+    return [{
+      text: `${dayLabelShort(key)} · ${n ? n + ' ' + plural(n, 'заказ', 'заказа', 'заказов') : 'нет заказов'}`,
+      callback_data: 'adm:courier:' + key
+    }];
+  });
+  rows.push([{ text: '⬅️ В админ-панель', callback_data: 'adm:refresh' }]);
+  return { inline_keyboard: rows };
+}
+
 function adminNotifyScheduleChange(text) {
   if (!ADMIN_CHAT_ID) return Promise.resolve(null);
   return send(ADMIN_CHAT_ID, text);
@@ -1259,6 +1344,18 @@ async function handleCallback(q) {
     if (action === 'orders') {
       await answerCallback(q);
       await editOrSend(chatId, messageId, adminOrdersText(), adminOrdersKeyboard());
+      return;
+    }
+
+    if (action === 'courier') {
+      const key = parts[2] || '';
+      if (!key) {
+        await answerCallback(q);
+        await editOrSend(chatId, messageId, adminCourierText(), adminCourierKeyboard());
+        return;
+      }
+      await answerCallback(q, 'График отправлен');
+      await call('sendMessage', { chat_id: chatId, text: courierScheduleText(key) });
       return;
     }
 
@@ -1649,6 +1746,7 @@ function createOrderFromPayload(order, items, from) {
     total: numbers.total,
     promo: order.promo || null,
     delivery: order.delivery || null,
+    phone: normPhone(order.phone),
     bonusUsed: bonusUsedOf(order, numbers),
     payment,
     status: payment === 'transfer' ? 'awaiting_payment' : 'new'
@@ -2007,6 +2105,7 @@ function startApi() {
           total: numbers.total,
           promo: payload.promo || null,
           delivery: payload.delivery || null,
+          phone: normPhone(payload.phone),
           bonusUsed: bonusUsedOf(payload, numbers),
           payment,
           status: payment === 'transfer' ? 'awaiting_payment' : 'new'
@@ -2177,6 +2276,7 @@ module.exports = {
   notifyAdminOrder,
   payDetailsText,
   bonusEarnOf,
+  courierScheduleText,
   mainMenuKeyboard,
   shopReplyKeyboard,
   catalogKeyboard,
