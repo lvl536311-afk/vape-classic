@@ -3281,7 +3281,13 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       }
       var delivered = !!orderId;
       if (!delivered && tg && tg.sendData) {
-        try { tg.sendData(JSON.stringify(order)); delivered = true; } catch (e) { delivered = false; }
+        // Помечаем интервал заранее: сразу после sendData Telegram закрывает мини-апп,
+        // и код ниже может не успеть выполниться.
+        markSlotLocal(checkoutDraft.date, checkoutDraft.time, 'taken');
+        try { tg.sendData(JSON.stringify(order)); delivered = true; } catch (e) {
+          markSlotLocal(checkoutDraft.date, checkoutDraft.time, null);
+          delivered = false;
+        }
       }
       // Внутри Telegram заказ обязан уйти либо в API, либо через sendData.
       // Если не вышло — не притворяемся, что всё оформлено, и не чистим корзину.

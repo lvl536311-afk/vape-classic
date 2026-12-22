@@ -65,10 +65,11 @@ function tgUrl(method) {
 }
 
 function webappUrl() {
-  if (!API_URL) return WEBAPP_URL;
   try {
     const u = new URL(WEBAPP_URL);
-    u.searchParams.set('api', API_URL);
+    if (API_URL) u.searchParams.set('api', API_URL);
+    // сброс кэша вебвью Telegram, чтобы мини-апп всегда открывался свежим
+    u.searchParams.set('v', String(Date.now()).slice(-8));
     return u.toString();
   } catch (e) {
     return WEBAPP_URL;
