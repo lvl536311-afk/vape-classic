@@ -2734,17 +2734,18 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       '</ul></div></div>';
   }
 
-  /* ---------- bonuses: daily wheel ---------- */
+  /* ---------- bonuses: wheel ---------- */
   var bonusTab = 'bonus';
   var wheelBusy = false;
+  var WHEEL_COST = 5; // цена прокрута в бонусах
   var WHEEL_PRIZES = [
-    { label: '5 ₽', amount: 5, weight: 30 },
-    { label: 'пусто', amount: 0, weight: 26 },
-    { label: '10 ₽', amount: 10, weight: 16 },
-    { label: '5 ₽', amount: 5, weight: 12 },
-    { label: '25 ₽', amount: 25, weight: 8 },
-    { label: 'пусто', amount: 0, weight: 5 },
-    { label: '50 ₽', amount: 50, weight: 2.5 },
+    { label: '5 ₽', amount: 5, weight: 22 },
+    { label: 'пусто', amount: 0, weight: 45 },
+    { label: '10 ₽', amount: 10, weight: 12 },
+    { label: '5 ₽', amount: 5, weight: 8 },
+    { label: '25 ₽', amount: 25, weight: 4 },
+    { label: 'пусто', amount: 0, weight: 7 },
+    { label: '50 ₽', amount: 50, weight: 1.5 },
     { label: '100 ₽', amount: 100, weight: 0.5 }
   ];
   var WHEEL_COLORS = [
@@ -2757,13 +2758,6 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     { bg: 'var(--accent)', fg: 'var(--accent-ink)' },
     { bg: '#ffffff', fg: 'var(--ink)' }
   ];
-
-  function todayStamp() {
-    var d = new Date();
-    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-  }
-  function wheelLastKey() { return 'vapor.wheel.' + bonusOwner(); }
-  function wheelLastSpin() { return load(wheelLastKey(), ''); }
 
   function pickWheelPrize() {
     var total = 0;
@@ -2778,7 +2772,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   }
 
   function wheelHtml() {
-    var spun = wheelLastSpin() === todayStamp();
+    var canSpin = bonusBalance() >= WHEEL_COST;
     var stops = [];
     var labels = '';
     for (var i = 0; i < WHEEL_PRIZES.length; i++) {
@@ -2793,33 +2787,35 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       '<div class="wheel-disc" id="wheelDisc" style="background:conic-gradient(' + stops.join(',') + ')">' + labels + '</div>' +
       '<span class="wheel-hub"></span>' +
       '</div>' +
-      '<button type="button" class="btn primary wide" data-wheel-spin="1"' + (spun ? ' disabled' : '') + '>' + (spun ? 'Приходите завтра' : 'Крутить колесо') + '</button>' +
-      '<div class="ck-note">Один прокрут в день · шансы маленькие, чисто для азарта</div>' +
+      '<button type="button" class="btn primary wide" data-wheel-spin="1"' + (canSpin ? '' : ' disabled') + '>' +
+      (canSpin ? 'Крутить · ' + WHEEL_COST + ' ₽' : 'Нужно ' + WHEEL_COST + ' ₽ бонусов') +
+      '</button>' +
       '</div>';
   }
 
-  function spinWheel() {
+  function spinWheel(btn) {
     if (wheelBusy) return;
-    if (wheelLastSpin() === todayStamp()) { toast('Колесо уже крутили — приходите завтра'); return; }
+    if (bonusBalance() < WHEEL_COST) { toast('Нужно минимум ' + WHEEL_COST + ' бонусов'); return; }
     var disc = $('#wheelDisc');
     if (!disc) return;
     wheelBusy = true;
+    if (btn) btn.disabled = true;
+    bonusSpend(WHEEL_COST);
     var idx = pickWheelPrize();
     var prize = WHEEL_PRIZES[idx];
     var angle = idx * 45 + 22.5;
     var extra = Math.random() * 24 - 12;
     var rot = 360 * 5 + (360 - angle) + extra;
     disc.style.transform = 'rotate(' + rot + 'deg)';
-    save(wheelLastKey(), todayStamp());
     haptic('medium');
     setTimeout(function () {
       wheelBusy = false;
       if (prize.amount > 0) {
-        bonusAdd(prize.amount, 'wheel-' + todayStamp());
+        bonusAdd(prize.amount, 'wheel-' + Date.now() + '-' + Math.floor(Math.random() * 1e6));
         toast('🎉 Выиграли ' + prize.amount + ' бонусов!');
         haptic('heavy');
       } else {
-        toast('В этот раз пусто — попробуете завтра');
+        toast('Пусто — попробуйте ещё раз');
         haptic('light');
       }
       renderBonus();
@@ -3519,7 +3515,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     }
 
     var wheelBtn = t.closest('[data-wheel-spin]');
-    if (wheelBtn) { spinWheel(); return; }
+    if (wheelBtn) { spinWheel(wheelBtn); return; }
 
     var bonusBtn = t.closest('[data-bonus]');
     if (bonusBtn) {
