@@ -18,6 +18,7 @@ const LINE = '━━━━━━━━━━━━━━━━━━';
 const FREE_SHIP = 3000;
 const SHIP_PRICE = 100;
 const MAX_ORDERS = 500;
+const MAX_ORDER_ITEMS = 5; // больше позиций в заказе — только через менеджера
 const BONUS_EARN_PCT = 5;  // % от суммы заказа возвращается бонусами после доставки
 const BONUS_MAX_PCT = 50;  // максимум, сколько заказа можно оплатить бонусами
 
@@ -1726,6 +1727,10 @@ async function handleWebAppData(msg, chatId, from) {
     await send(chatId, '⚠️ Не удалось прочитать заказ. Откройте магазин и попробуйте снова.', backKeyboard());
     return;
   }
+  if (items.length > MAX_ORDER_ITEMS) {
+    await send(chatId, `⚠️ В заказе максимум ${MAX_ORDER_ITEMS} позиций. Для большого заказа напишите менеджеру.`, backKeyboard());
+    return;
+  }
   const rec = createOrderFromPayload(order, items, from);
   await notifyOrder(rec, from);
 }
@@ -2079,6 +2084,10 @@ function startApi() {
         }
         const before = stockLoad();
         const unique = Array.from(new Set(ids));
+        if (unique.length > MAX_ORDER_ITEMS) {
+          json(400, { ok: false, error: 'too many items', max: MAX_ORDER_ITEMS });
+          return;
+        }
         const rejected = unique.filter((id) => before.indexOf(id) !== -1);
         if (rejected.length) {
           json(200, { ok: false, sold: before.slice(), rejected });

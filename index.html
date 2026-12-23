@@ -304,6 +304,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 .cart-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:var(--muted);padding:40px 0;font-weight:600}
 .cart-empty .big{font-size:42px;opacity:.5;margin-bottom:6px}
 .cart-empty b{color:var(--ink);font-size:16px}
+.cart-limit{padding:10px 12px;border:1px dashed var(--line-2);border-radius:var(--r-sm);font-size:11.5px;font-weight:700;color:var(--muted);text-align:center}
 .drawer-foot{padding:16px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface-2)}
 .ship{margin-bottom:14px}
 .ship-bar{height:5px;border-radius:99px;background:var(--line);overflow:hidden}
@@ -2132,6 +2133,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     var n = Number(p && p.stock);
     return Number.isFinite(n) && n > 0 ? Math.floor(n) : 1;
   }
+  var MAX_ORDER_ITEMS = 5;
 
   /* ---------- cart ---------- */
   function addToCart(id, silent) {
@@ -2139,6 +2141,10 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     var p = findProduct(id);
     var max = stockOf(p);
     if ((state.cart[id] || 0) >= max) { toast(max > 1 ? 'Больше нет в наличии' : 'Это последняя штука — уже в корзине'); return; }
+    if (!state.cart[id] && cartItems().length >= MAX_ORDER_ITEMS) {
+      toast('Максимум ' + MAX_ORDER_ITEMS + ' позиций в заказе — больше через менеджера');
+      return;
+    }
     state.cart[id] = (state.cart[id] || 0) + 1;
     save('vapor.cart', state.cart);
     updateCartUI();
@@ -2209,6 +2215,9 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         '</div>';
     }
     $('#cartList').innerHTML = html;
+    if (items.length >= MAX_ORDER_ITEMS) {
+      $('#cartList').innerHTML += '<div class="cart-limit">Максимум ' + MAX_ORDER_ITEMS + ' позиций в заказе · больше — через менеджера</div>';
+    }
   }
 
   /* ---------- drawer / modal ---------- */

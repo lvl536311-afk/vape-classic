@@ -365,6 +365,19 @@ function reset() { calls.length = 0; }
   await bot.handleUpdate({ callback_query: { id: 'cr2', from: { id: 999 }, message: { message_id: 9, chat: { id: 999 } }, data: 'adm:courier:' + dayKey } });
   ok('courier route sent', last().method === 'sendMessage' && last().body.text.includes('заказы на') && last().body.text.includes('COURIER ITEM'), JSON.stringify(last().body).slice(0, 300));
 
+  reset();
+  const ordersBeforeBig = JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.length;
+  await bot.handleUpdate({
+    message: {
+      chat: { id: 1, type: 'private' },
+      from: { id: 1 },
+      web_app_data: { data: JSON.stringify({ subtotal: 600, total: 600, items: ['p7', 'p8', 'p9', 'p10', 'p11', 'p12'].map((id) => ({ id, name: 'item ' + id, qty: 1, price: 100 })) }) }
+    }
+  });
+  const ordersAfterBig = JSON.parse(fs.readFileSync(process.env.ORDERS_FILE, 'utf8')).orders.length;
+  ok('order over 5 items rejected', last().body.text.includes('максимум') && ordersAfterBig === ordersBeforeBig, last().body.text);
+  ok('big order not sent to admin', !calls.some((c) => c.body.chat_id === '999'));
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
