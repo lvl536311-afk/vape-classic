@@ -19,6 +19,7 @@ const FREE_SHIP = 3000;
 const SHIP_PRICE = 100;
 const MAX_ORDERS = 500;
 const MAX_ORDER_ITEMS = 5; // больше позиций в заказе — только через менеджера
+const MAX_ORDERS_PER_DAY = 1; // максимум заказов на одного пользователя в сутки (по Москве)
 const BONUS_EARN_PCT = 5;  // % от суммы заказа возвращается бонусами после доставки
 const BONUS_MAX_PCT = 50;  // максимум, сколько заказа можно оплатить бонусами
 
@@ -239,6 +240,17 @@ function ordersSave() {
   } catch (e) {
     console.error('orders save failed:', e.message);
   }
+}
+
+function moscowDateKey(ts) {
+  return dateKey(new Date(Number(ts) + 3 * 3600 * 1000));
+}
+
+function userOrdersToday(userId) {
+  if (userId == null) return [];
+  const today = todayKey();
+  const uid = String(userId);
+  return ordersLoad().filter((o) => String(o.userId) === uid && o.createdAt != null && moscowDateKey(o.createdAt) === today);
 }
 
 function nextOrderId() {
@@ -1731,11 +1743,26 @@ async function handleWebAppData(msg, chatId, from) {
     await send(chatId, `⚠️ В заказе максимум ${MAX_ORDER_ITEMS} позиций. Для большого заказа напишите менеджеру.`, backKeyboard());
     return;
   }
-  const rec = createOrderFromPayload(order, items, from);
+  let rec;
+  try {
+    rec = createOrderFromPayload(order, items, from);
+  } catch (e) {
+    if (e && e.code === 'ORDER_LIMIT_PER_DAY') {
+      await send(chatId, '⚠️ Вы уже оформили заказ сегодня. В сутки можно оформить не более 1 заказа. Попробуйте завтра.', backKeyboard());
+      return;
+    }
+    throw e;
+  }
   await notifyOrder(rec, from);
 }
 
 function createOrderFromPayload(order, items, from) {
+  const userId = from && from.id != null ? from.id : null;
+  if (userId != null && userOrdersToday(userId).length >= MAX_ORDERS_PER_DAY) {
+    const e = new Error('ORDER_LIMIT_PER_DAY');
+    e.code = 'ORDER_LIMIT_PER_DAY';
+    throw e;
+  }
   const ids = items.map((it) => it.id).filter((it) => it && findProduct(it));
   if (ids.length) stockMarkSold(ids);
 
@@ -2080,6 +2107,11 @@ function startApi() {
           .filter((id) => id && findProduct(id));
         if (!ids.length) {
           json(400, { ok: false, error: 'no items' });
+          return;
+        }
+        const userId = (payload.user && payload.user.id) || null;
+        if (userId != null && userOrdersToday(userId).length >= MAX_ORDERS_PER_DAY) {
+          json(200, { ok: false, error: 'order_limit_per_day', max: MAX_ORDERS_PER_DAY });
           return;
         }
         const before = stockLoad();

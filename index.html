@@ -1080,6 +1080,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         if (data && data.sold) applySold(data.sold);
         if (data && data.schedule) applySchedule(data.schedule);
         if (data && data.slotBusy) { onDone(false, [], null, '', 'slot'); return; }
+        if (data && data.ok === false && data.error === 'order_limit_per_day') { onDone(false, [], null, '', 'limit'); return; }
         var rejected = (data && data.rejected) || [];
         if (rejected.length) { onDone(false, rejected, null, ''); return; }
         if (data && data.ok && data.orderId) { onDone(true, [], data.orderId, data.cancelToken || ''); return; }
@@ -2247,6 +2248,18 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   }
 
   /* ---------- profile ---------- */
+  function todayLocalKey() {
+    var d = new Date();
+    return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear();
+  }
+  function hasOrderToday() {
+    var today = todayLocalKey();
+    for (var i = 0; i < state.orders.length; i++) {
+      var d = String(state.orders[i].date || '');
+      if (d.slice(0, 10) === today) return true;
+    }
+    return false;
+  }
   function tgUser() {
     try { return tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null; } catch (e) { return null; }
   }
@@ -3205,6 +3218,10 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 
   function confirmCheckout() {
     if (!cartItems().length) return;
+    if (hasOrderToday()) {
+      toast('Вы уже оформили заказ сегодня. В сутки можно оформить не более 1 заказа.');
+      return;
+    }
     if (checkoutDraft.mode === 'delivery') {
       checkoutDraft.address = ($('#ckAddress') ? $('#ckAddress').value : '').trim();
       if (checkoutDraft.address.length < 5) {
@@ -3285,6 +3302,11 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         toast('Это время только что заняли — выберите другое');
         ensureCheckoutDraft();
         renderCheckout();
+        haptic('light');
+        return;
+      }
+      if (reason === 'limit') {
+        toast('Вы уже оформили заказ сегодня. В сутки можно оформить не более 1 заказа.');
         haptic('light');
         return;
       }
