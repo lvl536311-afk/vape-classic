@@ -466,6 +466,10 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
 .spec b{display:block;font-size:13px;font-weight:800;margin-top:3px}
 .flavors{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
 .flavor{padding:7px 12px;border-radius:99px;font-size:12px;font-weight:700;color:var(--ink-soft);background:var(--surface-2);border:1px solid var(--line)}
+.flavor.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.line-variants{margin-top:8px}
+.flavor-variants{margin-top:6px}
+.line-chip{text-transform:uppercase;letter-spacing:.03em}
 .modal-foot{display:flex;align-items:center;gap:14px;margin-top:20px}
 .modal-price{display:flex;flex-direction:column;line-height:1.15}
 .modal-price b{font-size:21px;font-weight:800;letter-spacing:-.03em}
@@ -815,7 +819,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         <div class="hero-cap">
           <h2>XROS 6</h2>
           <p>Флагманская POD-система · AZURE FLOW · 2 500 ₽</p>
-          <button class="btn" data-add="p37">В корзину</button>
+          <button class="btn" data-add="p15">В корзину</button>
         </div>
       </div>
       <div class="hero-slide is-photo">
@@ -823,7 +827,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         <div class="hero-cap">
           <h2>BRUSKO FEELIN 2 PRO</h2>
           <p>Комплект: под + жижа 70 мг · 800 ₽ вместо 900 ₽</p>
-          <button class="btn" data-add="p41">В корзину</button>
+          <button class="btn" data-add="p17">В корзину</button>
         </div>
       </div>
       <div class="hero-slide is-photo">
@@ -1279,13 +1283,14 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     { id: 'combo', name: 'Комплекты' }
   ];
 
-  /* Фото: положите img/p1.svg … img/p23.svg (или .png/.webp — поправьте img).
+  /* Фото: положите img/p1.svg … img/p18.svg (или .png/.webp — поправьте img).
      Если фото нет — рисуется SVG в едином стиле под категорию. */
   var PRODUCTS = [
     { id: "p1",
       img: "img/p1.svg",
       name: "SQUIZ! 25000 · Blueberry raspberry lemon",
       brand: "SQUIZ!",
+      line: "25000",
       sub: "25 000 затяжек · 1 шт",
       cat: "disposable",
       price: 900,
@@ -1293,734 +1298,264 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       rating: 4.8,
       badge: "🔥 900 ₽",
       colors: ["#ff2e88", "#ff8a00"],
-      desc: "Мощная одноразка SQUIZ! на 25 000 затяжек со вкусом голубика-малина-лимон. Цена по акции 900 ₽ вместо 1 350 ₽, в наличии 1 шт.",
-      specs: { "Затяжки": "25 000", "Цена по акции": "900 ₽", "В наличии": "1 шт" },
-      flavors: ["Blueberry raspberry lemon"] },
+      desc: "Мощная одноразка SQUIZ! 25000. Цена по акции 900 ₽ вместо 1 350 ₽.",
+      specs: { "Затяжки": "25 000", "Цена по акции": "900 ₽" },
+      flavors: ["Blueberry raspberry lemon", "Rainbow candy"] },
     { id: "p2",
       img: "img/p2.svg",
-      name: "SQUIZ! 25000 · Rainbow candy",
-      brand: "SQUIZ!",
-      sub: "25 000 затяжек · 1 шт",
-      cat: "disposable",
-      price: 900,
-      old: 1350,
-      rating: 4.8,
-      badge: "🔥 900 ₽",
-      colors: ["#22d3ee", "#a855f7"],
-      desc: "Мощная одноразка SQUIZ! на 25 000 затяжек со вкусом радужных конфет. Цена по акции 900 ₽ вместо 1 350 ₽, в наличии 1 шт.",
-      specs: { "Затяжки": "25 000", "Цена по акции": "900 ₽", "В наличии": "1 шт" },
-      flavors: ["Rainbow candy"] },
-    { id: "p3",
-      img: "img/p3.svg",
       name: "MONSTER LIQUID HARDCORE · Дыня коктейль",
       brand: "MONSTER LIQUID",
-      sub: "70 мг · 1 шт",
+      line: "HARDCORE",
+      sub: "70 мг · 500 ₽",
       cat: "liquid",
       price: 500,
       old: 0,
       rating: 4.8,
       badge: "",
       colors: ["#ef4444", "#22d3ee"],
-      desc: "Крепкая жидкость MONSTER LIQUID HARDCORE 70 мг со вкусом «Дыня коктейль». В наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "HARDCORE", "В наличии": "1 шт" },
-      flavors: ["Дыня коктейль"] },
+      desc: "Крепкая жидкость MONSTER LIQUID HARDCORE 70 мг. Все вкусы — по 500 ₽ за штуку.",
+      specs: { "Крепость": "70 мг", "Линейка": "HARDCORE", "Цена": "500 ₽" },
+      flavors: ["Дыня коктейль", "Грейпфрутовый коктейль", "Маракуя коктейль", "Фруктовый коктейль", "Драгонфрут коктейль", "Манговый коктейль", "Ананасовый коктейль", "Клюквенный коктейль", "Клубничный коктейль"] },
+    { id: "p3",
+      img: "img/p3.svg",
+      name: "MONSTER LIQUID SOURLINE · Лимонад ситро",
+      brand: "MONSTER LIQUID",
+      line: "SOURLINE",
+      sub: "70 мг · 500 ₽",
+      cat: "liquid",
+      price: 500,
+      old: 0,
+      rating: 4.8,
+      badge: "",
+      colors: ["#f59e0b", "#fde047"],
+      desc: "Кислая линейка MONSTER LIQUID SOURLINE. Крепость 70 мг, все вкусы по 500 ₽.",
+      specs: { "Крепость": "70 мг", "Линейка": "SOURLINE", "Цена": "500 ₽" },
+      flavors: ["Лимонад ситро", "Цитрусовая шипучка", "Лимонные леденцы", "Киви лайм", "Яблочная шипучка", "Груша смородина"] },
     { id: "p4",
       img: "img/p4.svg",
-      name: "MONSTER LIQUID HARDCORE · Грейпфрутовый коктейль",
+      name: "MONSTER LIQUID ISEBERG · Вишнёвый смузи",
       brand: "MONSTER LIQUID",
-      sub: "70 мг · 1 шт",
+      line: "ISEBERG",
+      sub: "70 мг · 500 ₽",
       cat: "liquid",
       price: 500,
       old: 0,
       rating: 4.8,
       badge: "",
-      colors: ["#f59e0b", "#fde047"],
-      desc: "Крепкая жидкость MONSTER LIQUID HARDCORE 70 мг со вкусом «Грейпфрутовый коктейль». В наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "HARDCORE", "В наличии": "1 шт" },
-      flavors: ["Грейпфрутовый коктейль"] },
+      colors: ["#a855f7", "#ec4899"],
+      desc: "Освежающая линейка MONSTER LIQUID ISEBERG. Крепость 70 мг, все вкусы по 500 ₽.",
+      specs: { "Крепость": "70 мг", "Линейка": "ISEBERG", "Цена": "500 ₽" },
+      flavors: ["Вишнёвый смузи", "Манго маракуя", "Морозная малина", "Смородиновый смузи", "Ментоловый спрайт", "Арбузный фреш", "Морозный виноград"] },
     { id: "p5",
       img: "img/p5.svg",
-      name: "MONSTER LIQUID HARDCORE · Маракуя коктейль",
-      brand: "MONSTER LIQUID",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#a855f7", "#ec4899"],
-      desc: "Крепкая жидкость MONSTER LIQUID HARDCORE 70 мг со вкусом «Маракуя коктейль». В наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "HARDCORE", "В наличии": "1 шт" },
-      flavors: ["Маракуя коктейль"] },
-    { id: "p6",
-      img: "img/p6.svg",
-      name: "MONSTER LIQUID HARDCORE · Фруктовый коктейль",
-      brand: "MONSTER LIQUID",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#22c55e", "#22d3ee"],
-      desc: "Крепкая жидкость MONSTER LIQUID HARDCORE 70 мг со вкусом «Фруктовый коктейль». В наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "HARDCORE", "В наличии": "1 шт" },
-      flavors: ["Фруктовый коктейль"] },
-    { id: "p7",
-      img: "img/p7.svg",
-      name: "MONSTER LIQUID HARDCORE · Драгонфрут коктейль",
-      brand: "MONSTER LIQUID",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#ec4899", "#f97316"],
-      desc: "Крепкая жидкость MONSTER LIQUID HARDCORE 70 мг со вкусом «Драгонфрут коктейль». В наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "HARDCORE", "В наличии": "1 шт" },
-      flavors: ["Драгонфрут коктейль"] },
-    { id: "p8",
-      img: "img/p8.svg",
-      name: "MONSTER LIQUID HARDCORE · Манговый коктейль",
-      brand: "MONSTER LIQUID",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#84cc16", "#22c55e"],
-      desc: "Крепкая жидкость MONSTER LIQUID HARDCORE 70 мг со вкусом «Манговый коктейль». В наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "HARDCORE", "В наличии": "1 шт" },
-      flavors: ["Манговый коктейль"] },
-    { id: "p9",
-      img: "img/p9.svg",
-      name: "MONSTER LIQUID HARDCORE · Ананасовый коктейль",
-      brand: "MONSTER LIQUID",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#ef4444", "#22d3ee"],
-      desc: "Крепкая жидкость MONSTER LIQUID HARDCORE 70 мг со вкусом «Ананасовый коктейль». В наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "HARDCORE", "В наличии": "1 шт" },
-      flavors: ["Ананасовый коктейль"] },
-    { id: "p10",
-      img: "img/p10.svg",
-      name: "MONSTER LIQUID HARDCORE · Клюквенный коктейль",
-      brand: "MONSTER LIQUID",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#f59e0b", "#fde047"],
-      desc: "Крепкая жидкость MONSTER LIQUID HARDCORE 70 мг со вкусом «Клюквенный коктейль». В наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "HARDCORE", "В наличии": "1 шт" },
-      flavors: ["Клюквенный коктейль"] },
-    { id: "p11",
-      img: "img/p11.svg",
-      name: "MONSTER LIQUID HARDCORE · Клубничный коктейль",
-      brand: "MONSTER LIQUID",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#a855f7", "#ec4899"],
-      desc: "Крепкая жидкость MONSTER LIQUID HARDCORE 70 мг со вкусом «Клубничный коктейль». В наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "HARDCORE", "В наличии": "1 шт" },
-      flavors: ["Клубничный коктейль"] },
-    { id: "p12",
-      img: "img/p12.svg",
-      name: "SOURLINE · Лимонад ситро",
-      brand: "SOURLINE",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#f59e0b", "#fde047"],
-      desc: "Кислая жидкость SOURLINE со вкусом «Лимонад ситро». Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "SOURLINE", "В наличии": "1 шт" },
-      flavors: ["Лимонад ситро"] },
-    { id: "p13",
-      img: "img/p13.svg",
-      name: "SOURLINE · Цитрусовая шипучка",
-      brand: "SOURLINE",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#a855f7", "#ec4899"],
-      desc: "Кислая жидкость SOURLINE со вкусом «Цитрусовая шипучка». Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "SOURLINE", "В наличии": "1 шт" },
-      flavors: ["Цитрусовая шипучка"] },
-    { id: "p14",
-      img: "img/p14.svg",
-      name: "SOURLINE · Лимонные леденцы",
-      brand: "SOURLINE",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#22c55e", "#22d3ee"],
-      desc: "Кислая жидкость SOURLINE со вкусом «Лимонные леденцы». Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "SOURLINE", "В наличии": "1 шт" },
-      flavors: ["Лимонные леденцы"] },
-    { id: "p15",
-      img: "img/p15.svg",
-      name: "SOURLINE · Киви лайм",
-      brand: "SOURLINE",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#ec4899", "#f97316"],
-      desc: "Кислая жидкость SOURLINE со вкусом «Киви лайм». Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "SOURLINE", "В наличии": "1 шт" },
-      flavors: ["Киви лайм"] },
-    { id: "p16",
-      img: "img/p16.svg",
-      name: "SOURLINE · Яблочная шипучка",
-      brand: "SOURLINE",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#84cc16", "#22c55e"],
-      desc: "Кислая жидкость SOURLINE со вкусом «Яблочная шипучка». Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "SOURLINE", "В наличии": "1 шт" },
-      flavors: ["Яблочная шипучка"] },
-    { id: "p17",
-      img: "img/p17.svg",
-      name: "SOURLINE · Груша смородина",
-      brand: "SOURLINE",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#ef4444", "#22d3ee"],
-      desc: "Кислая жидкость SOURLINE со вкусом «Груша смородина». Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "SOURLINE", "В наличии": "1 шт" },
-      flavors: ["Груша смородина"] },
-    { id: "p18",
-      img: "img/p18.svg",
-      name: "ISEBERG · Вишнёвый смузи",
-      brand: "ISEBERG",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#a855f7", "#ec4899"],
-      desc: "Освежающая жидкость ISEBERG со вкусом «Вишнёвый смузи». Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "ISEBERG", "В наличии": "1 шт" },
-      flavors: ["Вишнёвый смузи"] },
-    { id: "p19",
-      img: "img/p19.svg",
-      name: "ISEBERG · Манго маракуя",
-      brand: "ISEBERG",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#22c55e", "#22d3ee"],
-      desc: "Освежающая жидкость ISEBERG со вкусом «Манго маракуя». Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "ISEBERG", "В наличии": "1 шт" },
-      flavors: ["Манго маракуя"] },
-    { id: "p20",
-      img: "img/p20.svg",
-      name: "ISEBERG · Морозная малина",
-      brand: "ISEBERG",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#ec4899", "#f97316"],
-      desc: "Освежающая жидкость ISEBERG со вкусом «Морозная малина». Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "ISEBERG", "В наличии": "1 шт" },
-      flavors: ["Морозная малина"] },
-    { id: "p21",
-      img: "img/p21.svg",
-      name: "ISEBERG · Смородиновый смузи",
-      brand: "ISEBERG",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#84cc16", "#22c55e"],
-      desc: "Освежающая жидкость ISEBERG со вкусом «Смородиновый смузи». Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "ISEBERG", "В наличии": "1 шт" },
-      flavors: ["Смородиновый смузи"] },
-    { id: "p22",
-      img: "img/p22.svg",
-      name: "ISEBERG · Ментоловый спрайт",
-      brand: "ISEBERG",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#ef4444", "#22d3ee"],
-      desc: "Освежающая жидкость ISEBERG со вкусом «Ментоловый спрайт». Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "ISEBERG", "В наличии": "1 шт" },
-      flavors: ["Ментоловый спрайт"] },
-    { id: "p23",
-      img: "img/p23.svg",
-      name: "ISEBERG · Арбузный фреш",
-      brand: "ISEBERG",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#f59e0b", "#fde047"],
-      desc: "Освежающая жидкость ISEBERG со вкусом «Арбузный фреш». Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "ISEBERG", "В наличии": "1 шт" },
-      flavors: ["Арбузный фреш"] },
-    { id: "p24",
-      img: "img/p24.svg",
-      name: "ISEBERG · Морозный виноград",
-      brand: "ISEBERG",
-      sub: "70 мг · 1 шт",
-      cat: "liquid",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#a855f7", "#ec4899"],
-      desc: "Освежающая жидкость ISEBERG со вкусом «Морозный виноград». Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Линейка": "ISEBERG", "В наличии": "1 шт" },
-      flavors: ["Морозный виноград"] },
-    { id: "p25",
-      img: "img/p25.svg",
       name: "PODONKI MALASIAN · Гуава маракуйя",
       brand: "PODONKI",
-      sub: "70 мг · 1 шт",
+      line: "MALASIAN",
+      sub: "70 мг · 450 ₽",
       cat: "liquid",
       price: 450,
       old: 0,
       rating: 4.8,
       badge: "",
       colors: ["#ec4899", "#f97316"],
-      desc: "Тропическая гуава с маракуйей — сочный и яркий вкус. Крепость 70 мг, в наличии 1 шт.",
-      specs: { "Крепость": "70 мг", "Тип": "Жидкость", "В наличии": "1 шт" },
+      desc: "Тропическая линейка PODONKI MALASIAN. Крепость 70 мг, 450 ₽.",
+      specs: { "Крепость": "70 мг", "Линейка": "MALASIAN", "Цена": "450 ₽" },
       flavors: ["Гуава маракуйя"] },
-    { id: "p26",
-      img: "img/p26.svg",
+    { id: "p6",
+      img: "img/p6.svg",
       name: "D.L.T.A HUMSTER · Buble-gum mint",
       brand: "D.L.T.A",
-      sub: "155,5 мг · 1 шт",
+      line: "HUMSTER",
+      sub: "155,5 мг · 450 ₽",
       cat: "snus",
       price: 450,
       old: 0,
       rating: 4.8,
       badge: "",
       colors: ["#22d3ee", "#3b82f6"],
-      desc: "HUMSTER от D.L.T.A — баббл-гам с мятой. Крепость 155,5 мг, в наличии 1 шт.",
-      specs: { "Крепость": "155,5 мг", "Тип": "Снюс", "В наличии": "1 шт" },
+      desc: "HUMSTER от D.L.T.A. Крепость 155,5 мг.",
+      specs: { "Крепость": "155,5 мг", "Цена": "450 ₽" },
       flavors: ["Buble-gum mint"] },
-    { id: "p27",
-      img: "img/p27.svg",
+    { id: "p7",
+      img: "img/p7.svg",
       name: "ISTERIKA ГРЕХ LETHAL · Кислые ягоды",
       brand: "ISTERIKA",
-      sub: "190 мг · 1 шт",
+      line: "ГРЕХ LETHAL",
+      sub: "190 мг · 500 ₽",
       cat: "snus",
       price: 500,
       old: 0,
       rating: 4.8,
       badge: "",
       colors: ["#a855f7", "#ef4444"],
-      desc: "LETHAL — максимальная крепость 190 мг. Кислые ягоды, в наличии 1 шт.",
-      specs: { "Крепость": "190 мг", "Тип": "Снюс", "В наличии": "1 шт" },
+      desc: "LETHAL — максимальная крепость 190 мг.",
+      specs: { "Крепость": "190 мг", "Цена": "500 ₽" },
       flavors: ["Кислые ягоды"] },
-    { id: "p28",
-      img: "img/p28.svg",
-      name: "ICEBURN Toffifee",
+    { id: "p8",
+      img: "img/p8.svg",
+      name: "ICEBURN Toffifee · Toffifee",
       brand: "ICEBURN",
-      sub: "150 мг · 2 шт",
+      line: "Toffifee",
+      sub: "150 мг · 500 ₽",
       cat: "snus",
       price: 500,
       old: 0,
       rating: 4.8,
       badge: "",
       colors: ["#f59e0b", "#92400e"],
-      desc: "ICEBURN Toffifee — сливочно-карамельный вкус. Крепость 150 мг, в наличии 2 шт.",
-      specs: { "Крепость": "150 мг", "Тип": "Снюс", "В наличии": "2 шт" },
+      desc: "ICEBURN Toffifee — сливочно-карамельный вкус. Крепость 150 мг.",
+      specs: { "Крепость": "150 мг", "Цена": "500 ₽" },
       flavors: ["Toffifee"] },
-    { id: "p29",
-      img: "img/p29.svg",
+    { id: "p9",
+      img: "img/p9.svg",
       name: "ICEBURN BLACK EDITION · Black peach",
       brand: "ICEBURN",
-      sub: "150 мг · 2 шт",
+      line: "BLACK EDITION",
+      sub: "150 мг · 500 ₽",
       cat: "snus",
       price: 500,
       old: 0,
       rating: 4.8,
       badge: "",
       colors: ["#475569", "#0f172a"],
-      desc: "Чёрная лимитка ICEBURN — BLACK PEACH. Крепость 150 мг, в наличии 2 шт.",
-      specs: { "Крепость": "150 мг", "Тип": "Снюс", "В наличии": "2 шт" },
-      flavors: ["Black peach"] },
-    { id: "p30",
-      img: "img/p30.svg",
-      name: "ICEBURN BLACK EDITION · Black energy",
-      brand: "ICEBURN",
-      sub: "150 мг · 1 шт",
-      cat: "snus",
-      price: 500,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#1e293b", "#334155"],
-      desc: "Чёрная лимитка ICEBURN — BLACK ENERGY. Крепость 150 мг, в наличии 1 шт.",
-      specs: { "Крепость": "150 мг", "Тип": "Снюс", "В наличии": "1 шт" },
-      flavors: ["Black energy"] },
-    { id: "p31",
-      img: "img/p31.svg",
+      desc: "Чёрная лимитка ICEBURN BLACK EDITION. Крепость 150 мг.",
+      specs: { "Крепость": "150 мг", "Цена": "500 ₽" },
+      flavors: ["Black peach", "Black energy"] },
+    { id: "p10",
+      img: "img/p10.svg",
       name: "DRYMOST BLACK TORNADO · Perry perry",
       brand: "DRYMOST",
-      sub: "200 мг · 2 шт",
+      line: "BLACK TORNADO",
+      sub: "200 мг · 600 ₽",
       cat: "snus",
       price: 600,
       old: 0,
       rating: 4.8,
       badge: "Хит",
       colors: ["#0d9488", "#134e4a"],
-      desc: "BLACK TORNADO — 200 мг крепости. Груша PERRI PERRI, в наличии 2 шт.",
-      specs: { "Крепость": "200 мг", "Тип": "Снюс", "В наличии": "2 шт" },
-      flavors: ["Perry perry"] },
-    { id: "p32",
-      img: "img/p32.svg",
-      name: "DRYMOST BLACK TORNADO · Merry cherry",
-      brand: "DRYMOST",
-      sub: "200 мг · 2 шт",
-      cat: "snus",
-      price: 600,
-      old: 0,
-      rating: 4.8,
-      badge: "Хит",
-      colors: ["#991b1b", "#0f172a"],
-      desc: "BLACK TORNADO — 200 мг крепости. MERRY CHERRY, в наличии 2 шт.",
-      specs: { "Крепость": "200 мг", "Тип": "Снюс", "В наличии": "2 шт" },
-      flavors: ["Merry cherry"] },
-    { id: "p33",
-      img: "img/p33.svg",
+      desc: "BLACK TORNADO — 200 мг. Цена 600 ₽.",
+      specs: { "Крепость": "200 мг", "Цена": "600 ₽" },
+      flavors: ["Perry perry", "Merry cherry"] },
+    { id: "p11",
+      img: "img/p11.svg",
       name: "DRYMOST ARMAGEDDON · Cherry pepper",
       brand: "DRYMOST",
-      sub: "200 мг · 1 шт",
+      line: "ARMAGEDDON",
+      sub: "200 мг · 600 ₽",
       cat: "snus",
       price: 600,
       old: 0,
       rating: 4.8,
       badge: "",
       colors: ["#dc2626", "#450a0a"],
-      desc: "ARMAGEDDON — жгучая вишня с перцем и крепостью 200 мг. В наличии 1 шт.",
-      specs: { "Крепость": "200 мг", "Тип": "Снюс", "В наличии": "1 шт" },
+      desc: "ARMAGEDDON — жгучая вишня с перцем, 200 мг.",
+      specs: { "Крепость": "200 мг", "Цена": "600 ₽" },
       flavors: ["Cherry pepper"] },
-    { id: "p34",
-      img: "img/p34.svg",
+    { id: "p12",
+      img: "img/p12.svg",
       name: "ЗЛАЯ МОНАШКА 120 мг · Клюква малина",
       brand: "ЗЛАЯ МОНАШКА",
-      sub: "120 мг · 1 шт",
+      line: "120 мг",
+      sub: "120 мг · 500 ₽",
       cat: "snus",
       price: 500,
       old: 0,
       rating: 4.8,
       badge: "",
       colors: ["#e11d48", "#be123c"],
-      desc: "Злая Монашка 120 мг — клюква с малиной, яркий ягодный вкус. В наличии 1 шт.",
-      specs: { "Крепость": "120 мг", "Тип": "Снюс", "В наличии": "1 шт" },
+      desc: "Злая Монашка 120 мг.",
+      specs: { "Крепость": "120 мг", "Цена": "500 ₽" },
       flavors: ["Клюква малина"] },
-    { id: "p35",
-      img: "img/p35.svg",
-      name: "GEEKVAPE 30–38W",
+    { id: "p13",
+      img: "img/p13.svg",
+      name: "GEEKVAPE 30–38W · 30–38W",
       brand: "GEEKVAPE",
-      sub: "Испаритель · 12 шт",
+      line: "30–38W",
+      sub: "Испаритель · 350 ₽",
       cat: "coils",
       price: 350,
       old: 0,
       rating: 4.8,
       badge: "",
       colors: ["#8b5cf6", "#38bdf8"],
-      desc: "Сменный испаритель Geekvape на мощность 30–38 Вт. В наличии 12 шт.",
-      specs: { "Мощность": "30–38 Вт", "Тип": "Испаритель", "В наличии": "12 шт" } },
-    { id: "p36",
-      img: "img/p36.svg",
-      name: "SMOANT 70–90W",
+      desc: "Сменный испаритель Geekvape 30–38 Вт.",
+      specs: { "Мощность": "30–38 Вт", "Цена": "350 ₽" },
+      flavors: ["30–38W"] },
+    { id: "p14",
+      img: "img/p14.svg",
+      name: "SMOANT 70–90W · 70–90W",
       brand: "SMOANT",
-      sub: "Испаритель · 3 шт",
+      line: "70–90W",
+      sub: "Испаритель · 350 ₽",
       cat: "coils",
       price: 350,
       old: 0,
       rating: 4.8,
       badge: "",
       colors: ["#f97316", "#7c3aed"],
-      desc: "Сменный испаритель Smoant на мощность 70–90 Вт. В наличии 3 шт.",
-      specs: { "Мощность": "70–90 Вт", "Тип": "Испаритель", "В наличии": "3 шт" } },
-    { id: "p37",
-      img: "img/p37.svg",
-      name: "XROS 6 — AZURE FLOW",
+      desc: "Сменный испаритель Smoant 70–90 Вт.",
+      specs: { "Мощность": "70–90 Вт", "Цена": "350 ₽" },
+      flavors: ["70–90W"] },
+    { id: "p15",
+      img: "img/p15.svg",
+      name: "XROS 6 · Azure Flow",
       brand: "XROS",
-      sub: "POD-система · 1 шт",
+      line: "6",
+      sub: "POD-система · 2500 ₽",
       cat: "device",
       price: 2500,
       old: 0,
       rating: 4.8,
       badge: "New",
       colors: ["#0ea5e9", "#22d3ee"],
-      desc: "XROS 6 в расцветке AZURE FLOW — флагманская POD-система с регулировкой тяги и картриджами XROS. В наличии 1 шт.",
-      specs: { "Модель": "XROS 6", "Цвет": "Azure Flow", "В наличии": "1 шт" } },
-    { id: "p38",
-      img: "img/p38.svg",
+      desc: "XROS 6 — флагманская POD-система с регулировкой тяги и картриджами XROS.",
+      specs: { "Модель": "XROS 6", "Цена": "2500 ₽" },
+      flavors: ["Azure Flow"] },
+    { id: "p16",
+      img: "img/p16.svg",
       name: "LOOP · Манго",
       brand: "LOOP",
-      sub: "Пластинки · 1 шт",
+      line: "",
+      sub: "Пластинки · 450 ₽",
       cat: "plates",
       price: 450,
       old: 0,
       rating: 4.8,
       badge: "",
       colors: ["#facc15", "#f97316"],
-      desc: "Пластинки LOOP со вкусом «манго» — освежающий вкус в удобном формате. В наличии 1 шт.",
-      specs: { "Тип": "Пластинки", "Вкус": "Манго", "В наличии": "1 шт" },
-      flavors: ["Манго"] },
-    { id: "p39",
-      img: "img/p39.svg",
-      name: "LOOP · Мультифрукт сок",
-      brand: "LOOP",
-      sub: "Пластинки · 1 шт",
-      cat: "plates",
-      price: 450,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#fb923c", "#ef4444"],
-      desc: "Пластинки LOOP со вкусом «мультифрукт сок» — освежающий вкус в удобном формате. В наличии 1 шт.",
-      specs: { "Тип": "Пластинки", "Вкус": "Мультифрукт сок", "В наличии": "1 шт" },
-      flavors: ["Мультифрукт сок"] },
-    { id: "p40",
-      img: "img/p40.svg",
-      name: "LOOP · Спрайт",
-      brand: "LOOP",
-      sub: "Пластинки · 1 шт",
-      cat: "plates",
-      price: 450,
-      old: 0,
-      rating: 4.8,
-      badge: "",
-      colors: ["#4ade80", "#22d3ee"],
-      desc: "Пластинки LOOP со вкусом «спрайт» — освежающий вкус в удобном формате. В наличии 1 шт.",
-      specs: { "Тип": "Пластинки", "Вкус": "Спрайт", "В наличии": "1 шт" },
-      flavors: ["Спрайт"] },
-    { id: "p41",
-      img: "img/p41.svg",
+      desc: "Пластинки LOOP — освежающий вкус в удобном формате.",
+      specs: { "Тип": "Пластинки", "Цена": "450 ₽" },
+      flavors: ["Манго", "Мультифрукт сок", "Спрайт"] },
+    { id: "p17",
+      img: "img/p17.svg",
       name: "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Барбарис малина",
       brand: "BRUSKO",
-      sub: "Комплект: под + жижа 70 мг · 2 шт",
+      line: "FEELIN 2 PRO + ЧЁРНАЯ ВДОВА",
+      sub: "Комплект: под + жижа 70 мг · 800 ₽",
       cat: "combo",
       price: 800,
       old: 900,
       rating: 4.8,
       badge: "800 ₽",
       colors: ["#7c3aed", "#1e1b4b"],
-      desc: "Комплект: POD BRUSKO FEELIN 2 PRO и жидкость ЧЁРНАЯ ВДОВА 70 мг со вкусом барбарис малина. Цвет пода на выбор: фиолетовый, чёрный, красный, бирюзовый, серый или розовый. Цена по акции — 800 ₽ вместо 900 ₽.",
+      desc: "Комплект: POD BRUSKO FEELIN 2 PRO и жидкость ЧЁРНАЯ ВДОВА 70 мг. Цвет пода на выбор: фиолетовый, чёрный, красный, бирюзовый, серый или розовый. 800 ₽ вместо 900 ₽.",
       specs: { "Комплект": "Под + жижа", "Крепость": "70 мг", "Цена по акции": "800 ₽" },
-      flavors: ["Жижа: Барбарис малина · 2 шт", "Под: Фиолетовый · 11 шт", "Под: Чёрный · 23 шт", "Под: Красный · 3 шт", "Под: Бирюзовый · 6 шт", "Под: Серый · 5 шт", "Под: Розовый · 2 шт"] },
-    { id: "p42",
-      img: "img/p42.svg",
-      name: "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Груша виноград",
-      brand: "BRUSKO",
-      sub: "Комплект: под + жижа 70 мг · 2 шт",
-      cat: "combo",
-      price: 800,
-      old: 900,
-      rating: 4.8,
-      badge: "800 ₽",
-      colors: ["#a3e635", "#7c3aed"],
-      desc: "Комплект: POD BRUSKO FEELIN 2 PRO и жидкость ЧЁРНАЯ ВДОВА 70 мг со вкусом груша виноград. Цвет пода на выбор: фиолетовый, чёрный, красный, бирюзовый, серый или розовый. Цена по акции — 800 ₽ вместо 900 ₽.",
-      specs: { "Комплект": "Под + жижа", "Крепость": "70 мг", "Цена по акции": "800 ₽" },
-      flavors: ["Жижа: Груша виноград · 2 шт", "Под: Фиолетовый · 11 шт", "Под: Чёрный · 23 шт", "Под: Красный · 3 шт", "Под: Бирюзовый · 6 шт", "Под: Серый · 5 шт", "Под: Розовый · 2 шт"] },
-    { id: "p43",
-      img: "img/p43.svg",
-      name: "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Кислый апельсин малина",
-      brand: "BRUSKO",
-      sub: "Комплект: под + жижа 70 мг · 3 шт",
-      cat: "combo",
-      price: 800,
-      old: 900,
-      rating: 4.8,
-      badge: "800 ₽",
-      colors: ["#fb923c", "#ec4899"],
-      desc: "Комплект: POD BRUSKO FEELIN 2 PRO и жидкость ЧЁРНАЯ ВДОВА 70 мг со вкусом кислый апельсин малина. Цвет пода на выбор: фиолетовый, чёрный, красный, бирюзовый, серый или розовый. Цена по акции — 800 ₽ вместо 900 ₽.",
-      specs: { "Комплект": "Под + жижа", "Крепость": "70 мг", "Цена по акции": "800 ₽" },
-      flavors: ["Жижа: Кислый апельсин малина · 3 шт", "Под: Фиолетовый · 11 шт", "Под: Чёрный · 23 шт", "Под: Красный · 3 шт", "Под: Бирюзовый · 6 шт", "Под: Серый · 5 шт", "Под: Розовый · 2 шт"] },
-    { id: "p44",
-      img: "img/p44.svg",
-      name: "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Сочная дыня",
-      brand: "BRUSKO",
-      sub: "Комплект: под + жижа 70 мг · 2 шт",
-      cat: "combo",
-      price: 800,
-      old: 900,
-      rating: 4.8,
-      badge: "800 ₽",
-      colors: ["#4ade80", "#f59e0b"],
-      desc: "Комплект: POD BRUSKO FEELIN 2 PRO и жидкость ЧЁРНАЯ ВДОВА 70 мг со вкусом сочная дыня. Цвет пода на выбор: фиолетовый, чёрный, красный, бирюзовый, серый или розовый. Цена по акции — 800 ₽ вместо 900 ₽.",
-      specs: { "Комплект": "Под + жижа", "Крепость": "70 мг", "Цена по акции": "800 ₽" },
-      flavors: ["Жижа: Сочная дыня · 2 шт", "Под: Фиолетовый · 11 шт", "Под: Чёрный · 23 шт", "Под: Красный · 3 шт", "Под: Бирюзовый · 6 шт", "Под: Серый · 5 шт", "Под: Розовый · 2 шт"] },
-    { id: "p45",
-      img: "img/p45.svg",
-      name: "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Кислый киви",
-      brand: "BRUSKO",
-      sub: "Комплект: под + жижа 70 мг · 2 шт",
-      cat: "combo",
-      price: 800,
-      old: 900,
-      rating: 4.8,
-      badge: "800 ₽",
-      colors: ["#84cc16", "#16a34a"],
-      desc: "Комплект: POD BRUSKO FEELIN 2 PRO и жидкость ЧЁРНАЯ ВДОВА 70 мг со вкусом кислый киви. Цвет пода на выбор: фиолетовый, чёрный, красный, бирюзовый, серый или розовый. Цена по акции — 800 ₽ вместо 900 ₽.",
-      specs: { "Комплект": "Под + жижа", "Крепость": "70 мг", "Цена по акции": "800 ₽" },
-      flavors: ["Жижа: Кислый киви · 2 шт", "Под: Фиолетовый · 11 шт", "Под: Чёрный · 23 шт", "Под: Красный · 3 шт", "Под: Бирюзовый · 6 шт", "Под: Серый · 5 шт", "Под: Розовый · 2 шт"] },
-    { id: "p46",
-      img: "img/p46.svg",
-      name: "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Кислая смородина черника",
-      brand: "BRUSKO",
-      sub: "Комплект: под + жижа 70 мг · 2 шт",
-      cat: "combo",
-      price: 800,
-      old: 900,
-      rating: 4.8,
-      badge: "800 ₽",
-      colors: ["#6366f1", "#1e1b4b"],
-      desc: "Комплект: POD BRUSKO FEELIN 2 PRO и жидкость ЧЁРНАЯ ВДОВА 70 мг со вкусом кислая смородина черника. Цвет пода на выбор: фиолетовый, чёрный, красный, бирюзовый, серый или розовый. Цена по акции — 800 ₽ вместо 900 ₽.",
-      specs: { "Комплект": "Под + жижа", "Крепость": "70 мг", "Цена по акции": "800 ₽" },
-      flavors: ["Жижа: Кислая смородина черника · 2 шт", "Под: Фиолетовый · 11 шт", "Под: Чёрный · 23 шт", "Под: Красный · 3 шт", "Под: Бирюзовый · 6 шт", "Под: Серый · 5 шт", "Под: Розовый · 2 шт"] },
-    { id: "p47",
-      img: "img/p47.svg",
-      name: "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Ежевичный лимонад",
-      brand: "BRUSKO",
-      sub: "Комплект: под + жижа 70 мг · 1 шт",
-      cat: "combo",
-      price: 800,
-      old: 900,
-      rating: 4.8,
-      badge: "800 ₽",
-      colors: ["#c084fc", "#312e81"],
-      desc: "Комплект: POD BRUSKO FEELIN 2 PRO и жидкость ЧЁРНАЯ ВДОВА 70 мг со вкусом ежевичный лимонад. Цвет пода на выбор: фиолетовый, чёрный, красный, бирюзовый, серый или розовый. Цена по акции — 800 ₽ вместо 900 ₽.",
-      specs: { "Комплект": "Под + жижа", "Крепость": "70 мг", "Цена по акции": "800 ₽" },
-      flavors: ["Жижа: Ежевичный лимонад · 1 шт", "Под: Фиолетовый · 11 шт", "Под: Чёрный · 23 шт", "Под: Красный · 3 шт", "Под: Бирюзовый · 6 шт", "Под: Серый · 5 шт", "Под: Розовый · 2 шт"] },
-    { id: "p48",
-      img: "img/p48.svg",
+      flavors: ["Барбарис малина", "Груша виноград", "Кислый апельсин малина", "Сочная дыня", "Кислый киви", "Кислая смородина черника", "Ежевичный лимонад"] },
+    { id: "p18",
+      img: "img/p18.svg",
       name: "BRUSKO MICOOL / DABBLER + MARVEL · #3 Ананасовый сироп",
       brand: "BRUSKO",
-      sub: "Комплект: под + жижа 50 мг · 6 шт",
+      line: "MICOOL / DABBLER + MARVEL",
+      sub: "Комплект: под + жижа 50 мг · 450 ₽",
       cat: "combo",
       price: 450,
       old: 600,
       rating: 4.8,
       badge: "450 ₽",
       colors: ["#fde047", "#f59e0b"],
-      desc: "Комплект: POD BRUSKO MICOOL или DABBLER и жидкость MARVEL 50 мг #3 Ананасовый сироп. Цвет пода на выбор: MICOOL красный, синий или оранжевый; DABBLER серый. Цена по акции — 450 ₽ вместо 600 ₽.",
+      desc: "Комплект: POD BRUSKO MICOOL или DABBLER и жидкость MARVEL 50 мг. Цвет пода на выбор: MICOOL красный, синий или оранжевый; DABBLER серый. 450 ₽ вместо 600 ₽.",
       specs: { "Комплект": "Под + жижа", "Крепость": "50 мг", "Цена по акции": "450 ₽" },
-      flavors: ["Жижа: #3 Ананасовый сироп · 6 шт", "Под: MICOOL Красный · 36 шт", "Под: MICOOL Синий · 21 шт", "Под: MICOOL Оранжевый · 4 шт", "Под: DABBLER Серый · 6 шт"] },
-    { id: "p49",
-      img: "img/p49.svg",
-      name: "BRUSKO MICOOL / DABBLER + MARVEL · #4 Смородина",
-      brand: "BRUSKO",
-      sub: "Комплект: под + жижа 50 мг · 21 шт",
-      cat: "combo",
-      price: 450,
-      old: 600,
-      rating: 4.8,
-      badge: "450 ₽",
-      colors: ["#be123c", "#4c0519"],
-      desc: "Комплект: POD BRUSKO MICOOL или DABBLER и жидкость MARVEL 50 мг #4 Смородина. Цвет пода на выбор: MICOOL красный, синий или оранжевый; DABBLER серый. Цена по акции — 450 ₽ вместо 600 ₽.",
-      specs: { "Комплект": "Под + жижа", "Крепость": "50 мг", "Цена по акции": "450 ₽" },
-      flavors: ["Жижа: #4 Смородина · 21 шт", "Под: MICOOL Красный · 36 шт", "Под: MICOOL Синий · 21 шт", "Под: MICOOL Оранжевый · 4 шт", "Под: DABBLER Серый · 6 шт"] },
-    { id: "p50",
-      img: "img/p50.svg",
-      name: "BRUSKO MICOOL / DABBLER + MARVEL · #5 Цитрус",
-      brand: "BRUSKO",
-      sub: "Комплект: под + жижа 50 мг · 14 шт",
-      cat: "combo",
-      price: 450,
-      old: 600,
-      rating: 4.8,
-      badge: "450 ₽",
-      colors: ["#fb923c", "#f97316"],
-      desc: "Комплект: POD BRUSKO MICOOL или DABBLER и жидкость MARVEL 50 мг #5 Цитрус. Цвет пода на выбор: MICOOL красный, синий или оранжевый; DABBLER серый. Цена по акции — 450 ₽ вместо 600 ₽.",
-      specs: { "Комплект": "Под + жижа", "Крепость": "50 мг", "Цена по акции": "450 ₽" },
-      flavors: ["Жижа: #5 Цитрус · 14 шт", "Под: MICOOL Красный · 36 шт", "Под: MICOOL Синий · 21 шт", "Под: MICOOL Оранжевый · 4 шт", "Под: DABBLER Серый · 6 шт"] },
-    { id: "p51",
-      img: "img/p51.svg",
-      name: "BRUSKO MICOOL / DABBLER + MARVEL · #6 Чизкейк с карамелью",
-      brand: "BRUSKO",
-      sub: "Комплект: под + жижа 50 мг · 2 шт",
-      cat: "combo",
-      price: 450,
-      old: 600,
-      rating: 4.8,
-      badge: "450 ₽",
-      colors: ["#fcd34d", "#b45309"],
-      desc: "Комплект: POD BRUSKO MICOOL или DABBLER и жидкость MARVEL 50 мг #6 Чизкейк с карамелью. Цвет пода на выбор: MICOOL красный, синий или оранжевый; DABBLER серый. Цена по акции — 450 ₽ вместо 600 ₽.",
-      specs: { "Комплект": "Под + жижа", "Крепость": "50 мг", "Цена по акции": "450 ₽" },
-      flavors: ["Жижа: #6 Чизкейк с карамелью · 2 шт", "Под: MICOOL Красный · 36 шт", "Под: MICOOL Синий · 21 шт", "Под: MICOOL Оранжевый · 4 шт", "Под: DABBLER Серый · 6 шт"] },
-    { id: "p52",
-      img: "img/p52.svg",
-      name: "BRUSKO MICOOL / DABBLER + MARVEL · #8 Тархун из детства",
-      brand: "BRUSKO",
-      sub: "Комплект: под + жижа 50 мг · 5 шт",
-      cat: "combo",
-      price: 450,
-      old: 600,
-      rating: 4.8,
-      badge: "450 ₽",
-      colors: ["#4ade80", "#15803d"],
-      desc: "Комплект: POD BRUSKO MICOOL или DABBLER и жидкость MARVEL 50 мг #8 Тархун из детства. Цвет пода на выбор: MICOOL красный, синий или оранжевый; DABBLER серый. Цена по акции — 450 ₽ вместо 600 ₽.",
-      specs: { "Комплект": "Под + жижа", "Крепость": "50 мг", "Цена по акции": "450 ₽" },
-      flavors: ["Жижа: #8 Тархун из детства · 5 шт", "Под: MICOOL Красный · 36 шт", "Под: MICOOL Синий · 21 шт", "Под: MICOOL Оранжевый · 4 шт", "Под: DABBLER Серый · 6 шт"] },
-    { id: "p53",
-      img: "img/p53.svg",
-      name: "BRUSKO MICOOL / DABBLER + MARVEL · #10 Клюква",
-      brand: "BRUSKO",
-      sub: "Комплект: под + жижа 50 мг · 7 шт",
-      cat: "combo",
-      price: 450,
-      old: 600,
-      rating: 4.8,
-      badge: "450 ₽",
-      colors: ["#e11d48", "#7f1d1d"],
-      desc: "Комплект: POD BRUSKO MICOOL или DABBLER и жидкость MARVEL 50 мг #10 Клюква. Цвет пода на выбор: MICOOL красный, синий или оранжевый; DABBLER серый. Цена по акции — 450 ₽ вместо 600 ₽.",
-      specs: { "Комплект": "Под + жижа", "Крепость": "50 мг", "Цена по акции": "450 ₽" },
-      flavors: ["Жижа: #10 Клюква · 7 шт", "Под: MICOOL Красный · 36 шт", "Под: MICOOL Синий · 21 шт", "Под: MICOOL Оранжевый · 4 шт", "Под: DABBLER Серый · 6 шт"] },
+      flavors: ["#3 Ананасовый сироп", "#4 Смородина", "#5 Цитрус", "#6 Чизкейк с карамелью", "#8 Тархун из детства", "#10 Клюква"] },
   ];
 
   var FREE_SHIP = 3000;
@@ -2054,6 +1589,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     favOnly: false,
     variant: {},
     cart: load('vapor.cart', {}),
+    cartFlavor: load('vapor.cartFlavor', {}),
     favs: load('vapor.favs', []),
     sold: load('vapor.sold', []),
     profile: load('vapor.profile', { name: '', promo: null }),
@@ -2063,6 +1599,8 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   if (!Array.isArray(state.sold)) state.sold = [];
   if (!Array.isArray(state.favs)) state.favs = [];
   if (!state.variant || typeof state.variant !== 'object') state.variant = {};
+  if (!state.flavorSel || typeof state.flavorSel !== 'object') state.flavorSel = {};
+  if (!state.cartFlavor || typeof state.cartFlavor !== 'object') state.cartFlavor = {};
   var searchSel = {};
 
   function isSold(id) { return state.sold.indexOf(id) !== -1; }
@@ -2072,7 +1610,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     for (var i = 0; i < PRODUCTS.length; i++) {
       var p = PRODUCTS[i];
       var qty = state.cart[p.id];
-      if (qty && !isSold(p.id)) items.push({ product: p, qty: qty });
+      if (qty && !isSold(p.id)) items.push({ product: p, qty: qty, flavor: (state.cartFlavor && state.cartFlavor[p.id]) || '' });
     }
     return items;
   }
@@ -2283,7 +1821,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     var hit = {}, hitGroup = {};
     for (var i = 0; i < base.length; i++) {
       var p = base[i];
-      var hay = (p.name + ' ' + p.brand + ' ' + (p.flavors || []).join(' ') + ' ' + p.sub).toLowerCase();
+      var hay = (p.name + ' ' + p.brand + ' ' + (p.line || '') + ' ' + (p.flavors || []).join(' ') + ' ' + p.sub).toLowerCase();
       if (hay.indexOf(q) !== -1) {
         hit[p.id] = 1;
         var gk = groupKeyOf(p);
@@ -2326,28 +1864,28 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     }
   }
 
-  /* ---------- brand grouping ---------- */
-  function groupLine(p) {
-    var i = p.name.indexOf('·');
-    return i === -1 ? p.brand : p.name.slice(0, i).trim();
+  /* ---------- brand -> line -> flavor model ----------
+     Один товар (PRODUCTS[i]) = одна линейка бренда с массивом flavors.
+     Карточка = бренд внутри категории. Внутри карточки:
+       • если у бренда больше одной линейки — чипы линеек;
+       • под линейкой — чипы вкусов (flavors).
+     В корзину уходит «id линейки + выбранный вкус». */
+  function lineName(p) { return (p.line && p.line.trim()) ? p.line.trim() : ''; }
+  function lineLabel(p) {
+    var ln = lineName(p);
+    return ln || p.brand;
   }
-  function groupKeyOf(p) {
-    return p.cat + '|' + p.brand;
+  function productTitle(p) {
+    var ln = lineName(p);
+    return ln ? (p.brand + ' ' + ln) : p.brand;
   }
-  function groupTitle(g) {
-    var line = groupLine(g.items[0]), same = true;
-    for (var i = 1; i < g.items.length; i++) if (groupLine(g.items[i]) !== line) { same = false; break; }
-    if (!same) return g.brand;
-    return line === g.brand ? g.brand : line;
-  }
-  function variantLabel(p) {
-    var i = p.name.indexOf('·');
-    if (i !== -1) return p.name.slice(i + 1).trim();
-    if (p.flavors && p.flavors.length) return String(p.flavors[0]).split(' · ')[0];
-    var n = p.name;
-    if (n.indexOf(p.brand) === 0) n = n.slice(p.brand.length).replace(/^[\s—–-]+/, '');
-    return n || p.name;
-  }
+  function flavorsOf(p) { return Array.isArray(p.flavors) ? p.flavors : []; }
+  function groupKeyOf(p) { return p.cat + '|' + p.brand; }
+
+  /* уникальные линейки бренда (массив товаров), в порядке каталога */
+  function lineItems(g) { return g.items; }
+  function lineKeyOf(p) { return p.id; }
+
   function buildGroups(list) {
     var groups = [], index = {};
     for (var i = 0; i < list.length; i++) {
@@ -2363,10 +1901,20 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     }
     return groups;
   }
-  function groupPick(g) {
+
+  /* выбранная линейка карточки: last variant id -> по нему; иначе первая */
+  function linePick(g) {
     var id = (state.q && searchSel && searchSel[g.key]) || state.variant[g.key];
     for (var i = 0; i < g.items.length; i++) if (g.items[i].id === id) return g.items[i];
     return g.items[0];
+  }
+  /* выбранный вкус для линейки (по ключу состояния flavorSel) */
+  function flavorPick(p) {
+    var fls = flavorsOf(p);
+    if (!fls.length) return '';
+    var sel = state.flavorSel && state.flavorSel[p.id];
+    if (sel && fls.indexOf(sel) !== -1) return sel;
+    return fls[0];
   }
   function groupOfProduct(p) {
     var key = groupKeyOf(p);
@@ -2378,26 +1926,44 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     return { key: key, brand: p.brand, cat: p.cat, items: items.length ? items : [p], rating: p.rating };
   }
 
-  function variantChipsHtml(g, sel) {
+  /* чипы линеек бренда */
+  function lineChipsHtml(g, sel) {
     if (g.items.length < 2) return '';
     var html = '';
     for (var i = 0; i < g.items.length; i++) {
       var it = g.items[i];
-      html += '<button type="button" class="vchip' + (it.id === sel.id ? ' active' : '') + '" data-vid="' + esc(it.id) + '"' +
-        ' title="' + esc(it.name) + '">' +
-        '<i style="background:' + esc(it.colors[0]) + '"></i>' + esc(variantLabel(it)) + '</button>';
+      html += '<button type="button" class="vchip line-chip' + (it.id === sel.id ? ' active' : '') + '" data-line="' + esc(it.id) + '"' +
+        ' title="' + esc(productTitle(it)) + '">' + esc(lineLabel(it)) + '</button>';
     }
-    return '<div class="variants">' + html + '</div>';
+    return '<div class="variants line-variants">' + html + '</div>';
+  }
+  /* чипы вкусов выбранной линейки */
+  function flavorChipsHtml(p, opts) {
+    var fls = flavorsOf(p);
+    if (fls.length < 2) return '';
+    var cur = (opts && opts.current) || flavorPick(p);
+    var modal = opts && opts.modal;
+    var html = '';
+    for (var i = 0; i < fls.length; i++) {
+      var f = fls[i];
+      html += '<button type="button" class="vchip flavor-chip' + (f === cur ? ' active' : '') + '" ' +
+        (modal ? 'data-modal-flavor' : 'data-flavor') + '="' + esc(f) + '" data-pid="' + esc(p.id) + '"' +
+        ' title="' + esc(f) + '">' + esc(f) + '</button>';
+    }
+    return '<div class="variants flavor-variants' + (modal ? ' variants-modal' : '') + '">' + html + '</div>';
   }
 
   function groupCardHtml(g, i) {
-    var sel = groupPick(g);
+    var sel = linePick(g);
+    var flavor = flavorPick(sel);
     var isFav = state.favs.indexOf(sel.id) !== -1;
-    var multi = g.items.length > 1;
     var priceHtml = '<b>' + money(sel.price) + '</b>' + (sel.old ? '<s>' + money(sel.old) + '</s>' : '');
-    var subText = multi
-      ? g.items.length + ' ' + plural(g.items.length, 'вариант', 'варианта', 'вариантов')
-      : sel.sub;
+    var lineCount = g.items.length;
+    var fl = flavorsOf(sel);
+    var subText;
+    if (lineCount > 1) subText = lineCount + ' ' + plural(lineCount, 'линейка', 'линейки', 'линеек') + ' · ' + lineLabel(sel);
+    else if (fl.length > 1) subText = fl.length + ' ' + plural(fl.length, 'вкус', 'вкуса', 'вкусов') + (flavor ? ' · ' + flavor : '');
+    else subText = sel.sub;
     return '<article class="card" data-id="' + esc(sel.id) + '" data-group="' + esc(g.key) + '" style="animation-delay:' + Math.min(i * 45, 350) + 'ms">' +
       '<div class="card-visual" style="--c1:' + sel.colors[0] + ';--c2:' + sel.colors[1] + '">' +
       '<span class="halo"></span><span class="halo h2"></span>' +
@@ -2407,12 +1973,13 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       '</button>' + productSVG(sel) + photoTag(sel) + '</div>' +
       '<div class="card-info">' +
       '<div class="card-brand"><span>' + esc(g.brand) + '</span><span class="star"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>' + g.rating + '</span></div>' +
-      '<h3>' + esc(multi ? groupTitle(g) : sel.name) + '</h3>' +
+      '<h3>' + esc(lineCount > 1 ? lineLabel(sel) : productTitle(sel)) + '</h3>' +
       '<div class="card-sub">' + esc(subText) + '</div>' +
-      variantChipsHtml(g, sel) +
+      lineChipsHtml(g, sel) +
+      flavorChipsHtml(sel, { current: flavor }) +
       '<div class="card-bottom">' +
       '<div class="price">' + priceHtml + '</div>' +
-      '<button class="add" data-add="' + esc(sel.id) + '" aria-label="В корзину"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>' +
+      '<button class="add" data-add="' + esc(sel.id) + '" data-flavor="' + esc(flavor) + '" aria-label="В корзину"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>' +
       '</div></div></article>';
   }
 
@@ -2441,7 +2008,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
   var MAX_ORDER_ITEMS = 5;
 
   /* ---------- cart ---------- */
-  function addToCart(id, silent) {
+  function addToCart(id, silent, flavor) {
     if (isSold(id)) { toast('Товар уже продан'); return; }
     var p = findProduct(id);
     var max = stockOf(p);
@@ -2451,17 +2018,27 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       return;
     }
     state.cart[id] = (state.cart[id] || 0) + 1;
+    if (flavor) {
+      if (!state.cartFlavor || typeof state.cartFlavor !== 'object') state.cartFlavor = {};
+      state.cartFlavor[id] = flavor;
+      save('vapor.cartFlavor', state.cartFlavor);
+    }
     save('vapor.cart', state.cart);
     updateCartUI();
     haptic('medium');
     if (!silent) {
-      toast((p ? p.name : 'Товар') + ' — в корзине');
+      var label = p ? (productTitle(p) + (flavor ? ' · ' + flavor : '')) : 'Товар';
+      toast(label + ' — в корзине');
     }
   }
   function decFromCart(id) {
     if (!state.cart[id]) return;
     state.cart[id]--;
-    if (state.cart[id] <= 0) delete state.cart[id];
+    if (state.cart[id] <= 0) {
+      delete state.cart[id];
+      if (state.cartFlavor) delete state.cartFlavor[id];
+      save('vapor.cartFlavor', state.cartFlavor || {});
+    }
     save('vapor.cart', state.cart);
     updateCartUI();
     haptic('light');
@@ -2513,9 +2090,10 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     var html = '';
     for (var i = 0; i < items.length; i++) {
       var it = items[i], p = it.product;
+      var ciTitle = productTitle(p) + (it.flavor ? ' · ' + it.flavor : '');
       html += '<div class="cart-item" style="animation-delay:' + i * 30 + 'ms">' +
         '<div class="thumb" style="--c1:' + p.colors[0] + ';--c2:' + p.colors[1] + '">' + productSVG(p) + photoTag(p) + '</div>' +
-        '<div class="ci-info"><b>' + esc(p.name) + '</b><span>' + money(p.price) + '</span></div>' +
+        '<div class="ci-info"><b>' + esc(ciTitle) + '</b><span>' + money(p.price) + '</span></div>' +
         '<div class="qty"><button data-dec="' + p.id + '" aria-label="Меньше">−</button><span>' + it.qty + '</span><button data-inc="' + p.id + '" aria-label="Больше"' + (it.qty >= stockOf(p) ? ' disabled' : '') + '>+</button></div>' +
         '</div>';
     }
@@ -3584,7 +3162,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         time: checkoutDraft.time
       },
       items: items.map(function (it) {
-        return { id: it.product.id, name: it.product.name, qty: it.qty, price: it.product.price };
+        return { id: it.product.id, name: it.product.name, qty: it.qty, price: it.product.price, flavor: it.flavor || '' };
       })
     };
     if (u) order.user = { id: u.id, name: [u.first_name, u.last_name].filter(Boolean).join(' '), username: u.username || '' };
@@ -3662,28 +3240,30 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     });
   }
 
-  function modalVariantsHtml(p) {
+  /* модалка: бренд -> линейка (data-modal-line, если их >1) -> вкус (data-modal-flavor) */
+  function modalLineHtml(p) {
     var g = groupOfProduct(p);
     if (g.items.length < 2) return '';
-    var html = '<div class="variants variants-modal">';
+    var html = '';
     for (var i = 0; i < g.items.length; i++) {
       var it = g.items[i];
-      html += '<button type="button" class="vchip' + (it.id === p.id ? ' active' : '') + '" data-modal-vid="' + esc(it.id) + '"' +
-        ' title="' + esc(it.name) + '">' +
-        '<i style="background:' + esc(it.colors[0]) + '"></i>' + esc(variantLabel(it)) + '</button>';
+      html += '<button type="button" class="vchip line-chip' + (it.id === p.id ? ' active' : '') + '" data-modal-line="' + esc(it.id) + '"' +
+        ' title="' + esc(productTitle(it)) + '">' + esc(lineLabel(it)) + '</button>';
     }
-    return html + '</div>';
+    return '<div class="variants variants-modal line-variants">' + html + '</div>';
   }
 
   function openProduct(id) {
     var p = availableProduct(id);
     if (!p) { toast('Товар уже продан'); renderGrid(); return; }
+    var flavor = flavorPick(p);
     var specs = p.specs || {};
     var specHtml = '';
     Object.keys(specs).forEach(function (k) {
       specHtml += '<div class="spec"><span>' + esc(k) + '</span><b>' + esc(specs[k]) + '</b></div>';
     });
-    var flavorHtml = (p.flavors || []).map(function (f) { return '<span class="flavor">' + esc(f) + '</span>'; }).join('');
+    var fl = flavorsOf(p);
+    var flavorHtml = fl.length ? '<div class="flavors">' + fl.map(function (f) { return '<span class="flavor' + (f === flavor ? ' active' : '') + '">' + esc(f) + '</span>'; }).join('') + '</div>' : '';
     var qty = state.cart[p.id] || 0;
 
     $('#modalPanel').innerHTML =
@@ -3693,14 +3273,14 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
       productSVG(p) + photoTag(p) + '</div>' +
       '<div class="modal-body">' +
       '<div class="modal-brand">' + esc(p.brand) + '</div>' +
-      '<h2>' + esc(p.name) + '</h2>' +
+      '<h2>' + esc(productTitle(p)) + '</h2>' +
       '<div class="modal-rating"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>' + p.rating + ' · ' + esc(p.sub) + '</div>' +
       '<p class="modal-desc">' + esc(p.desc) + '</p>' +
       '<div class="specs">' + specHtml + '</div>' +
-      (flavorHtml ? '<div class="flavors">' + flavorHtml + '</div>' : '') +
-      modalVariantsHtml(p) +
+      modalLineHtml(p) +
+      flavorChipsHtml(p, { modal: true, current: flavor }) +
       '<div class="modal-foot"><div class="modal-price"><b>' + money(p.price) + '</b>' + (p.old ? '<s>' + money(p.old) + '</s>' : '') + '</div>' +
-      '<button class="btn primary" data-add="' + p.id + '">' + (qty ? 'В корзине: ' + qty + (qty < stockOf(p) ? ' · ещё' : '') : 'В корзину') + '</button></div>' +
+      '<button class="btn primary" data-add="' + p.id + '" data-flavor="' + esc(flavor) + '">' + (qty ? 'В корзине: ' + qty + (qty < stockOf(p) ? ' · ещё' : '') : 'В корзину') + '</button></div>' +
       '</div>';
 
     $('#productModal').classList.add('show');
@@ -3810,6 +3390,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     if (addBtn) {
       e.stopPropagation();
       var addId = addBtn.getAttribute('data-add');
+      var addFlavor = addBtn.getAttribute('data-flavor') || '';
       ripple(e, addBtn);
       if (addBtn.classList.contains('add')) {
         var ar = addBtn.getBoundingClientRect();
@@ -3821,7 +3402,7 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
         var qr = cardEl ? cardEl.querySelector('[data-add]') : null;
         if (qr) { var rr = qr.getBoundingClientRect(); burstConfetti(rr.left + rr.width / 2, rr.top + rr.height / 2, null, 6); }
       }
-      addToCart(addId);
+      addToCart(addId, false, addFlavor);
       if ($('#productModal').classList.contains('show')) {
         var pid = addBtn.getAttribute('data-add');
         var qtyNow = state.cart[pid] || 0;
@@ -3848,25 +3429,53 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     var chip = t.closest('[data-cat]');
     if (chip) { state.cat = chip.getAttribute('data-cat'); state.favOnly = false; renderChips(); renderGrid(); return; }
 
-    var vchip = t.closest('[data-vid]');
-    if (vchip) {
+    var lineChip = t.closest('[data-line]');
+    if (lineChip) {
       e.stopPropagation();
-      var cardV = vchip.closest('.card');
-      var gkey = cardV ? cardV.getAttribute('data-group') : null;
-      if (gkey) state.variant[gkey] = vchip.getAttribute('data-vid');
+      var cardL = lineChip.closest('.card');
+      var gkeyL = cardL ? cardL.getAttribute('data-group') : null;
+      if (gkeyL) state.variant[gkeyL] = lineChip.getAttribute('data-line');
       haptic('light');
       renderGrid();
       return;
     }
 
-    var mchip = t.closest('[data-modal-vid]');
-    if (mchip) {
+    var flavorChip = t.closest('[data-flavor]');
+    if (flavorChip && !flavorChip.hasAttribute('data-add')) {
       e.stopPropagation();
-      var mid = mchip.getAttribute('data-modal-vid');
-      var mp = findProduct(mid);
-      if (mp && !isSold(mid)) {
-        state.variant[groupKeyOf(mp)] = mid;
-        openProduct(mid);
+      var fpid = flavorChip.getAttribute('data-pid');
+      var fval = flavorChip.getAttribute('data-flavor');
+      if (fpid) {
+        state.flavorSel[fpid] = fval;
+        var fp = findProduct(fpid);
+        var prefKey = fp ? groupKeyOf(fp) : null;
+        if (prefKey) state.variant[prefKey] = fpid;
+        haptic('light');
+        renderGrid();
+      }
+      return;
+    }
+
+    var mline = t.closest('[data-modal-line]');
+    if (mline) {
+      e.stopPropagation();
+      var mlid = mline.getAttribute('data-modal-line');
+      var mlp = findProduct(mlid);
+      if (mlp && !isSold(mlid)) {
+        state.variant[groupKeyOf(mlp)] = mlid;
+        openProduct(mlid);
+      }
+      return;
+    }
+
+    var mflavor = t.closest('[data-modal-flavor]');
+    if (mflavor) {
+      e.stopPropagation();
+      var mfpid = mflavor.getAttribute('data-pid');
+      var mfval = mflavor.getAttribute('data-modal-flavor');
+      if (mfpid) {
+        state.flavorSel[mfpid] = mfval;
+        openProduct(mfpid);
       }
       return;
     }

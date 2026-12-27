@@ -48,6 +48,7 @@
 
   <rect y="720" width="900" height="180" fill="url(#fade)"/>
 
-  <text x="450" y="852" text-anchor="middle" font-family="Unbounded, Manrope, Arial, sans-serif" font-size="42" font-weight="800" letter-spacing="4" fill="#0d0d10" fill-opacity=".88">SQUIZ!</text>
-  <rect x="360" y="874" width="180" height="3" rx="1.5" fill="#ff2e88" fill-opacity=".8"/>
+  <text x="450" y="838" text-anchor="middle" font-family="Unbounded, Manrope, Arial, sans-serif" font-size="40" font-weight="800" letter-spacing="3" fill="#0d0d10" fill-opacity=".9">SQUIZ! 25000</text>
+  <rect x="360" y="862" width="180" height="3" rx="1.5" fill="#ff2e88" fill-opacity=".8"/>
+  <text x="450" y="886" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="22" font-weight="700" fill="#0d0d10" fill-opacity=".5">2 вкус(а)</text>
 </svg>

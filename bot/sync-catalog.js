@@ -43,10 +43,13 @@ function build() {
     catalog[p.cat].push({
       id: p.id,
       name: p.name,
+      brand: p.brand || '',
+      line: p.line || '',
       sub: p.sub || '',
       price: Number(p.price) || 0,
       old: Number(p.old) || 0,
-      tag: p.badge || ''
+      tag: p.badge || '',
+      flavors: Array.isArray(p.flavors) ? p.flavors : []
     });
   }
   return { CATEGORIES, CATALOG: catalog };

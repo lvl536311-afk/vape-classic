@@ -34,7 +34,7 @@ function last() { return calls[calls.length - 1]; }
 function reset() { calls.length = 0; }
 
 (async () => {
-  ok('catalog 53', bot.productCount() === 53, bot.productCount());
+  ok('catalog 18', bot.productCount() === 18, bot.productCount());
   ok('webapp url has api', bot.webappUrl().includes('api=https'), bot.webappUrl());
 
   reset();
