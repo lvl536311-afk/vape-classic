@@ -59,72 +59,192 @@ module.exports = {
     "liquid": [
       {
         "id": "p3",
-        "name": "МИЛФА САМОУБИЙЦА · Кислая конфета TOXIC",
-        "sub": "90 мг · 1 шт",
-        "price": 550,
+        "name": "MONSTER LIQUID HARDCORE · Дыня коктейль",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
         "old": 0,
         "tag": ""
       },
       {
         "id": "p4",
-        "name": "RICK AND MORTY RUSSIA · Энергетик ананас",
+        "name": "MONSTER LIQUID HARDCORE · Грейпфрутовый коктейль",
         "sub": "70 мг · 1 шт",
-        "price": 550,
+        "price": 500,
         "old": 0,
         "tag": ""
       },
       {
         "id": "p5",
-        "name": "ЗЛАЯ МОНАШКА TPL SOUR · Кислая яблочная шипучка",
+        "name": "MONSTER LIQUID HARDCORE · Маракуя коктейль",
         "sub": "70 мг · 1 шт",
         "price": 500,
         "old": 0,
-        "tag": "Хит"
+        "tag": ""
       },
       {
         "id": "p6",
-        "name": "PODONKI MALASIAN · Гуава маракуйя",
+        "name": "MONSTER LIQUID HARDCORE · Фруктовый коктейль",
         "sub": "70 мг · 1 шт",
-        "price": 450,
+        "price": 500,
         "old": 0,
         "tag": ""
       },
       {
         "id": "p7",
-        "name": "PODONKI MALASIAN · Розовый лимонад",
+        "name": "MONSTER LIQUID HARDCORE · Драгонфрут коктейль",
         "sub": "70 мг · 1 шт",
-        "price": 450,
+        "price": 500,
         "old": 0,
         "tag": ""
       },
       {
         "id": "p8",
-        "name": "ЗЛАЯ МОНАШКА · Клубнично ежевичный морс",
+        "name": "MONSTER LIQUID HARDCORE · Манговый коктейль",
         "sub": "70 мг · 1 шт",
-        "price": 550,
+        "price": 500,
         "old": 0,
         "tag": ""
       },
       {
         "id": "p9",
-        "name": "OGGO KILLERША TPL RED · Арбузная шипучка",
-        "sub": "80 мг · 1 шт",
-        "price": 600,
+        "name": "MONSTER LIQUID HARDCORE · Ананасовый коктейль",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
         "old": 0,
         "tag": ""
       },
       {
         "id": "p10",
-        "name": "OGGO KILLERША TPL RED · Flash гранат",
-        "sub": "80 мг · 1 шт",
-        "price": 600,
+        "name": "MONSTER LIQUID HARDCORE · Клюквенный коктейль",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p11",
+        "name": "MONSTER LIQUID HARDCORE · Клубничный коктейль",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p12",
+        "name": "SOURLINE · Лимонад ситро",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p13",
+        "name": "SOURLINE · Цитрусовая шипучка",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p14",
+        "name": "SOURLINE · Лимонные леденцы",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p15",
+        "name": "SOURLINE · Киви лайм",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p16",
+        "name": "SOURLINE · Яблочная шипучка",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p17",
+        "name": "SOURLINE · Груша смородина",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p18",
+        "name": "ISEBERG · Вишнёвый смузи",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p19",
+        "name": "ISEBERG · Манго маракуя",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p20",
+        "name": "ISEBERG · Морозная малина",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p21",
+        "name": "ISEBERG · Смородиновый смузи",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p22",
+        "name": "ISEBERG · Ментоловый спрайт",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p23",
+        "name": "ISEBERG · Арбузный фреш",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p24",
+        "name": "ISEBERG · Морозный виноград",
+        "sub": "70 мг · 1 шт",
+        "price": 500,
+        "old": 0,
+        "tag": ""
+      },
+      {
+        "id": "p25",
+        "name": "PODONKI MALASIAN · Гуава маракуйя",
+        "sub": "70 мг · 1 шт",
+        "price": 450,
         "old": 0,
         "tag": ""
       }
     ],
     "snus": [
       {
-        "id": "p11",
+        "id": "p26",
         "name": "D.L.T.A HUMSTER · Buble-gum mint",
         "sub": "155,5 мг · 1 шт",
         "price": 450,
@@ -132,7 +252,7 @@ module.exports = {
         "tag": ""
       },
       {
-        "id": "p12",
+        "id": "p27",
         "name": "ISTERIKA ГРЕХ LETHAL · Кислые ягоды",
         "sub": "190 мг · 1 шт",
         "price": 500,
@@ -140,15 +260,7 @@ module.exports = {
         "tag": ""
       },
       {
-        "id": "p13",
-        "name": "ISTERIKA ГРЕХ LETHAL · Грушевый лимонад",
-        "sub": "190 мг · 1 шт",
-        "price": 500,
-        "old": 0,
-        "tag": ""
-      },
-      {
-        "id": "p14",
+        "id": "p28",
         "name": "ICEBURN Toffifee",
         "sub": "150 мг · 2 шт",
         "price": 500,
@@ -156,7 +268,7 @@ module.exports = {
         "tag": ""
       },
       {
-        "id": "p15",
+        "id": "p29",
         "name": "ICEBURN BLACK EDITION · Black peach",
         "sub": "150 мг · 2 шт",
         "price": 500,
@@ -164,15 +276,15 @@ module.exports = {
         "tag": ""
       },
       {
-        "id": "p16",
+        "id": "p30",
         "name": "ICEBURN BLACK EDITION · Black energy",
-        "sub": "150 мг · 2 шт",
+        "sub": "150 мг · 1 шт",
         "price": 500,
         "old": 0,
         "tag": ""
       },
       {
-        "id": "p17",
+        "id": "p31",
         "name": "DRYMOST BLACK TORNADO · Perry perry",
         "sub": "200 мг · 2 шт",
         "price": 600,
@@ -180,7 +292,7 @@ module.exports = {
         "tag": "Хит"
       },
       {
-        "id": "p18",
+        "id": "p32",
         "name": "DRYMOST BLACK TORNADO · Merry cherry",
         "sub": "200 мг · 2 шт",
         "price": 600,
@@ -188,7 +300,7 @@ module.exports = {
         "tag": "Хит"
       },
       {
-        "id": "p19",
+        "id": "p33",
         "name": "DRYMOST ARMAGEDDON · Cherry pepper",
         "sub": "200 мг · 1 шт",
         "price": 600,
@@ -196,7 +308,7 @@ module.exports = {
         "tag": ""
       },
       {
-        "id": "p20",
+        "id": "p34",
         "name": "ЗЛАЯ МОНАШКА 120 мг · Клюква малина",
         "sub": "120 мг · 1 шт",
         "price": 500,
@@ -206,15 +318,7 @@ module.exports = {
     ],
     "coils": [
       {
-        "id": "p21",
-        "name": "GEEKVAPE 50–58W",
-        "sub": "Испаритель · 3 шт",
-        "price": 350,
-        "old": 0,
-        "tag": ""
-      },
-      {
-        "id": "p22",
+        "id": "p35",
         "name": "GEEKVAPE 30–38W",
         "sub": "Испаритель · 12 шт",
         "price": 350,
@@ -222,17 +326,9 @@ module.exports = {
         "tag": ""
       },
       {
-        "id": "p23",
+        "id": "p36",
         "name": "SMOANT 70–90W",
         "sub": "Испаритель · 3 шт",
-        "price": 350,
-        "old": 0,
-        "tag": ""
-      },
-      {
-        "id": "p24",
-        "name": "XROS 0,6 Ом",
-        "sub": "Испаритель · 2 шт",
         "price": 350,
         "old": 0,
         "tag": ""
@@ -240,25 +336,17 @@ module.exports = {
     ],
     "device": [
       {
-        "id": "p25",
+        "id": "p37",
         "name": "XROS 6 — AZURE FLOW",
         "sub": "POD-система · 1 шт",
         "price": 2500,
         "old": 0,
         "tag": "New"
-      },
-      {
-        "id": "p26",
-        "name": "XROS 6 MINI — LEATHER PINK",
-        "sub": "POD-система · 1 шт",
-        "price": 2000,
-        "old": 0,
-        "tag": ""
       }
     ],
     "plates": [
       {
-        "id": "p27",
+        "id": "p38",
         "name": "LOOP · Манго",
         "sub": "Пластинки · 1 шт",
         "price": 450,
@@ -266,7 +354,7 @@ module.exports = {
         "tag": ""
       },
       {
-        "id": "p28",
+        "id": "p39",
         "name": "LOOP · Мультифрукт сок",
         "sub": "Пластинки · 1 шт",
         "price": 450,
@@ -274,7 +362,7 @@ module.exports = {
         "tag": ""
       },
       {
-        "id": "p29",
+        "id": "p40",
         "name": "LOOP · Спрайт",
         "sub": "Пластинки · 1 шт",
         "price": 450,
@@ -284,7 +372,7 @@ module.exports = {
     ],
     "combo": [
       {
-        "id": "p30",
+        "id": "p41",
         "name": "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Барбарис малина",
         "sub": "Комплект: под + жижа 70 мг · 2 шт",
         "price": 800,
@@ -292,7 +380,7 @@ module.exports = {
         "tag": "800 ₽"
       },
       {
-        "id": "p31",
+        "id": "p42",
         "name": "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Груша виноград",
         "sub": "Комплект: под + жижа 70 мг · 2 шт",
         "price": 800,
@@ -300,7 +388,7 @@ module.exports = {
         "tag": "800 ₽"
       },
       {
-        "id": "p32",
+        "id": "p43",
         "name": "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Кислый апельсин малина",
         "sub": "Комплект: под + жижа 70 мг · 3 шт",
         "price": 800,
@@ -308,7 +396,7 @@ module.exports = {
         "tag": "800 ₽"
       },
       {
-        "id": "p33",
+        "id": "p44",
         "name": "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Сочная дыня",
         "sub": "Комплект: под + жижа 70 мг · 2 шт",
         "price": 800,
@@ -316,7 +404,7 @@ module.exports = {
         "tag": "800 ₽"
       },
       {
-        "id": "p34",
+        "id": "p45",
         "name": "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Кислый киви",
         "sub": "Комплект: под + жижа 70 мг · 2 шт",
         "price": 800,
@@ -324,7 +412,7 @@ module.exports = {
         "tag": "800 ₽"
       },
       {
-        "id": "p35",
+        "id": "p46",
         "name": "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Кислая смородина черника",
         "sub": "Комплект: под + жижа 70 мг · 2 шт",
         "price": 800,
@@ -332,7 +420,7 @@ module.exports = {
         "tag": "800 ₽"
       },
       {
-        "id": "p36",
+        "id": "p47",
         "name": "BRUSKO FEELIN 2 PRO + ЧЁРНАЯ ВДОВА · Ежевичный лимонад",
         "sub": "Комплект: под + жижа 70 мг · 1 шт",
         "price": 800,
@@ -340,7 +428,7 @@ module.exports = {
         "tag": "800 ₽"
       },
       {
-        "id": "p37",
+        "id": "p48",
         "name": "BRUSKO MICOOL / DABBLER + MARVEL · #3 Ананасовый сироп",
         "sub": "Комплект: под + жижа 50 мг · 6 шт",
         "price": 450,
@@ -348,7 +436,7 @@ module.exports = {
         "tag": "450 ₽"
       },
       {
-        "id": "p38",
+        "id": "p49",
         "name": "BRUSKO MICOOL / DABBLER + MARVEL · #4 Смородина",
         "sub": "Комплект: под + жижа 50 мг · 21 шт",
         "price": 450,
@@ -356,7 +444,7 @@ module.exports = {
         "tag": "450 ₽"
       },
       {
-        "id": "p39",
+        "id": "p50",
         "name": "BRUSKO MICOOL / DABBLER + MARVEL · #5 Цитрус",
         "sub": "Комплект: под + жижа 50 мг · 14 шт",
         "price": 450,
@@ -364,33 +452,25 @@ module.exports = {
         "tag": "450 ₽"
       },
       {
-        "id": "p40",
+        "id": "p51",
         "name": "BRUSKO MICOOL / DABBLER + MARVEL · #6 Чизкейк с карамелью",
-        "sub": "Комплект: под + жижа 50 мг · 3 шт",
-        "price": 450,
-        "old": 600,
-        "tag": "450 ₽"
-      },
-      {
-        "id": "p41",
-        "name": "BRUSKO MICOOL / DABBLER + MARVEL · #8 Тархун из детства",
-        "sub": "Комплект: под + жижа 50 мг · 7 шт",
-        "price": 450,
-        "old": 600,
-        "tag": "450 ₽"
-      },
-      {
-        "id": "p42",
-        "name": "BRUSKO MICOOL / DABBLER + MARVEL · #9 Сочный манго",
         "sub": "Комплект: под + жижа 50 мг · 2 шт",
         "price": 450,
         "old": 600,
         "tag": "450 ₽"
       },
       {
-        "id": "p43",
+        "id": "p52",
+        "name": "BRUSKO MICOOL / DABBLER + MARVEL · #8 Тархун из детства",
+        "sub": "Комплект: под + жижа 50 мг · 5 шт",
+        "price": 450,
+        "old": 600,
+        "tag": "450 ₽"
+      },
+      {
+        "id": "p53",
         "name": "BRUSKO MICOOL / DABBLER + MARVEL · #10 Клюква",
-        "sub": "Комплект: под + жижа 50 мг · 8 шт",
+        "sub": "Комплект: под + жижа 50 мг · 7 шт",
         "price": 450,
         "old": 600,
         "tag": "450 ₽"

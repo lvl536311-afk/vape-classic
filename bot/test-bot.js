@@ -34,7 +34,7 @@ function last() { return calls[calls.length - 1]; }
 function reset() { calls.length = 0; }
 
 (async () => {
-  ok('catalog 43', bot.productCount() === 43, bot.productCount());
+  ok('catalog 53', bot.productCount() === 53, bot.productCount());
   ok('webapp url has api', bot.webappUrl().includes('api=https'), bot.webappUrl());
 
   reset();
@@ -68,7 +68,7 @@ function reset() { calls.length = 0; }
 
   reset();
   await bot.handleUpdate({ callback_query: { id: 'c3', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'item:p3' } });
-  ok('item opens', last().body.text.includes('МИЛФА') && last().body.reply_markup.inline_keyboard[1][0].callback_data === 'cat:liquid');
+  ok('item opens', last().body.text.includes('MONSTER') && last().body.reply_markup.inline_keyboard[1][0].callback_data === 'cat:liquid');
 
   reset();
   await bot.handleUpdate({ callback_query: { id: 'c4', from: { id: 1 }, message: { message_id: 5, chat: { id: 1 } }, data: 'stale' } });
