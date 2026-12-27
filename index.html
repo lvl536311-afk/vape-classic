@@ -1583,6 +1583,38 @@ footer{margin:38px 0 0;padding:26px 0 130px;border-top:1px solid var(--line);col
     return true;
   }
 
+  /* Версия каталога. При смене ассортимента id товаров переиспользуются (p1..pN),
+     поэтому старые «проданные»/корзина из localStorage относятся уже к другим
+     товарам. При несовпадении версии — чистим sold/cart/flavors, чтобы новый
+     каталог не оказался пустым. */
+  var CATALOG_VERSION = '2026-12-line-flavor-18';
+  (function migrateCatalogState() {
+    var prev = null;
+    try { prev = localStorage.getItem('vapor.catalogVersion'); } catch (e) {}
+    if (prev === CATALOG_VERSION) {
+      var valid = {};
+      for (var vi = 0; vi < PRODUCTS.length; vi++) valid[PRODUCTS[vi].id] = 1;
+      // на всякий случай подчищаем корзину/избранное/проданное от исчезнувших id
+      var cart = load('vapor.cart', {}); var cartChanged = false;
+      for (var ck in cart) { if (!valid[ck]) { delete cart[ck]; cartChanged = true; } }
+      if (cartChanged) save('vapor.cart', cart);
+      var cartFl = load('vapor.cartFlavor', {}); var cfChanged = false;
+      for (var fk in cartFl) { if (!valid[fk]) { delete cartFl[fk]; cfChanged = true; } }
+      if (cfChanged) save('vapor.cartFlavor', cartFl);
+      var sold = load('vapor.sold', []); if (!Array.isArray(sold)) sold = [];
+      var soldFiltered = sold.filter(function (id) { return valid[id]; });
+      if (soldFiltered.length !== sold.length) save('vapor.sold', soldFiltered);
+      return;
+    }
+    // версия изменилась (или первый запуск новой сборки) — сбрасываем состояние, привязанное к id
+    save('vapor.sold', []);
+    save('vapor.cart', {});
+    save('vapor.cartFlavor', {});
+    save('vapor.flavorSel', {});
+    save('vapor.variant', {});
+    save('vapor.catalogVersion', CATALOG_VERSION);
+  })();
+
   var state = {
     cat: 'all',
     q: '',
